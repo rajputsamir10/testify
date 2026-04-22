@@ -1,0 +1,48 @@
+services:
+  # Backend Web Service (Django)
+  - type: web
+    name: testify-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh startup.sh
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: testify-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ENV
+        value: production
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: testify-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://testify-frontend.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://testify-frontend.onrender.com
+      - key: PYTHON_VERSION
+        value: 3.10.0
+
+  # Frontend Web Service (Next.js)
+  - type: web
+    name: testify-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        fromService:
+          type: web
+          name: testify-backend
+          property: host
+      - key: NODE_VERSION
+        value: 20.0.0
+
+# Database (PostgreSQL)
+databases:
+  - name: testify-db
+    plan: free
