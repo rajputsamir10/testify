@@ -24,12 +24,11 @@ function alignLocalApiHost(baseUrl) {
 const API_BASE_URL = alignLocalApiHost(process.env.NEXT_PUBLIC_API_BASE_URL || '/api')
 
 const PUBLIC_PATH_PREFIXES = [
-  '/login/',
+  '/login-selection',
   '/admin-login',
   '/teacher-login',
   '/student-login',
   '/god-login',
-  '/login-selection',
   '/forgot-password',
   '/verify-otp',
   '/reset-password',
@@ -83,7 +82,7 @@ api.interceptors.response.use(
 
         if (shouldRedirect) {
           const role = localStorage.getItem('role') || 'admin'
-          window.location.href = `/login/${role}`
+          window.location.href = `/${role}-login`
         }
 
         return Promise.reject(refreshError)
