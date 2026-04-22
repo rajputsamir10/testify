@@ -136,7 +136,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('role')
     setLoading(false)
     setUser(null)
-    window.location.href = `/login/${role}`
+    window.location.href = `/${role}-login`
   }, [user])
 
   const value = useMemo(
