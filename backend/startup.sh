@@ -36,7 +36,7 @@ python manage.py collectstatic --noinput || {
 echo "✨ Starting Gunicorn server..."
 gunicorn testify_backend.wsgi:application \
     --bind 0.0.0.0:${PORT:-8000} \
-    --workers 3 \
+    --workers 1 \
     --worker-class sync \
     --timeout 120 \
     --access-logfile - \
