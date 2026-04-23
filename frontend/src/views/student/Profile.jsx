@@ -28,6 +28,10 @@ function Profile() {
   const [verificationToken, setVerificationToken] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
 
+  const [isDisableModalOpen, setIsDisableModalOpen] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [isDisabling, setIsDisabling] = useState(false)
+
   const form = useForm({
     defaultValues: {
       old_password: '',
