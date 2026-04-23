@@ -137,7 +137,7 @@ def verify_login_2fa(user_id: str, token: str) -> dict:
 
     _on_success_login(user)
     logger.info("Successful 2FA login for %s", user.email)
-    return _generate_tokens(user)
+    return {"user": user, **_generate_tokens(user)}
 
 
 def setup_2fa(user: CustomUser) -> dict:
