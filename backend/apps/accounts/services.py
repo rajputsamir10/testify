@@ -16,7 +16,7 @@ from apps.accounts.models import CustomUser, OTPCode
 from apps.departments.models import Course, Department
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
-from utils.email_utils import send_platform_email
+from utils.email_utils import send_platform_email, send_platform_email_async
 from utils.plan_limits import ensure_user_limit
 from utils.token_utils import CustomTokenObtainPairSerializer
 
@@ -105,8 +105,16 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
 
     _on_success_login(user)
     logger.info("Successful login for %s", user.email)
-    # Login alerts are disabled temporarily to speed up login times on Azure.
-    # send_platform_email(...)
+    send_platform_email_async(
+        user.email,
+        "Testify login alert",
+        (
+            f"Hi {user.full_name},\n\n"
+            f"A login to your Testify account was detected at {timezone.now().isoformat()}.\n"
+            "If this was not you, please reset your password immediately.\n\n"
+            "- Testify"
+        ),
+    )
     return _generate_tokens(user)
 
 

@@ -1,4 +1,5 @@
 import logging
+import threading
 
 from django.core.mail import EmailMultiAlternatives, send_mail
 from django.template.loader import render_to_string
@@ -45,3 +46,13 @@ def send_platform_email(recipient_email: str, subject: str, message: str):
             )
         except Exception as fallback_exc:
             logger.warning("Fallback email dispatch failed to %s: %s", recipient_email, fallback_exc)
+
+
+def send_platform_email_async(recipient_email: str, subject: str, message: str):
+    """Dispatches the email in a background thread to prevent blocking the main request."""
+    thread = threading.Thread(
+        target=send_platform_email,
+        args=(recipient_email, subject, message),
+        daemon=True
+    )
+    thread.start()
