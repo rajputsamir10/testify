@@ -1,3 +1,5 @@
+"use client"
+
 import { Lock, ShieldCheck, UserRoundCog } from 'lucide-react'
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(' ')
