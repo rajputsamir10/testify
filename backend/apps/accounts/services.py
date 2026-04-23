@@ -105,16 +105,8 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
 
     _on_success_login(user)
     logger.info("Successful login for %s", user.email)
-    send_platform_email(
-        user.email,
-        "Testify login alert",
-        (
-            f"Hi {user.full_name},\n\n"
-            f"A login to your Testify account was detected at {timezone.now().isoformat()}.\n"
-            "If this was not you, please reset your password immediately.\n\n"
-            "- Testify"
-        ),
-    )
+    # Login alerts are disabled temporarily to speed up login times on Azure.
+    # send_platform_email(...)
     return _generate_tokens(user)
 
 
