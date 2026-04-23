@@ -35,9 +35,9 @@ if not env_file.exists() and env_file_name != ".env":
 environ.Env.read_env(env_file)
 
 # Core settings
-SECRET_KEY = env("SECRET_KEY")
-DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "testserver"])
+SECRET_KEY = env("SECRET_KEY", default="django-insecure-fallback-key-for-azure")
+DEBUG = env.bool("DEBUG", default=False)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 LOCAL_DEV_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
