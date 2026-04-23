@@ -62,17 +62,8 @@ function Profile() {
 
   const onTwoFactorToggle = async () => {
     if (profile?.two_factor_enabled) {
-      // Disable flow
-      const password = window.prompt('Please enter your password to disable 2FA:')
-      if (!password) return
-      
-      try {
-        await authAPI.disable2FA({ password })
-        toast.success('2FA disabled successfully')
-        loadData()
-      } catch (error) {
-        toast.error(getErrorMessage(error, 'Failed to disable 2FA'))
-      }
+      setConfirmPassword('')
+      setIsDisableModalOpen(true)
     } else {
       // Setup flow
       try {
@@ -82,6 +73,21 @@ function Profile() {
       } catch (error) {
         toast.error(getErrorMessage(error, 'Failed to initiate 2FA setup'))
       }
+    }
+  }
+
+  const onConfirmDisable2FA = async () => {
+    if (!confirmPassword) return
+    setIsDisabling(true)
+    try {
+      await authAPI.disable2FA({ password: confirmPassword })
+      toast.success('2FA disabled successfully')
+      setIsDisableModalOpen(false)
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to disable 2FA'))
+    } finally {
+      setIsDisabling(false)
     }
   }
 
@@ -181,6 +187,37 @@ function Profile() {
             className="w-full rounded-xl bg-[#4a40e0] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#3d30d4] disabled:opacity-50"
           >
             {isVerifying ? 'Verifying...' : 'Activate 2FA'}
+          </button>
+        </div>
+      </Modal>
+      
+      <Modal
+        isOpen={isDisableModalOpen}
+        onClose={() => setIsDisableModalOpen(false)}
+        title="Disable 2FA"
+      >
+        <div className="flex flex-col gap-6">
+          <div className="rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-700">
+            Disabling Two-Factor Authentication will make your account less secure. Please confirm your password to proceed.
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-[#515c70]">CONFIRM PASSWORD</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </div>
+
+          <button
+            onClick={onConfirmDisable2FA}
+            disabled={isDisabling || !confirmPassword}
+            className="w-full rounded-xl bg-rose-600 py-3.5 text-sm font-bold text-white transition-all hover:bg-rose-700 disabled:opacity-50"
+          >
+            {isDisabling ? 'Disabling...' : 'Confirm Disable 2FA'}
           </button>
         </div>
       </Modal>
