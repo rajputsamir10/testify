@@ -27,6 +27,7 @@ class UserSerializer(serializers.ModelSerializer):
             "batch_year",
             "profile_photo",
             "is_active",
+            "two_factor_enabled",
             "created_at",
         ]
         read_only_fields = ["id", "created_at", "organization"]
