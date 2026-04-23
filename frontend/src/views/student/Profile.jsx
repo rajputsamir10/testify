@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
@@ -16,10 +14,17 @@ import {
   SecurityCard,
 } from '../../components/profile/ProfileCards'
 import { getErrorMessage } from '../../utils/errors'
+import Modal from '../../components/Modal'
 
 function Profile() {
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState(null)
+  
+  // 2FA States
+  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false)
+  const [qrCode, setQrCode] = useState(null)
+  const [verificationToken, setVerificationToken] = useState('')
+  const [isVerifying, setIsVerifying] = useState(false)
 
   const form = useForm({
     defaultValues: {
@@ -28,6 +33,7 @@ function Profile() {
     },
   })
 
+  // ... (rest of password strength logic remains same)
   const newPasswordValue = form.watch('new_password') || ''
   const strengthScore = [
     newPasswordValue.length >= 8,
@@ -35,10 +41,6 @@ function Profile() {
     /\d/.test(newPasswordValue) || /[^A-Za-z0-9]/.test(newPasswordValue),
   ].filter(Boolean).length
   const strengthLabel = ['Weak', 'Medium', 'Strong'][Math.max(0, strengthScore - 1)] || 'Weak'
-
-  const roleLabel = (profile?.role || '-')
-    .replaceAll('_', ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase())
 
   const loadData = async () => {
     setLoading(true)
@@ -56,6 +58,47 @@ function Profile() {
     loadData()
   }, [])
 
+  const onTwoFactorToggle = async () => {
+    if (profile?.two_factor_enabled) {
+      // Disable flow
+      const password = window.prompt('Please enter your password to disable 2FA:')
+      if (!password) return
+      
+      try {
+        await authAPI.disable2FA({ password })
+        toast.success('2FA disabled successfully')
+        loadData()
+      } catch (error) {
+        toast.error(getErrorMessage(error, 'Failed to disable 2FA'))
+      }
+    } else {
+      // Setup flow
+      try {
+        const { data } = await authAPI.setup2FA()
+        setQrCode(data.qr_code)
+        setIs2FAModalOpen(true)
+      } catch (error) {
+        toast.error(getErrorMessage(error, 'Failed to initiate 2FA setup'))
+      }
+    }
+  }
+
+  const onVerify2FA = async () => {
+    if (!verificationToken) return
+    setIsVerifying(true)
+    try {
+      await authAPI.verify2FA({ token: verificationToken })
+      toast.success('2FA activated successfully!')
+      setIs2FAModalOpen(false)
+      setVerificationToken('')
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Invalid verification code'))
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
   const onChangePassword = async (values) => {
     try {
       await authAPI.changePassword(values)
@@ -69,6 +112,10 @@ function Profile() {
   if (loading) {
     return <LoadingSpinner text="Loading profile" />
   }
+
+  const roleLabel = (profile?.role || '-')
+    .replaceAll('_', ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
 
   return (
     <div className="space-y-6">
@@ -95,8 +142,46 @@ function Profile() {
           onSubmit={onChangePassword}
           strengthScore={strengthScore}
           strengthLabel={strengthLabel}
+          twoFactorEnabled={profile?.two_factor_enabled}
+          onTwoFactorToggle={onTwoFactorToggle}
         />
       </ProfileTwoColumnLayout>
+
+      <Modal 
+        isOpen={is2FAModalOpen} 
+        onClose={() => setIs2FAModalOpen(false)}
+        title="Setup Two-Factor Auth"
+      >
+        <div className="flex flex-col items-center gap-6">
+          <p className="text-center text-sm font-medium text-slate-600">
+            Scan this QR code with Google Authenticator or Microsoft Authenticator
+          </p>
+          
+          <div className="overflow-hidden rounded-2xl border-4 border-slate-100 bg-white p-2">
+            {qrCode && <img src={`data:image/png;base64,${qrCode}`} alt="2FA QR Code" className="h-48 w-48" />}
+          </div>
+
+          <div className="w-full space-y-2">
+            <label className="text-xs font-bold text-[#515c70]">Verification Code</label>
+            <input
+              type="text"
+              placeholder="Enter 6-digit code"
+              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              value={verificationToken}
+              onChange={(e) => setVerificationToken(e.target.value)}
+              maxLength={6}
+            />
+          </div>
+
+          <button
+            onClick={onVerify2FA}
+            disabled={isVerifying || verificationToken.length < 6}
+            className="w-full rounded-xl bg-[#4a40e0] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#3d30d4] disabled:opacity-50"
+          >
+            {isVerifying ? 'Verifying...' : 'Activate 2FA'}
+          </button>
+        </div>
+      </Modal>
     </div>
   )
 }

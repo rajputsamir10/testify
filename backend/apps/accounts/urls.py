@@ -15,6 +15,10 @@ from apps.accounts.views import (
     StudentLoginView,
     TeacherLoginView,
     VerifyOTPView,
+    Setup2FAView,
+    VerifyAndActivate2FAView,
+    Disable2FAView,
+    Verify2FALoginView,
 )
 
 urlpatterns = [
@@ -32,4 +36,8 @@ urlpatterns = [
     path("verify-otp/", VerifyOTPView.as_view()),
     path("reset-password/", ResetPasswordView.as_view()),
     path("me/", MeView.as_view()),
+    path("2fa/setup/", Setup2FAView.as_view()),
+    path("2fa/verify/", VerifyAndActivate2FAView.as_view()),
+    path("2fa/disable/", Disable2FAView.as_view()),
+    path("2fa/login-verify/", Verify2FALoginView.as_view()),
 ]

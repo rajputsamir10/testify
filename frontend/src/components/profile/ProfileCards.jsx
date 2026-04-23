@@ -102,6 +102,8 @@ export function SecurityCard({
   className = 'xl:col-span-4',
   oldPasswordField = 'old_password',
   newPasswordField = 'new_password',
+  twoFactorEnabled = false,
+  onTwoFactorToggle = () => {},
 }) {
   return (
     <div
@@ -166,8 +168,21 @@ export function SecurityCard({
           <p className="text-sm font-bold text-[#242f41]">Two-Factor Auth</p>
           <p className="text-xs font-medium text-[#6c778c]">Recommended for security</p>
         </div>
-        <button type="button" className="flex h-6 w-11 items-center rounded-full bg-[#d7deef] p-1" aria-label="Two-factor authentication">
-          <span className="h-4 w-4 rounded-full bg-white shadow" />
+        <button 
+          type="button" 
+          onClick={onTwoFactorToggle}
+          className={joinClasses(
+            "flex h-6 w-11 items-center rounded-full p-1 transition-colors duration-200",
+            twoFactorEnabled ? "bg-[#4a40e0]" : "bg-[#d7deef]"
+          )}
+          aria-label="Two-factor authentication"
+        >
+          <span 
+            className={joinClasses(
+              "h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200",
+              twoFactorEnabled ? "translate-x-5" : "translate-x-0"
+            )} 
+          />
         </button>
       </div>
     </div>

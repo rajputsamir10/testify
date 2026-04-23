@@ -101,6 +101,12 @@ function AdminAuth() {
   const [otpResendSeconds, setOtpResendSeconds] = useState(0)
   const previousSignupEmailRef = useRef('')
 
+  // 2FA States
+  const [requires2FA, setRequires2FA] = useState(false)
+  const [tempUserData, setTempUserData] = useState(null)
+  const [twoFactorToken, setTwoFactorToken] = useState('')
+  const [verifying2FA, setVerifying2FA] = useState(false)
+
   const signupPassword = useWatch({ control: signupForm.control, name: 'password' }) || ''
   const signupConfirmPassword = useWatch({ control: signupForm.control, name: 'confirm_password' }) || ''
   const signupEmail = useWatch({ control: signupForm.control, name: 'email' }) || ''
@@ -195,11 +201,40 @@ function AdminAuth() {
   const onLogin = async (values) => {
     try {
       const { data } = await authAPI.adminLogin(values)
+      
+      if (data.requires_2fa) {
+        setRequires2FA(true)
+        setTempUserData(data)
+        toast.info('Two-Factor Authentication required')
+        return
+      }
+
       login(data.user || data.access, data.refresh)
       toast.success('Welcome back')
       router.push('/admin')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Admin login failed'))
+    }
+  }
+
+  const onVerify2FA = async (e) => {
+    e.preventDefault()
+    if (twoFactorToken.length < 6) return
+    
+    setVerifying2FA(true)
+    try {
+      const { data } = await authAPI.loginVerify2FA({
+        user_id: tempUserData.user_id,
+        token: twoFactorToken
+      })
+      
+      login(data.user || data.access, data.refresh)
+      toast.success('Login verified')
+      router.push('/admin')
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Invalid 2FA code'))
+    } finally {
+      setVerifying2FA(false)
     }
   }
 
@@ -291,180 +326,232 @@ function AdminAuth() {
 
           <div className="w-full max-w-md">
             <div className="mb-10">
-              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#242f41]">Admin Portal</h1>
-              <p className="font-medium text-[#515c70]">Please authenticate to access the cockpit.</p>
+              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#242f41]">
+                {requires2FA ? 'Two-Factor Auth' : 'Admin Portal'}
+              </h1>
+              <p className="font-medium text-[#515c70]">
+                {requires2FA ? 'Enter the code from your authenticator app.' : 'Please authenticate to access the cockpit.'}
+              </p>
             </div>
 
-            <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-[#d7deef] bg-[#ecf1ff] p-1">
-              <button
-                type="button"
-                className={[
-                  'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                  tab === 'login' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
-                ].join(' ')}
-                onClick={() => setTab('login')}
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                className={[
-                  'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                  tab === 'signup' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
-                ].join(' ')}
-                onClick={() => setTab('signup')}
-              >
-                Sign up
-              </button>
-            </div>
-
-            {tab === 'login' ? (
-              <form className="space-y-6" onSubmit={loginForm.handleSubmit(onLogin)}>
-                <Input
-                  label="ADMIN EMAIL"
-                  type="email"
-                  register={loginForm.register}
-                  name="email"
-                  error={loginForm.formState.errors.email}
-                  placeholder="Enter your email"
-                  icon={Badge}
-                />
-
-                <Input
-                  label="PASSWORD"
-                  type="password"
-                  register={loginForm.register}
-                  name="password"
-                  error={loginForm.formState.errors.password}
-                  placeholder="••••••••"
-                  icon={Lock}
-                />
+            {requires2FA ? (
+              <form className="space-y-6" onSubmit={onVerify2FA}>
+                <div className="space-y-2">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
+                    Verification Code
+                  </label>
+                  <div className="group relative">
+                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
+                    <input
+                      className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      placeholder="000000"
+                      maxLength={6}
+                      value={twoFactorToken}
+                      onChange={(e) => setTwoFactorToken(e.target.value)}
+                    />
+                  </div>
+                </div>
 
                 <button
                   type="submit"
-                  disabled={loginForm.formState.isSubmitting}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
+                  disabled={verifying2FA || twoFactorToken.length < 6}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] disabled:opacity-50"
                 >
-                  {loginForm.formState.isSubmitting ? (
+                  {verifying2FA ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Logging in...
+                      Verifying...
                     </>
                   ) : (
                     <>
-                      Login to Admin Portal
+                      Verify & Login
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
                 </button>
-              </form>
-            ) : (
-              <form className="space-y-4" onSubmit={signupForm.handleSubmit(onSignup)}>
-                <Input
-                  label="FULL NAME"
-                  register={signupForm.register}
-                  name="full_name"
-                  error={signupForm.formState.errors.full_name}
-                  placeholder="Enter your name"
-                  icon={Badge}
-                />
-                <Input
-                  label="EMAIL"
-                  type="email"
-                  register={signupForm.register}
-                  name="email"
-                  error={signupForm.formState.errors.email}
-                  placeholder="Enter your email"
-                  icon={Badge}
-                />
+
                 <button
                   type="button"
-                  onClick={onSendSignupOtp}
-                  disabled={otpBusy || !signupEmail || otpResendSeconds > 0}
-                  className="w-full rounded-xl border border-[#4a40e0]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-[#ecf1ff] disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={() => setRequires2FA(false)}
+                  className="w-full text-center text-sm font-bold text-[#6c778c] hover:text-[#4a40e0]"
                 >
-                  {otpResendSeconds > 0
-                    ? `Resend Verification Code (${otpResendSeconds}s)`
-                    : otpSent
-                      ? 'Resend Verification Code'
-                      : 'Send Verification Code'}
+                  Back to Login
                 </button>
+              </form>
+            ) : (
+              <>
+                <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-[#d7deef] bg-[#ecf1ff] p-1">
+                  <button
+                    type="button"
+                    className={[
+                      'rounded-lg px-3 py-2 text-sm font-semibold transition',
+                      tab === 'login' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
+                    ].join(' ')}
+                    onClick={() => setTab('login')}
+                  >
+                    Login
+                  </button>
+                  <button
+                    type="button"
+                    className={[
+                      'rounded-lg px-3 py-2 text-sm font-semibold transition',
+                      tab === 'signup' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
+                    ].join(' ')}
+                    onClick={() => setTab('signup')}
+                  >
+                    Sign up
+                  </button>
+                </div>
 
-                {otpSent && (
-                  <>
+                {tab === 'login' ? (
+                  <form className="space-y-6" onSubmit={loginForm.handleSubmit(onLogin)}>
                     <Input
-                      label="EMAIL VERIFICATION CODE"
+                      label="ADMIN EMAIL"
+                      type="email"
+                      register={loginForm.register}
+                      name="email"
+                      error={loginForm.formState.errors.email}
+                      placeholder="Enter your email"
+                      icon={Badge}
+                    />
+
+                    <Input
+                      label="PASSWORD"
+                      type="password"
+                      register={loginForm.register}
+                      name="password"
+                      error={loginForm.formState.errors.password}
+                      placeholder="••••••••"
+                      icon={Lock}
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={loginForm.formState.isSubmitting}
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
+                    >
+                      {loginForm.formState.isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Logging in...
+                        </>
+                      ) : (
+                        <>
+                          Login to Admin Portal
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <form className="space-y-4" onSubmit={signupForm.handleSubmit(onSignup)}>
+                    <Input
+                      label="FULL NAME"
                       register={signupForm.register}
-                      name="otp"
-                      error={signupForm.formState.errors.otp}
-                      placeholder="Enter 6-digit code"
+                      name="full_name"
+                      error={signupForm.formState.errors.full_name}
+                      placeholder="Enter your name"
+                      icon={Badge}
+                    />
+                    <Input
+                      label="EMAIL"
+                      type="email"
+                      register={signupForm.register}
+                      name="email"
+                      error={signupForm.formState.errors.email}
+                      placeholder="Enter your email"
                       icon={Badge}
                     />
                     <button
                       type="button"
-                      onClick={onVerifySignupOtp}
-                      disabled={otpBusy || otpVerified}
-                      className="w-full rounded-xl border border-[#4a40e0]/25 bg-[#ecf1ff] px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                      onClick={onSendSignupOtp}
+                      disabled={otpBusy || !signupEmail || otpResendSeconds > 0}
+                      className="w-full rounded-xl border border-[#4a40e0]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-[#ecf1ff] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {otpVerified ? 'Email Verified' : 'Verify Code'}
+                      {otpResendSeconds > 0
+                        ? `Resend Verification Code (${otpResendSeconds}s)`
+                        : otpSent
+                          ? 'Resend Verification Code'
+                          : 'Send Verification Code'}
                     </button>
-                  </>
-                )}
-                <Input
-                  label="PASSWORD"
-                  type="password"
-                  register={signupForm.register}
-                  name="password"
-                  error={signupForm.formState.errors.password}
-                  placeholder="Create password"
-                  icon={Lock}
-                />
-                <PasswordStrengthChecklist password={signupPassword} />
-                <Input
-                  label="CONFIRM PASSWORD"
-                  type="password"
-                  register={signupForm.register}
-                  name="confirm_password"
-                  error={signupForm.formState.errors.confirm_password}
-                  placeholder="Re-enter password"
-                  icon={Lock}
-                />
-                <Input
-                  label="ORGANIZATION NAME"
-                  register={signupForm.register}
-                  name="organization_name"
-                  error={signupForm.formState.errors.organization_name}
-                  placeholder="Enter organization"
-                  icon={Building2}
-                />
-                <Input
-                  label="ORGANIZATION EMAIL"
-                  type="email"
-                  register={signupForm.register}
-                  name="organization_email"
-                  error={signupForm.formState.errors.organization_email}
-                  placeholder="Enter organization email"
-                  icon={Badge}
-                />
 
-                <button
-                  type="submit"
-                  disabled={disableSignupSubmit || signupForm.formState.isSubmitting}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {signupForm.formState.isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Creating workspace...
-                    </>
-                  ) : (
-                    <>
-                      Create admin workspace
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-              </form>
+                    {otpSent && (
+                      <>
+                        <Input
+                          label="EMAIL VERIFICATION CODE"
+                          register={signupForm.register}
+                          name="otp"
+                          error={signupForm.formState.errors.otp}
+                          placeholder="Enter 6-digit code"
+                          icon={Badge}
+                        />
+                        <button
+                          type="button"
+                          onClick={onVerifySignupOtp}
+                          disabled={otpBusy || otpVerified}
+                          className="w-full rounded-xl border border-[#4a40e0]/25 bg-[#ecf1ff] px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {otpVerified ? 'Email Verified' : 'Verify Code'}
+                        </button>
+                      </>
+                    )}
+                    <Input
+                      label="PASSWORD"
+                      type="password"
+                      register={signupForm.register}
+                      name="password"
+                      error={signupForm.formState.errors.password}
+                      placeholder="Create password"
+                      icon={Lock}
+                    />
+                    <PasswordStrengthChecklist password={signupPassword} />
+                    <Input
+                      label="CONFIRM PASSWORD"
+                      type="password"
+                      register={signupForm.register}
+                      name="confirm_password"
+                      error={signupForm.formState.errors.confirm_password}
+                      placeholder="Re-enter password"
+                      icon={Lock}
+                    />
+                    <Input
+                      label="ORGANIZATION NAME"
+                      register={signupForm.register}
+                      name="organization_name"
+                      error={signupForm.formState.errors.organization_name}
+                      placeholder="Enter organization"
+                      icon={Building2}
+                    />
+                    <Input
+                      label="ORGANIZATION EMAIL"
+                      type="email"
+                      register={signupForm.register}
+                      name="organization_email"
+                      error={signupForm.formState.errors.organization_email}
+                      placeholder="Enter organization email"
+                      icon={Badge}
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={disableSignupSubmit || signupForm.formState.isSubmitting}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {signupForm.formState.isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Creating workspace...
+                        </>
+                      ) : (
+                        <>
+                          Create admin workspace
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </>
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">

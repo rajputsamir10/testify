@@ -28,6 +28,10 @@ const schema = z.object({
 function StudentLogin() {
   const router = useRouter()
   const { login } = useAuth()
+  const [requires2FA, setRequires2FA] = useState(false)
+  const [tempUserData, setTempUserData] = useState(null)
+  const [twoFactorToken, setTwoFactorToken] = useState('')
+  const [verifying2FA, setVerifying2FA] = useState(false)
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -37,11 +41,40 @@ function StudentLogin() {
   const onSubmit = async (values) => {
     try {
       const { data } = await authAPI.studentLogin(values)
+      
+      if (data.requires_2fa) {
+        setRequires2FA(true)
+        setTempUserData(data)
+        toast.info('Two-Factor Authentication required')
+        return
+      }
+
       login(data.user || data.access, data.refresh)
       toast.success('Student login successful')
       router.push('/student')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Student login failed'))
+    }
+  }
+
+  const onVerify2FA = async (e) => {
+    e.preventDefault()
+    if (twoFactorToken.length < 6) return
+    
+    setVerifying2FA(true)
+    try {
+      const { data } = await authAPI.loginVerify2FA({
+        user_id: tempUserData.user_id,
+        token: twoFactorToken
+      })
+      
+      login(data.user || data.access, data.refresh)
+      toast.success('Login verified')
+      router.push('/student')
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Invalid 2FA code'))
+    } finally {
+      setVerifying2FA(false)
     }
   }
 
@@ -112,64 +145,114 @@ function StudentLogin() {
 
           <div className="w-full max-w-md">
             <div className="mb-10">
-              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#242f41]">Student Login</h1>
-              <p className="font-medium text-[#515c70]">Please enter your credentials to continue.</p>
+              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#242f41]">
+                {requires2FA ? 'Two-Factor Auth' : 'Student Login'}
+              </h1>
+              <p className="font-medium text-[#515c70]">
+                {requires2FA ? 'Enter the code from your authenticator app.' : 'Please enter your credentials to continue.'}
+              </p>
             </div>
 
-            <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="space-y-2">
-                <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
-                  Roll Number
-                </label>
-                <div className="group relative">
-                  <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
-                  <input
-                    className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-sm text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
-                    placeholder="e.g. 2024-ST-001"
-                    {...form.register('roll_number')}
-                  />
+            {requires2FA ? (
+              <form className="space-y-6" onSubmit={onVerify2FA}>
+                <div className="space-y-2">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
+                    Verification Code
+                  </label>
+                  <div className="group relative">
+                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
+                    <input
+                      className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      placeholder="000000"
+                      maxLength={6}
+                      value={twoFactorToken}
+                      onChange={(e) => setTwoFactorToken(e.target.value)}
+                    />
+                  </div>
                 </div>
-                {form.formState.errors.roll_number && (
-                  <span className="block px-1 text-xs text-rose-600">{form.formState.errors.roll_number.message}</span>
-                )}
-              </div>
 
-              <div className="space-y-2">
-                <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
-                  Password
-                </label>
-                <div className="group relative">
-                  <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
-                  <input
-                    type="password"
-                    className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-sm text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
-                    placeholder="••••••••"
-                    {...form.register('password')}
-                  />
+                <button
+                  type="submit"
+                  disabled={verifying2FA || twoFactorToken.length < 6}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] disabled:opacity-50"
+                >
+                  {verifying2FA ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    <>
+                      Verify & Login
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRequires2FA(false)}
+                  className="w-full text-center text-sm font-bold text-[#6c778c] hover:text-[#4a40e0]"
+                >
+                  Back to Login
+                </button>
+              </form>
+            ) : (
+              <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+                <div className="space-y-2">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
+                    Roll Number
+                  </label>
+                  <div className="group relative">
+                    <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
+                    <input
+                      className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-sm text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      placeholder="e.g. 2024-ST-001"
+                      {...form.register('roll_number')}
+                    />
+                  </div>
+                  {form.formState.errors.roll_number && (
+                    <span className="block px-1 text-xs text-rose-600">{form.formState.errors.roll_number.message}</span>
+                  )}
                 </div>
-                {form.formState.errors.password && (
-                  <span className="block px-1 text-xs text-rose-600">{form.formState.errors.password.message}</span>
-                )}
-              </div>
 
-              <button
-                type="submit"
-                disabled={form.formState.isSubmitting}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
-              >
-                {form.formState.isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Logging in...
-                  </>
-                ) : (
-                  <>
-                    Login to Student Portal
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-            </form>
+                <div className="space-y-2">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
+                    Password
+                  </label>
+                  <div className="group relative">
+                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
+                    <input
+                      type="password"
+                      className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-sm text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      placeholder="••••••••"
+                      {...form.register('password')}
+                    />
+                  </div>
+                  {form.formState.errors.password && (
+                    <span className="block px-1 text-xs text-rose-600">{form.formState.errors.password.message}</span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={form.formState.isSubmitting}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
+                >
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Logging in...
+                    </>
+                  ) : (
+                    <>
+                      Login to Student Portal
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
               <Link href="/forgot-password?role=student" className="text-sm font-semibold text-[#4a40e0] transition-colors hover:text-[#3d30d4]">

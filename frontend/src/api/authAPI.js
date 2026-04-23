@@ -14,4 +14,10 @@ export const authAPI = {
   forgotPassword: (payload) => api.post('/auth/forgot-password/', payload),
   verifyOtp: (payload) => api.post('/auth/verify-otp/', payload),
   resetPassword: (payload) => api.post('/auth/reset-password/', payload),
+  
+  // Two-Factor Authentication
+  setup2FA: () => api.post('/auth/2fa/setup/'),
+  verify2FA: (payload) => api.post('/auth/2fa/verify/', payload),
+  disable2FA: (payload) => api.post('/auth/2fa/disable/', payload),
+  loginVerify2FA: (payload) => api.post('/auth/2fa/login-verify/', payload),
 }

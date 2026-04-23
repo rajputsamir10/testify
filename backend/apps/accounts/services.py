@@ -103,6 +103,9 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
         logger.info("Failed login attempt for %s", user.email)
         raise ValidationError({"detail": "Invalid credentials."})
 
+    if user.two_factor_enabled:
+        return {"requires_2fa": True, "user_id": str(user.id)}
+
     _on_success_login(user)
     logger.info("Successful login for %s", user.email)
     send_platform_email_async(
@@ -116,6 +119,65 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
         ),
     )
     return _generate_tokens(user)
+
+
+def verify_login_2fa(user_id: str, token: str) -> dict:
+    from apps.accounts.two_factor import verify_totp_token
+
+    try:
+        user = CustomUser.objects.get(id=user_id)
+    except (CustomUser.DoesNotExist, ValueError):
+        raise ValidationError({"detail": "Invalid user session."})
+
+    if not user.two_factor_enabled or not user.two_factor_secret:
+        raise ValidationError({"detail": "2FA is not enabled for this account."})
+
+    if not verify_totp_token(user.two_factor_secret, token):
+        raise ValidationError({"detail": "Invalid 2FA code."})
+
+    _on_success_login(user)
+    logger.info("Successful 2FA login for %s", user.email)
+    return _generate_tokens(user)
+
+
+def setup_2fa(user: CustomUser) -> dict:
+    from apps.accounts.two_factor import generate_totp_secret, get_totp_uri, generate_qr_code_base64
+
+    if not user.two_factor_secret:
+        user.two_factor_secret = generate_totp_secret()
+        user.save(update_fields=["two_factor_secret"])
+
+    uri = get_totp_uri(user.email, user.two_factor_secret)
+    qr_code = generate_qr_code_base64(uri)
+
+    return {
+        "secret": user.two_factor_secret,
+        "qr_code": qr_code
+    }
+
+
+def activate_2fa(user: CustomUser, token: str):
+    from apps.accounts.two_factor import verify_totp_token
+
+    if not user.two_factor_secret:
+        raise ValidationError({"detail": "2FA setup not initiated."})
+
+    if not verify_totp_token(user.two_factor_secret, token):
+        raise ValidationError({"detail": "Invalid verification code."})
+
+    user.two_factor_enabled = True
+    user.save(update_fields=["two_factor_enabled"])
+    logger.info("2FA activated for %s", user.email)
+
+
+def disable_2fa(user: CustomUser, password: str):
+    if not user.check_password(password):
+        raise ValidationError({"password": "Incorrect password."})
+
+    user.two_factor_enabled = False
+    user.two_factor_secret = None
+    user.save(update_fields=["two_factor_enabled", "two_factor_secret"])
+    logger.info("2FA disabled for %s", user.email)
 
 
 def _send_welcome_email(user: CustomUser):

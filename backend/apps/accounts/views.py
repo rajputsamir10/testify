@@ -127,6 +127,10 @@ class AdminLoginView(APIView):
         serializer = AdminLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = services.admin_login(**serializer.validated_data)
+        
+        if result.get("requires_2fa"):
+            return Response(result, status=status.HTTP_200_OK)
+
         response = Response(
             {
                 "access": result["access"],
@@ -146,6 +150,10 @@ class TeacherLoginView(APIView):
         serializer = TeacherLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = services.teacher_login(**serializer.validated_data)
+        
+        if result.get("requires_2fa"):
+            return Response(result, status=status.HTTP_200_OK)
+
         response = Response(
             {
                 "access": result["access"],
@@ -165,6 +173,10 @@ class StudentLoginView(APIView):
         serializer = StudentLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = services.student_login(**serializer.validated_data)
+        
+        if result.get("requires_2fa"):
+            return Response(result, status=status.HTTP_200_OK)
+
         if result["user"].role != "student":
             raise PermissionDenied("Student login is only for student accounts.")
         response = Response(
@@ -186,6 +198,10 @@ class GodLoginView(APIView):
         serializer = GodLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = services.god_login(**serializer.validated_data)
+        
+        if result.get("requires_2fa"):
+            return Response(result, status=status.HTTP_200_OK)
+
         response = Response(
             {
                 "access": result["access"],
@@ -260,6 +276,57 @@ class ResetPasswordView(APIView):
             serializer.validated_data["new_password"],
         )
         return Response({"detail": "Password reset successful."}, status=status.HTTP_200_OK)
+
+
+class Setup2FAView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        result = services.setup_2fa(request.user)
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class VerifyAndActivate2FAView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        token = request.data.get("token")
+        if not token:
+            return Response({"detail": "Token is required."}, status=status.HTTP_400_BAD_REQUEST)
+        services.activate_2fa(request.user, token)
+        return Response({"detail": "2FA activated successfully."}, status=status.HTTP_200_OK)
+
+
+class Disable2FAView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        password = request.data.get("password")
+        if not password:
+            return Response({"detail": "Password is required."}, status=status.HTTP_400_BAD_REQUEST)
+        services.disable_2fa(request.user, password)
+        return Response({"detail": "2FA disabled successfully."}, status=status.HTTP_200_OK)
+
+
+class Verify2FALoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        user_id = request.data.get("user_id")
+        token = request.data.get("token")
+        if not user_id or not token:
+            return Response({"detail": "user_id and token are required."}, status=status.HTTP_400_BAD_REQUEST)
+        
+        result = services.verify_login_2fa(user_id, token)
+        response = Response(
+            {
+                "access": result["access"],
+                "refresh": result["refresh"],
+                "user": UserSerializer(result["user"]).data,
+            }
+        )
+        _set_auth_cookies(response, result["access"], result["refresh"])
+        return response
 
 
 class MeView(APIView):
