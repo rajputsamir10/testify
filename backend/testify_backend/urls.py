@@ -3,7 +3,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from django.http import JsonResponse
+
 urlpatterns = [
+    path('api/health/', lambda r: JsonResponse({'status': 'healthy'})),
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/god/", include("apps.god.urls")),
