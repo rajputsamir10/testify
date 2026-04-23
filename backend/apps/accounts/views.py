@@ -129,6 +129,8 @@ class AdminLoginView(APIView):
         result = services.admin_login(**serializer.validated_data)
         
         if result.get("requires_2fa"):
+            # Remove the model instance before sending the response
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         response = Response(
@@ -152,6 +154,7 @@ class TeacherLoginView(APIView):
         result = services.teacher_login(**serializer.validated_data)
         
         if result.get("requires_2fa"):
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         response = Response(
@@ -175,6 +178,7 @@ class StudentLoginView(APIView):
         result = services.student_login(**serializer.validated_data)
         
         if result.get("requires_2fa"):
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         if result["user"].role != "student":
@@ -200,6 +204,7 @@ class GodLoginView(APIView):
         result = services.god_login(**serializer.validated_data)
         
         if result.get("requires_2fa"):
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         response = Response(
