@@ -981,8 +981,8 @@ def _generate_questions_with_gemini(user, topic, difficulty, question_count, que
         )
 
     configured_model = (
-        getattr(settings, "GEMINI_MODEL", "gemini-2.5-flash").strip()
-        or "gemini-2.5-flash"
+        getattr(settings, "GEMINI_MODEL", "gemini-1.5-flash").strip()
+        or "gemini-1.5-flash"
     )
     base_url = getattr(
         settings,
@@ -1045,8 +1045,8 @@ def _generate_questions_with_gemini(user, topic, difficulty, question_count, que
     model_candidates = []
     for candidate in (
         configured_model,
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
         "gemini-flash-latest",
     ):
         normalized = str(candidate or "").strip()

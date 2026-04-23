@@ -183,7 +183,7 @@ ONLINECOMPILER_API_KEY = env("ONLINECOMPILER_API_KEY", default="")
 # Gemini playground generation API
 GEMINI_API_URL = env("GEMINI_API_URL", default="https://generativelanguage.googleapis.com")
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
-GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.5-flash")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-1.5-flash")
 
 # Student playground safety limits
 PLAYGROUND_DEFAULT_QUESTION_COUNT = env("PLAYGROUND_DEFAULT_QUESTION_COUNT")
