@@ -82,7 +82,6 @@ function TeacherProfile() {
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to upload profile photo'))
     }
-    }
   }
 
   const onTwoFactorToggle = async () => {

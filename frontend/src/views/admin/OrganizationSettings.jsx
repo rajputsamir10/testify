@@ -91,7 +91,6 @@ function OrganizationSettings() {
     } catch (error) {
       toast.error(getErrorMessage(error, 'Failed to update organization'))
     }
-    }
   }
 
   const onTwoFactorToggle = async () => {
