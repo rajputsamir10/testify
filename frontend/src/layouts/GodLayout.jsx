@@ -11,17 +11,12 @@ const links = [
   { to: '/god/stats', label: 'Platform Stats', icon: BarChart3 },
 ]
 
-const footerLinks = [
-  { to: '/god/stats', label: 'Settings', icon: Settings },
-]
-
 function GodLayout({ children }) {
   return (
     <AppShell
       roleLabel="god"
       accentClass="bg-gradient-to-br from-[#4a40e0] to-[#702ae1]"
       links={links}
-      sidebarFooterLinks={footerLinks}
       showSidebarLogout
       showHeaderLogout={false}
     >

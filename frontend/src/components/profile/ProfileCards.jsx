@@ -1,6 +1,7 @@
 "use client"
 
-import { Lock, ShieldCheck, UserRoundCog } from 'lucide-react'
+import { Lock, Palette, ShieldCheck, UserRoundCog } from 'lucide-react'
+import { useTheme } from '../../context/ThemeContext'
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(' ')
 
@@ -184,6 +185,49 @@ export function SecurityCard({
               "h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200",
               twoFactorEnabled ? "translate-x-5" : "translate-x-0"
             )} 
+          />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function AppearanceCard({ className = 'xl:col-span-4' }) {
+  const { isDark, toggleTheme } = useTheme()
+
+  return (
+    <div
+      className={joinClasses(
+        'rounded-[1.6rem] border border-slate-200/70 bg-white/70 p-6 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.8)] backdrop-blur',
+        className,
+      )}
+    >
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ecf1ff] text-[#4a40e0]">
+          <Palette className="h-4.5 w-4.5" />
+        </div>
+        <h2 className="text-[1.6rem] font-extrabold tracking-tight text-[#242f41]">Appearance</h2>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-bold text-[#242f41]">Dark Mode</p>
+          <p className="text-xs font-medium text-[#6c778c]">Toggle between light and dark themes</p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className={joinClasses(
+            'flex h-6 w-11 items-center rounded-full p-1 transition-colors duration-200',
+            isDark ? 'bg-[#4a40e0]' : 'bg-[#d7deef]',
+          )}
+          aria-label="Toggle dark mode"
+        >
+          <span
+            className={joinClasses(
+              'h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200',
+              isDark ? 'translate-x-5' : 'translate-x-0',
+            )}
           />
         </button>
       </div>

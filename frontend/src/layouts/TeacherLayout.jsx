@@ -11,17 +11,12 @@ const links = [
   { to: '/teacher/profile', label: 'Profile', icon: UserCircle2 },
 ]
 
-const footerLinks = [
-  { to: '/teacher/profile', label: 'Settings', icon: Settings },
-]
-
 function TeacherLayout({ children }) {
   return (
     <AppShell
       roleLabel="teacher"
       accentClass="bg-gradient-to-br from-[#4a40e0] to-[#702ae1]"
       links={links}
-      sidebarFooterLinks={footerLinks}
       showSidebarLogout
       showHeaderLogout={false}
     >

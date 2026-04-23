@@ -10,6 +10,7 @@ import ThemeToggleButton from '../../components/ThemeToggleButton'
 import { Building2 } from 'lucide-react'
 import {
   AccountDetailsCard,
+  AppearanceCard,
   ProfileDetailField,
   ProfileDetailsGrid,
   ProfilePageHeader,
@@ -161,7 +162,6 @@ function OrganizationSettings() {
     <div className="space-y-6">
       <ProfilePageHeader
         description="Manage your admin profile and organization identity settings."
-        rightAction={<ThemeToggleButton className="profile-theme-toggle" />}
       />
 
       <ProfileTwoColumnLayout>
@@ -223,6 +223,7 @@ function OrganizationSettings() {
           twoFactorEnabled={profile?.two_factor_enabled}
           onTwoFactorToggle={onTwoFactorToggle}
         />
+        <AppearanceCard />
       </ProfileTwoColumnLayout>
 
       <Modal 

@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { authAPI } from '../../api/authAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import ThemeToggleButton from '../../components/ThemeToggleButton'
 import {
   AccountDetailsCard,
+  AppearanceCard,
   ProfileDetailField,
   ProfileDetailsGrid,
   ProfilePageHeader,
@@ -133,7 +133,6 @@ function Profile() {
     <div className="space-y-6">
       <ProfilePageHeader
         description="Manage your personal information and account security settings."
-        rightAction={<ThemeToggleButton className="profile-theme-toggle" />}
       />
 
       <ProfileTwoColumnLayout>
@@ -157,6 +156,7 @@ function Profile() {
           twoFactorEnabled={profile?.two_factor_enabled}
           onTwoFactorToggle={onTwoFactorToggle}
         />
+        <AppearanceCard />
       </ProfileTwoColumnLayout>
 
       <Modal 

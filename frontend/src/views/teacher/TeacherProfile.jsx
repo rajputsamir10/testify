@@ -7,9 +7,9 @@ import { ImagePlus } from 'lucide-react'
 import { authAPI } from '../../api/authAPI'
 import { examAPI } from '../../api/examAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import ThemeToggleButton from '../../components/ThemeToggleButton'
 import {
   AccountDetailsCard,
+  AppearanceCard,
   ProfileDetailField,
   ProfileDetailsGrid,
   ProfilePageHeader,
@@ -152,7 +152,6 @@ function TeacherProfile() {
     <div className="space-y-6">
       <ProfilePageHeader
         description="Your teaching identity, profile photo, and account security settings."
-        rightAction={<ThemeToggleButton className="profile-theme-toggle" />}
       />
 
       <ProfileTwoColumnLayout>
@@ -214,6 +213,7 @@ function TeacherProfile() {
           twoFactorEnabled={profile?.two_factor_enabled}
           onTwoFactorToggle={onTwoFactorToggle}
         />
+        <AppearanceCard />
       </ProfileTwoColumnLayout>
 
       <Modal 

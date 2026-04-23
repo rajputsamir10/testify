@@ -164,7 +164,6 @@ function AppShell({
             </div>
 
             <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:gap-4">
-              <ThemeToggleButton compact className="hidden sm:inline-flex" />
 
               <NotificationBell />
 

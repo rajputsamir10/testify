@@ -11,10 +11,6 @@ const links = [
   { to: '/student/profile', label: 'Profile', icon: UserCircle2 },
 ]
 
-const footerLinks = [
-  { to: '/student/profile', label: 'Settings', icon: Settings },
-]
-
 function StudentLayout({ children }) {
   return (
     <AppShell
@@ -23,7 +19,6 @@ function StudentLayout({ children }) {
       brandSubtitle="Digital Curator"
       searchPlaceholder="Search exams, results, or modules..."
       links={links}
-      sidebarFooterLinks={footerLinks}
       showSidebarLogout
       showHeaderLogout={false}
     >
