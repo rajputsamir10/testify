@@ -12,8 +12,8 @@ __pycache__/
 *$py.class
 .venv/
 venv/
-ENV/
 env/
+.SMW/
 
 # Environment Variables
 .env
