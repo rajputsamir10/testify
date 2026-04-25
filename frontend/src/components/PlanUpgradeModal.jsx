@@ -9,30 +9,12 @@ import { getErrorMessage } from '../utils/errors'
 import { useEffect } from 'react'
 import Modal from './Modal'
 
-const PLANS = [
-  {
-    name: 'Pro',
-    price: '$149',
-    period: '/month',
-    desc: 'For mid-sized testing centers.',
-    features: ['50 Teachers', '1,000 Students', 'Unlimited Exams', 'AI Practice', 'Analytics'],
-    value: 'pro',
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom',
-    period: 'Pricing',
-    desc: 'For large universities.',
-    features: ['Unlimited Users', 'Unlimited Exams', 'White-labeling', 'Dedicated Support'],
-    value: 'enterprise',
-  },
-]
-
 function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
   const [plans, setPlans] = useState([])
   const [isLoadingPlans, setIsLoadingPlans] = useState(true)
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [isUpgrading, setIsUpgrading] = useState(false)
+  const [paymentSessionId, setPaymentSessionId] = useState(null)
 
   useEffect(() => {
     if (isOpen) {
@@ -58,9 +40,6 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       fetchPlans()
     }
   }, [isOpen, currentPlan])
-
-
-  const [paymentSessionId, setPaymentSessionId] = useState(null)
 
   const handleUpgrade = async () => {
     if (!selectedPlan) {
@@ -212,40 +191,12 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
             </div>
           </>
         )}
-      </div>
-    </Modal>
 
         {!isLoadingPlans && plans.length === 0 && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center mt-6">
             <p className="text-slate-600">Your organization is already on the highest available plan.</p>
           </div>
         )}
-
-        <div className="mt-8 flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-900 hover:bg-slate-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleUpgrade}
-            disabled={!selectedPlan || isUpgrading}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-6 py-3 font-semibold text-white disabled:opacity-50"
-          >
-            {isUpgrading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Upgrading...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                Upgrade Plan
-              </>
-            )}
-          </button>
-        </div>
       </div>
     </Modal>
   )
