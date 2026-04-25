@@ -1,6 +1,8 @@
 "use client"
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '../context/AuthContext'
 import {
   ArrowRight,
   BarChart3,
@@ -76,6 +78,26 @@ const plans = [
 ]
 
 function Landing() {
+  const router = useRouter()
+  const { isAuthenticated, user } = useAuth()
+
+  const handlePremiumClick = (plan) => {
+    // If user is not authenticated, redirect to login
+    if (!isAuthenticated) {
+      router.push('/login-selection')
+      return
+    }
+
+    // If user is authenticated but not admin, show error
+    if (user?.role !== 'admin') {
+      router.push(`/login/${user?.role || 'admin'}`)
+      return
+    }
+
+    // If admin, redirect to upgrade page (we'll create this)
+    router.push('/admin/upgrade-plan')
+  }
+
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
@@ -313,6 +335,7 @@ function Landing() {
 
                     <button
                       type="button"
+                      onClick={() => handlePremiumClick(plan.name)}
                       className={`mt-10 w-full rounded-xl py-3.5 text-sm font-bold transition ${
                         plan.featured
                           ? 'bg-gradient-to-r from-[#4a40e0] to-[#702ae1] text-white hover:shadow-lg hover:shadow-[#4a40e0]/30'

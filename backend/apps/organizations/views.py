@@ -31,3 +31,17 @@ class AdminOrganizationPlanView(APIView):
 
     def get(self, request):
         return Response(services.get_organization_plan(request.user), status=status.HTTP_200_OK)
+
+
+class AdminOrganizationPlanUpgradeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        plan = request.data.get("plan")
+        if not plan:
+            return Response(
+                {"detail": "plan is required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        org = services.upgrade_organization_plan(request.user, plan)
+        return Response(services.get_organization_plan(request.user), status=status.HTTP_200_OK)

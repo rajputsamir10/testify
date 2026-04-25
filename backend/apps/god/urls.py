@@ -13,6 +13,8 @@ from apps.god.views import (
     GodModeLogListCreateView,
     GodModeNotificationSimulationView,
     GodModeOverviewView,
+    GodModePlanUpgradesListView,
+    GodModePlanUpgradesSummaryView,
     GodModeRoleAccessSimulationView,
     GodModeSettingsView,
     GodModeStressTestView,
@@ -52,4 +54,6 @@ urlpatterns = [
     path("god-mode/bug-reports/<uuid:bug_id>/", GodModeBugReportPatchView.as_view()),
     path("god-mode/settings/", GodModeSettingsView.as_view()),
     path("god-mode/notification-simulation/", GodModeNotificationSimulationView.as_view()),
+    path("god-mode/plan-upgrades/", GodModePlanUpgradesListView.as_view()),
+    path("god-mode/plan-upgrades-summary/", GodModePlanUpgradesSummaryView.as_view()),
 ]

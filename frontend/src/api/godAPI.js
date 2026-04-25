@@ -34,4 +34,6 @@ export const godAPI = {
   listGodModeSettings: () => api.get('/god/god-mode/settings/'),
   patchGodModeSettings: (payload) => api.patch('/god/god-mode/settings/', payload),
   simulateGodModeNotification: (payload) => api.post('/god/god-mode/notification-simulation/', payload),
+  listPlanUpgrades: (params = {}) => api.get('/god/god-mode/plan-upgrades/', { params }),
+  getPlanUpgradesSummary: () => api.get('/god/god-mode/plan-upgrades-summary/'),
 }

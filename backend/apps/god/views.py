@@ -16,6 +16,7 @@ from apps.god.serializers import (
     GodModeLogCreateSerializer,
     GodModeLogSerializer,
     GodModeNotificationSimulationSerializer,
+    GodModePlanUpgradeSerializer,
     GodOrganizationSerializer,
     GodModeRoleTesterSerializer,
     GodModeSettingsPatchSerializer,
@@ -347,3 +348,30 @@ class GodModeNotificationSimulationView(GodModeFullAccessAPIView):
             message=serializer.validated_data.get("message", ""),
         )
         return Response(result, status=status.HTTP_200_OK)
+
+
+class GodModePlanUpgradesListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+    
+    def get(self, request):
+        organization_id = request.query_params.get("organization_id")
+        limit = request.query_params.get("limit", 100)
+        
+        try:
+            if organization_id:
+                import uuid
+                organization_id = uuid.UUID(organization_id)
+        except (ValueError, TypeError):
+            organization_id = None
+        
+        upgrades = services.get_plan_upgrades(request.user, organization_id=organization_id, limit=limit)
+        serializer = GodModePlanUpgradeSerializer(upgrades, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GodModePlanUpgradesSummaryView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+    
+    def get(self, request):
+        summary = services.get_plan_upgrades_summary(request.user)
+        return Response(summary, status=status.HTTP_200_OK)

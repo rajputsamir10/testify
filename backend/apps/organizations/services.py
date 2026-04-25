@@ -54,3 +54,24 @@ def get_organization_plan(user):
         "plan": org.plan,
         "is_active": org.is_active,
     }
+
+
+def upgrade_organization_plan(user, plan):
+    org = _get_admin_org(user)
+    
+    # Only allow upgrading from free to pro or enterprise
+    # Or from pro to enterprise
+    valid_upgrades = {
+        "free": ["pro", "enterprise"],
+        "pro": ["enterprise"],
+        "enterprise": [],
+    }
+    
+    if plan not in valid_upgrades.get(org.plan, []):
+        raise ValidationError({
+            "plan": f"Cannot upgrade from {org.plan} to {plan}"
+        })
+    
+    org.plan = plan
+    org.save(update_fields=["plan"])
+    return org

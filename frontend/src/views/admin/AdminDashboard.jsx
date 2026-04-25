@@ -1,10 +1,11 @@
 "use client"
 
 import { createElement, useEffect, useState } from 'react'
-import { BookOpenCheck, Building2, LibraryBig, Users2 } from 'lucide-react'
+import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
+import PlanUpgradeModal from '../../components/PlanUpgradeModal'
 import { getErrorMessage } from '../../utils/errors'
 import './AdminDashboard.css'
 
@@ -34,29 +35,34 @@ function AdminDashboard() {
   const [stats, setStats] = useState(null)
   const [plan, setPlan] = useState(null)
   const [org, setOrg] = useState(null)
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
+
+  const loadData = async () => {
+    setLoading(true)
+    try {
+      const [{ data: statsData }, { data: planData }, { data: orgData }] = await Promise.all([
+        adminAPI.getOrganizationStats(),
+        adminAPI.getOrganizationPlan(),
+        adminAPI.getOrganization(),
+      ])
+
+      setStats(statsData)
+      setPlan(planData)
+      setOrg(orgData)
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Unable to load admin dashboard'))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    const run = async () => {
-      setLoading(true)
-      try {
-        const [{ data: statsData }, { data: planData }, { data: orgData }] = await Promise.all([
-          adminAPI.getOrganizationStats(),
-          adminAPI.getOrganizationPlan(),
-          adminAPI.getOrganization(),
-        ])
-
-        setStats(statsData)
-        setPlan(planData)
-        setOrg(orgData)
-      } catch (error) {
-        toast.error(getErrorMessage(error, 'Unable to load admin dashboard'))
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    run()
+    loadData()
   }, [])
+
+  const handleUpgradeSuccess = () => {
+    loadData()
+  }
 
   if (loading) {
     return <LoadingSpinner text="Loading organization dashboard" />
@@ -118,6 +124,15 @@ function AdminDashboard() {
               <span className="chip">Plan: {plan?.plan || 'free'}</span>
               <span className="chip">{plan?.is_active ? 'Active' : 'Suspended'}</span>
             </div>
+            {plan?.plan === 'free' && (
+              <button
+                onClick={() => setIsUpgradeModalOpen(true)}
+                className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-xl"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+                Upgrade Plan
+              </button>
+            )}
           </div>
         </div>
 
@@ -140,6 +155,13 @@ function AdminDashboard() {
           </div>
         </div>
       </div>
+
+      <PlanUpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        currentPlan={plan?.plan || 'free'}
+        onUpgradeSuccess={handleUpgradeSuccess}
+      />
     </div>
   )
 }
