@@ -57,7 +57,13 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       setPaymentSessionId(payment_session_id)
 
       // 2. Initialize Cashfree
-      const cashfree = new window.Cashfree({
+      if (!window.Cashfree) {
+        toast.error("Payment SDK not loaded. Please refresh.")
+        setIsUpgrading(false)
+        return
+      }
+
+      const cashfree = window.Cashfree({
         mode: config.mode,
       });
 
