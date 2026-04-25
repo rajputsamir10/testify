@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  BookOpenCheck,
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -13,69 +14,62 @@ import {
   Layers,
   ShieldCheck,
   Sparkles,
+  Users2,
   Zap,
 } from 'lucide-react'
 
-const trustPillars = [
-  { label: 'Secure SaaS', Icon: ShieldCheck },
-  { label: 'Multi-Org Isolation', Icon: Building2 },
-  { label: 'Real-time Eval', Icon: Zap },
-  { label: 'Scalable', Icon: Layers },
-]
-
 const featureCards = [
   {
-    title: 'RBAC Roles',
-    description: 'Granular access control for admins, creators, proctors, and students.',
+    title: 'RBAC Access Control',
+    description: 'Granular roles for admins, creators, proctors, and students.',
     icon: ShieldCheck,
+    color: 'indigo',
   },
   {
-    title: 'Smart Builder',
-    description: 'AI-assisted question generation and structured question bank workflows.',
+    title: 'Smart AI Builder',
+    description: 'AI-powered question generation with structured workflows.',
     icon: Bot,
+    color: 'purple',
   },
   {
-    title: 'Auto Eval',
-    description: 'Instant grading for objective tests with manual override capabilities.',
+    title: 'Auto Evaluation',
+    description: 'Instant grading with manual override capabilities.',
     icon: Sparkles,
+    color: 'blue',
   },
   {
-    title: 'Anti-Cheat',
-    description: 'Browser-lock and proctoring signals to preserve exam integrity.',
+    title: 'Anti-Cheat System',
+    description: 'Browser-lock and proctoring for exam integrity.',
     icon: Gavel,
+    color: 'emerald',
   },
-]
-
-const steps = [
-  { title: 'Register', text: 'Create your root organization and invite admins.' },
-  { title: 'Define', text: 'Set up subjects and build your question banks.' },
-  { title: 'Publish', text: 'Schedule exams and distribute candidate access.' },
-  { title: 'Monitor', text: 'Track participation and integrity alerts in real-time.' },
-  { title: 'Report', text: 'Export analytics and performance insights instantly.' },
 ]
 
 const plans = [
   {
     name: 'Free',
-    price: '$0/mo',
+    price: '$0',
+    period: 'Forever',
     desc: 'Perfect for individual educators.',
-    features: ['Up to 50 candidates', 'Basic exam types', 'Manual grading'],
-    cta: 'Start for Free',
+    features: ['5 Teachers', '100 Students', '10 Exams', 'Basic Questions'],
+    cta: 'Start Free',
     featured: false,
   },
   {
     name: 'Pro',
-    price: '$149/mo',
-    desc: 'Ideal for mid-sized testing centers.',
-    features: ['Unlimited candidates', 'AI proctoring lite', 'Smart builder and auto-eval'],
-    cta: 'Upgrade to Pro',
+    price: '$149',
+    period: '/month',
+    desc: 'For mid-sized testing centers.',
+    features: ['50 Teachers', '1,000 Students', 'Unlimited Exams', 'AI Practice', 'Analytics'],
+    cta: 'Upgrade Now',
     featured: true,
   },
   {
     name: 'Enterprise',
     price: 'Custom',
-    desc: 'For large universities and corporations.',
-    features: ['Unlimited organizations', 'White-labeling', 'Dedicated success manager'],
+    period: 'Pricing',
+    desc: 'For large universities.',
+    features: ['Unlimited Users', 'Unlimited Exams', 'White-labeling', 'Dedicated Support'],
     cta: 'Contact Sales',
     featured: false,
   },
@@ -83,11 +77,13 @@ const plans = [
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-[#f4f6ff] text-[#242f41]">
-      <header className="sticky top-0 z-50 border-b border-[#d9e2f5] bg-white/85 backdrop-blur">
+    <div className="min-h-screen bg-white text-slate-900">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
         <nav className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#4a40e0]">
-            <GraduationCap className="h-7 w-7" />
+          <div className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-slate-900">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4a40e0] to-[#702ae1] text-white">
+              <BarChart3 className="h-5 w-5" />
+            </div>
             <span>Testify</span>
           </div>
           <div className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
@@ -97,7 +93,7 @@ function Landing() {
           </div>
           <Link
             href="/login-selection"
-            className="rounded-xl bg-[#4a40e0] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#4a40e0]/25 transition hover:bg-[#3c32cf]"
+            className="rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-lg hover:shadow-[#4a40e0]/30"
           >
             Login
           </Link>
@@ -105,233 +101,307 @@ function Landing() {
       </header>
 
       <main>
-        <section className="relative overflow-hidden px-6 pb-24 pt-24">
-          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#4a40e0]/10 blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#702ae1]/10 blur-3xl" />
+        <section className="relative overflow-hidden px-6 py-28">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#4a40e0]/5 blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[#702ae1]/5 blur-3xl" />
 
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-2">
-            <div>
-              <span className="inline-block rounded-full bg-[#dcc9ff] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#5b00c7]">
-                Redefining Assessments
-              </span>
-              <h1 className="mt-6 text-5xl font-extrabold leading-tight md:text-7xl">
-                Take Your Exams <span className="bg-gradient-to-r from-[#4a40e0] to-[#702ae1] bg-clip-text text-transparent">Online</span>
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-16 lg:grid-cols-2">
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+                <Sparkles className="h-3 w-3" />
+                Redefining Digital Assessments
+              </div>
+              
+              <h1 className="mt-8 text-5xl font-black leading-tight md:text-6xl lg:text-7xl">
+                Secure Exams, <span className="bg-gradient-to-r from-[#4a40e0] to-[#702ae1] bg-clip-text text-transparent">Made Simple</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#515c70]">
-                The ultimate examination ecosystem for secure, smart, and scalable assessments across multiple organizations.
+              
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+                The ultimate platform for organizations to deliver secure, scalable, and intelligent online examinations with real-time proctoring and AI-powered evaluation.
               </p>
 
-              <div className="mt-10 flex flex-wrap gap-4">
+              <div className="mt-10 flex flex-wrap gap-3">
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#9795ff] px-8 py-4 text-lg font-bold text-white shadow-xl shadow-[#4a40e0]/20 transition hover:scale-[1.02]"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-8 py-4 text-base font-bold text-white shadow-lg shadow-[#4a40e0]/25 transition hover:shadow-xl hover:shadow-[#4a40e0]/40"
                 >
-                  Get Started <ArrowRight className="h-5 w-5" />
+                  Get Started <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#a2adc4] bg-white px-8 py-4 text-lg font-bold text-[#242f41] transition hover:bg-[#ecf1ff]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-900 transition hover:border-[#4a40e0] hover:bg-slate-50"
                 >
-                  Login
+                  <GraduationCap className="h-5 w-5" />
+                  Sign In
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#d9e2f5] bg-white p-5 shadow-2xl">
-              <div className="rounded-2xl border border-[#e0e8fa] bg-[#f8faff] p-6">
-                <p className="text-sm font-semibold uppercase tracking-wider text-[#6a738a]">Dashboard preview</p>
-                <h3 className="mt-3 text-2xl font-bold">Performance and Integrity Snapshot</h3>
-                <div className="mt-6 space-y-4">
-                  <div className="rounded-xl bg-[#ecf1ff] p-4">
-                    <p className="text-xs uppercase tracking-widest text-[#5a6480]">Automated grading</p>
-                    <div className="mt-2 h-2 rounded-full bg-[#d3ddf4]">
-                      <div className="h-2 w-[85%] rounded-full bg-[#4a40e0]" />
+            <div className="relative z-10">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl transition-all duration-500 hover:-translate-y-2">
+                <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Exam Dashboard</p>
+                    <div className="flex gap-1.5">
+                      <div className="h-2 w-2 rounded-full bg-slate-300" />
+                      <div className="h-2 w-2 rounded-full bg-slate-300" />
+                      <div className="h-2 w-2 rounded-full bg-slate-300" />
                     </div>
-                    <p className="mt-2 text-xs text-[#5a6480]">85% objective responses evaluated</p>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-[#f1f5ff] p-4">
-                      <p className="text-xs uppercase tracking-wider text-[#5a6480]">Live sessions</p>
-                      <p className="mt-1 text-2xl font-extrabold text-[#4a40e0]">1,248</p>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#4a40e0]">
+                        <BookOpenCheck className="h-4 w-4" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-xs font-semibold text-slate-900">Active Exams</p>
+                        <p className="text-lg font-black text-slate-900">24</p>
+                      </div>
+                      <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">+15%</span>
                     </div>
-                    <div className="rounded-xl bg-[#f1f5ff] p-4">
-                      <p className="text-xs uppercase tracking-wider text-[#5a6480]">Integrity alerts</p>
-                      <p className="mt-1 text-2xl font-extrabold text-[#702ae1]">12</p>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                        <p className="text-xs font-semibold text-slate-600">Candidates</p>
+                        <p className="mt-1 text-2xl font-black text-slate-900">1,248</p>
+                      </div>
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                        <p className="text-xs font-semibold text-slate-600">Success Rate</p>
+                        <p className="mt-1 text-2xl font-black text-[#4a40e0]">87%</p>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="bg-[#ecf1ff] px-6 py-12">
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-6">
-            {trustPillars.map((item) => (
-              <div key={item.label} className="flex items-center gap-2 text-lg font-bold text-[#334155]">
-                <item.Icon className="h-5 w-5 text-[#4a40e0]" />
-                {item.label}
-              </div>
-            ))}
           </div>
         </section>
 
         <section id="features" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-4xl font-extrabold md:text-5xl">Designed for Institutional Excellence</h2>
-              <p className="mt-4 text-lg text-[#515c70]">Every tool you need to run high-scale online examinations with confidence.</p>
+            <div className="mb-16 text-center">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+                <ShieldCheck className="h-3 w-3" />
+                Key Features
+              </div>
+              <h2 className="mt-6 text-4xl font-black md:text-5xl">Built for Enterprise Scale</h2>
+              <p className="mt-4 max-w-2xl text-lg text-slate-600">Everything you need to deliver secure, intelligent assessments.</p>
             </div>
 
-            <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {featureCards.map((card) => (
-                <article key={card.title} className="rounded-3xl border border-[#d9e2f5] bg-white p-7 shadow-panel">
-                  <div className="mb-6 inline-flex rounded-2xl bg-[#ecebff] p-3 text-[#4a40e0]">
-                    <card.icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-2xl font-bold">{card.title}</h3>
-                  <p className="mt-3 leading-relaxed text-[#515c70]">{card.description}</p>
-                </article>
-              ))}
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {featureCards.map((card) => {
+                const colorMap = {
+                  indigo: { bg: 'bg-indigo-50', icon: 'text-[#4a40e0]', orb: 'bg-indigo-500/5' },
+                  purple: { bg: 'bg-purple-50', icon: 'text-[#702ae1]', orb: 'bg-purple-500/5' },
+                  blue: { bg: 'bg-blue-50', icon: 'text-blue-600', orb: 'bg-blue-500/5' },
+                  emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-600', orb: 'bg-emerald-500/5' },
+                }
+                const colors = colorMap[card.color]
+
+                return (
+                  <article key={card.title} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                    <div className={`absolute -right-12 -top-12 h-32 w-32 rounded-full ${colors.orb} transition-transform duration-700 group-hover:scale-150`} />
+                    <div className={`relative z-10 mb-5 inline-flex rounded-2xl ${colors.bg} p-3 ${colors.icon}`}>
+                      <card.icon className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{card.description}</p>
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>
 
-        <section id="how-it-works" className="bg-white px-6 py-28">
+        <section id="how-it-works" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
-            <div className="mb-16 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <h2 className="text-4xl font-extrabold md:text-5xl">How It Works</h2>
-                <p className="mt-4 text-lg text-[#515c70]">Five simple steps to digitize your institution’s assessment flow.</p>
+            <div className="mb-16 text-center">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+                <Zap className="h-3 w-3" />
+                Quick Start
               </div>
-              <button type="button" className="inline-flex items-center gap-2 text-base font-bold text-[#4a40e0]">
-                View full documentation <ChevronRight className="h-5 w-5" />
-              </button>
+              <h2 className="mt-6 text-4xl font-black md:text-5xl">How Testify Works</h2>
+              <p className="mt-4 max-w-2xl text-lg text-slate-600">Get started with just a few simple steps.</p>
             </div>
 
-            <div className="grid gap-10 md:grid-cols-5">
-              {steps.map((step, index) => (
-                <div key={step.title}>
-                  <p className="text-6xl font-black text-[#d9e2f5]">{String(index + 1).padStart(2, '0')}</p>
-                  <h4 className="mt-5 text-2xl font-bold">{step.title}</h4>
-                  <p className="mt-3 text-sm leading-relaxed text-[#515c70]">{step.text}</p>
+            <div className="grid gap-8 md:grid-cols-3">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-indigo-500/5 transition-transform duration-700 group-hover:scale-150" />
+                <div className="relative z-10">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4a40e0]">
+                    <Building2 className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">1. Create Organization</h3>
+                  <p className="mt-3 text-slate-600">Set up your institution and invite admins to manage the platform.</p>
                 </div>
-              ))}
+              </div>
+
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-purple-500/5 transition-transform duration-700 group-hover:scale-150" />
+                <div className="relative z-10">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-[#702ae1]">
+                    <Layers className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">2. Build Exams</h3>
+                  <p className="mt-3 text-slate-600">Create exams with AI assistance or use pre-built question banks.</p>
+                </div>
+              </div>
+
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-emerald-500/5 transition-transform duration-700 group-hover:scale-150" />
+                <div className="relative z-10">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">3. Deliver & Evaluate</h3>
+                  <p className="mt-3 text-slate-600">Administer exams with proctoring and get instant AI-powered results.</p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         <section id="pricing" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
-            <div className="text-center">
-              <h2 className="text-4xl font-extrabold md:text-5xl">Simple, Scalable Pricing</h2>
-              <p className="mt-4 text-lg text-[#515c70]">Pick the plan that matches your institutional requirements.</p>
+            <div className="mb-16 text-center">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+                <BarChart3 className="h-3 w-3" />
+                Transparent Pricing
+              </div>
+              <h2 className="mt-6 text-4xl font-black md:text-5xl">Plans for Every Scale</h2>
+              <p className="mt-4 max-w-2xl text-lg text-slate-600">Choose the perfect plan for your institution.</p>
             </div>
 
-            <div className="mt-14 grid gap-8 md:grid-cols-3">
+            <div className="grid gap-8 md:grid-cols-3">
               {plans.map((plan) => (
                 <article
                   key={plan.name}
-                  className={`rounded-3xl p-9 ${
+                  className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-500 ${
                     plan.featured
-                      ? 'scale-[1.02] bg-[#040e1f] text-[#f4f1ff] shadow-2xl shadow-[#4a40e0]/25'
-                      : 'border border-[#d9e2f5] bg-white text-[#242f41]'
+                      ? 'scale-[1.02] border border-[#4a40e0] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#4a40e0]/15'
+                      : 'border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg'
                   }`}
                 >
-                  <h3 className="text-xl font-bold">{plan.name}</h3>
-                  <p className="mt-4 text-4xl font-black">{plan.price}</p>
-                  <p className={`mt-3 text-sm ${plan.featured ? 'text-[#a9b4cd]' : 'text-[#515c70]'}`}>{plan.desc}</p>
+                  {plan.featured && (
+                    <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#4a40e0]/5" />
+                  )}
+                  <div className="relative z-10">
+                    {plan.featured && (
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#4a40e0] bg-indigo-50 px-3 py-1 text-xs font-bold text-[#4a40e0]">
+                        <Sparkles className="h-3 w-3" />
+                        Most Popular
+                      </span>
+                    )}
+                    
+                    <h3 className="mt-4 text-2xl font-bold text-slate-900">{plan.name}</h3>
+                    <div className="mt-4 flex items-baseline gap-2">
+                      <span className="text-5xl font-black text-slate-900">{plan.price}</span>
+                      <span className="text-sm font-semibold text-slate-600">{plan.period}</span>
+                    </div>
+                    <p className="mt-3 text-slate-600">{plan.desc}</p>
 
-                  <ul className="mt-8 space-y-3">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-3 text-sm">
-                        <CheckCircle2 className={`h-4 w-4 ${plan.featured ? 'text-[#97a0ff]' : 'text-[#4a40e0]'}`} />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="mt-8 space-y-3">
+                      {plan.features.map((feature) => (
+                        <li key={feature} className="flex items-center gap-3 text-sm text-slate-700">
+                          <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#4a40e0]" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
 
-                  <button
-                    type="button"
-                    className={`mt-10 w-full rounded-xl py-3.5 text-sm font-bold transition ${
-                      plan.featured
-                        ? 'bg-gradient-to-r from-[#4a40e0] to-[#9795ff] text-white hover:opacity-95'
-                        : 'border border-[#a2adc4] bg-white text-[#242f41] hover:bg-[#ecf1ff]'
-                    }`}
-                  >
-                    {plan.cta}
-                  </button>
+                    <button
+                      type="button"
+                      className={`mt-10 w-full rounded-xl py-3.5 text-sm font-bold transition ${
+                        plan.featured
+                          ? 'bg-gradient-to-r from-[#4a40e0] to-[#702ae1] text-white hover:shadow-lg hover:shadow-[#4a40e0]/30'
+                          : 'border border-slate-300 bg-white text-slate-900 hover:border-[#4a40e0] hover:bg-indigo-50'
+                      }`}
+                    >
+                      {plan.cta}
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="px-6 pb-24">
-          <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[#d9e2f5] bg-white p-12 text-center shadow-xl md:p-16">
-            <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#4a40e0]/10 blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-[#702ae1]/10 blur-3xl" />
-            <h2 className="relative text-4xl font-extrabold md:text-5xl">Ready to Digitize Your Examination System?</h2>
-            <p className="relative mx-auto mt-6 max-w-2xl text-lg text-[#515c70]">
-              Join institutions already leveraging Testify to deliver secure and seamless exams worldwide.
-            </p>
+        <section className="px-6 py-28">
+          <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50 p-12 text-center shadow-xl md:p-16">
+            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#4a40e0]/5 blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#702ae1]/5 blur-3xl" />
+            <div className="relative z-10">
+              <h2 className="text-4xl font-black md:text-5xl">Ready to Transform Your Exams?</h2>
+              <p className="relative mx-auto mt-6 max-w-2xl text-lg text-slate-600">
+                Join institutions delivering secure, scalable online assessments with Testify.
+              </p>
 
-            <div className="relative mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-              <Link
-                href="/login-selection"
-                className="rounded-2xl bg-gradient-to-r from-[#4a40e0] to-[#9795ff] px-10 py-4 text-lg font-bold text-white shadow-xl shadow-[#4a40e0]/20"
-              >
-                Get Started
-              </Link>
-              <Link
-                href="/login-selection"
-                className="rounded-2xl border border-[#a2adc4] bg-[#ecf1ff] px-10 py-4 text-lg font-bold text-[#242f41]"
-              >
-                Login
-              </Link>
+              <div className="relative mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+                <Link
+                  href="/login-selection"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-8 py-4 text-lg font-bold text-white shadow-lg shadow-[#4a40e0]/25 transition hover:shadow-xl hover:shadow-[#4a40e0]/40"
+                >
+                  Get Started <ArrowRight className="h-5 w-5" />
+                </Link>
+                <Link
+                  href="/login-selection"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-bold text-slate-900 transition hover:border-[#4a40e0] hover:bg-indigo-50"
+                >
+                  <Users2 className="h-5 w-5" />
+                  Sign In
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#d9e2f5] bg-white px-6 py-14">
+      <footer className="border-t border-slate-200 bg-white px-6 py-14">
         <div className="mx-auto grid w-full max-w-7xl gap-10 md:grid-cols-4">
           <div>
-            <div className="text-xl font-black text-[#1e293b]">Testify</div>
-            <p className="mt-4 text-sm leading-relaxed text-[#64748b]">
-              The Digital Curator. Professionalizing digital assessments for modern institutions.
+            <div className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4a40e0] to-[#702ae1] text-white">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+              Testify
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              Digital examinations platform designed for institutions delivering secure and scalable assessments.
             </p>
           </div>
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider">Product</h4>
-            <div className="mt-4 space-y-3 text-sm text-[#64748b]">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Product</h4>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
               <a href="#features" className="transition hover:text-[#4a40e0]">Features</a>
               <a href="#pricing" className="transition hover:text-[#4a40e0]">Pricing</a>
               <a href="#how-it-works" className="transition hover:text-[#4a40e0]">How it works</a>
             </div>
           </div>
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider">Company</h4>
-            <div className="mt-4 space-y-3 text-sm text-[#64748b]">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Legal</h4>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
               <a href="#" className="transition hover:text-[#4a40e0]">Privacy Policy</a>
               <a href="#" className="transition hover:text-[#4a40e0]">Terms of Service</a>
+              <a href="#" className="transition hover:text-[#4a40e0]">Contact</a>
             </div>
           </div>
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider">Insights</h4>
-            <div className="mt-4 space-y-3 text-sm text-[#64748b]">
-              <a href="#" className="transition hover:text-[#4a40e0]">Case Studies</a>
-              <a href="#" className="transition hover:text-[#4a40e0]">Knowledge Base</a>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Resources</h4>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
+              <a href="#" className="transition hover:text-[#4a40e0]">Documentation</a>
               <a href="#" className="transition hover:text-[#4a40e0]">Support</a>
+              <a href="#" className="transition hover:text-[#4a40e0]">Status</a>
             </div>
           </div>
         </div>
 
-        <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-3 border-t border-[#e2e8f0] pt-8 text-xs text-[#64748b] md:flex-row">
+        <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-3 border-t border-slate-200 pt-8 text-xs text-slate-600 md:flex-row">
           <p>© 2026 Testify. All rights reserved.</p>
-          <div className="inline-flex items-center gap-2 text-[#4a40e0]">
-            <BarChart3 className="h-4 w-4" />
-            Built for secure, scalable online assessments
+          <div className="inline-flex items-center gap-2 font-semibold text-[#4a40e0]">
+            <CheckCircle2 className="h-4 w-4" />
+            Secure & Scalable Assessments
           </div>
         </div>
       </footer>
