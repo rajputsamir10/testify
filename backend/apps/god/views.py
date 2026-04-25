@@ -370,7 +370,10 @@ class GodModePlanUpgradesListView(APIView):
         serializer = GodModePlanUpgradeSerializer(upgrades, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+class GodModePlanUpgradesSummaryView(APIView):
+    permission_classes = [IsGodModeAuthorized]
 
+    def get(self, request):
         summary = services.get_plan_upgrades_summary(request.user)
         return Response(summary, status=status.HTTP_200_OK)
 
