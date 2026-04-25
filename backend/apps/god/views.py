@@ -428,6 +428,9 @@ class CashfreeCreateSessionView(APIView):
         if not plan or plan.price_inr <= 0:
              return Response({"error": "Plan not available for payment"}, status=status.HTTP_400_BAD_REQUEST)
 
+        if not settings.CASHFREE_APP_ID or not settings.CASHFREE_SECRET_KEY:
+             return Response({"error": "Payment gateway not configured. Please set CASHFREE_APP_ID and CASHFREE_SECRET_KEY."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
         order_id = f"ORDER_{uuid.uuid4().hex[:12].upper()}"
         user = request.user
         

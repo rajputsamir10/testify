@@ -81,7 +81,8 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       cashfree.checkout(checkoutOptions);
 
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Failed to initiate payment'))
+      const msg = error.response?.data?.error || error.message || 'Failed to initiate payment'
+      toast.error(msg)
       setIsUpgrading(false)
       setPaymentSessionId(null)
     }
