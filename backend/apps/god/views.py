@@ -480,6 +480,17 @@ class CashfreeVerifyPaymentView(APIView):
             return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
             
         status_to_check = order_data.get("order_status")
+        
+        # Always update the transaction details for debugging
+        try:
+            txn = GodModeTransaction.objects.get(order_id=order_id)
+            txn.details["verification_response"] = order_data
+            if status_to_check not in ["PAID", "SUCCESS", "ACTIVE"]:
+                txn.status = "FAILED"
+            txn.save()
+        except GodModeTransaction.DoesNotExist:
+            pass
+
         if status_to_check in ["PAID", "SUCCESS", "ACTIVE"]:
             # Look up transaction to get the plan
             try:
@@ -501,12 +512,12 @@ class CashfreeVerifyPaymentView(APIView):
                         "amount": order_data.get("order_amount"),
                         "cf_order_id": order_data.get("cf_order_id"),
                         "payment_session_id": order_data.get("payment_session_id"),
-                        "cf_status": order_data.get("order_status")
+                        "cf_status": status_to_check
                     }
                 )
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
         
-        return Response({"status": "FAILED", "details": order_data.get("order_status")}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"status": "FAILED", "details": status_to_check, "order_id": order_id}, status=status.HTTP_400_BAD_REQUEST)
 class GodModeTransactionListView(APIView):
     permission_classes = [IsGodModeAuthorized]
 
