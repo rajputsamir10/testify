@@ -50,9 +50,18 @@ def get_organization_stats(user):
 
 def get_organization_plan(user):
     org = _get_admin_org(user)
+    
+    # Check for expiration
+    from django.utils import timezone
+    if org.plan != "free" and org.plan_expires_at and org.plan_expires_at < timezone.now():
+        org.plan = "free"
+        org.plan_expires_at = None
+        org.save(update_fields=["plan", "plan_expires_at"])
+    
     return {
         "plan": org.plan,
         "is_active": org.is_active,
+        "plan_expires_at": org.plan_expires_at,
     }
 
 

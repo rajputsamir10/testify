@@ -21,6 +21,7 @@ from apps.god.models import (
     GodModePlanChange,
     GodModeSetting,
     GodModeTransaction,
+    GodModeLog,
 )
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -1098,8 +1099,24 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     # This might already exist in some form, but we'll ensure it records the plan change
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
+    # Calculate expiration date
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    expires_at = None
+    try:
+        plan_obj = GodModePlan.objects.get(name=plan_name)
+        if plan_obj.period_type == "monthly":
+            expires_at = timezone.now() + timedelta(days=30)
+        elif plan_obj.period_type == "yearly":
+            expires_at = timezone.now() + timedelta(days=365)
+        # 'forever' remains None
+    except GodModePlan.DoesNotExist:
+        pass
+
     org.plan = plan_name
-    org.save(update_fields=["plan"])
+    org.plan_expires_at = expires_at
+    org.save(update_fields=["plan", "plan_expires_at"])
 
     # Record in history
     GodModePlanChange.objects.create(

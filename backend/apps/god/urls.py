@@ -64,6 +64,8 @@ urlpatterns = [
     path("god-mode/notification-simulation/", GodModeNotificationSimulationView.as_view()),
     path("god-mode/plan-upgrades/", GodModePlanUpgradesListView.as_view()),
     path("god-mode/plan-upgrades-summary/", GodModePlanUpgradesSummaryView.as_view()),
+    path("god-mode/plans/", GodModePlanListView.as_view()),
+    path("god-mode/plans/<int:plan_id>/", GodModePlanPatchView.as_view()),
 
     # Public Plans
     path("public/plans/", PublicPlanListView.as_view()),

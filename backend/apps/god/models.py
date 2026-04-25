@@ -152,9 +152,15 @@ class GodModePlan(models.Model):
         ("pro", "Pro"),
         ("enterprise", "Enterprise"),
     ]
+    PERIOD_CHOICES = [
+        ("monthly", "Monthly"),
+        ("yearly", "Yearly"),
+        ("forever", "Forever"),
+    ]
     name = models.CharField(max_length=20, choices=PLAN_CHOICES, unique=True)
     price_inr = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     period = models.CharField(max_length=50, default="Forever")
+    period_type = models.CharField(max_length=20, choices=PERIOD_CHOICES, default="forever")
     description = models.TextField(blank=True)
     features = models.JSONField(default=list)
     is_featured = models.BooleanField(default=False)
