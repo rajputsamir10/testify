@@ -57,7 +57,28 @@ function AdminDashboard() {
   }
 
   useEffect(() => {
-    loadData()
+    const checkPaymentStatus = async () => {
+      const urlParams = new URLSearchParams(window.location.search)
+      const orderId = urlParams.get('order_id')
+      
+      if (orderId) {
+        setLoading(true)
+        try {
+          await adminAPI.verifyPayment(orderId)
+          toast.success('Plan upgraded successfully!')
+          // Remove order_id from URL without reloading
+          window.history.replaceState({}, document.title, window.location.pathname)
+          loadData()
+        } catch (error) {
+          toast.error(getErrorMessage(error, 'Payment verification failed'))
+          setLoading(false)
+        }
+      } else {
+        loadData()
+      }
+    }
+
+    checkPaymentStatus()
   }, [])
 
   const handleUpgradeSuccess = () => {

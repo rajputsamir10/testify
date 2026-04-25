@@ -433,8 +433,12 @@ class CashfreeCreateSessionView(APIView):
 
         order_id = f"ORDER_{uuid.uuid4().hex[:12].upper()}"
         user = request.user
-        
-        # In a real app, you'd save this order in a database first
+        return_url = request.data.get("return_url")
+        if not return_url:
+            return_url = f"{settings.FRONTEND_URL}/admin?order_id={{order_id}}"
+        elif "{order_id}" not in return_url:
+            return_url = f"{return_url}?order_id={{order_id}}"
+
         cf = CashfreeService()
         session_data = cf.create_order(
             order_id=order_id,
@@ -442,7 +446,8 @@ class CashfreeCreateSessionView(APIView):
             customer_id=user.id,
             customer_email=user.email,
             customer_phone=getattr(user, "phone", "9999999999"),
-            plan_name=plan_name
+            plan_name=plan_name,
+            return_url=return_url
         )
         
         return Response({

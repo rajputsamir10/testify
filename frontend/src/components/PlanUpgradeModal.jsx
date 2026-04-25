@@ -51,7 +51,10 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
     try {
       // 1. Get payment config and session
       const { data: config } = await adminAPI.getPaymentConfig()
-      const { data: sessionData } = await adminAPI.createPaymentSession(selectedPlan)
+      const { data: sessionData } = await adminAPI.createPaymentSession(
+        selectedPlan, 
+        window.location.origin + window.location.pathname
+      )
       const { payment_session_id } = sessionData
       
       setPaymentSessionId(payment_session_id)

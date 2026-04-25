@@ -21,9 +21,8 @@ class CashfreeService:
             "Content-Type": "application/json"
         }
 
-    def create_order(self, order_id, amount, customer_id, customer_email, customer_phone, plan_name):
+    def create_order(self, order_id, amount, customer_id, customer_email, customer_phone, plan_name, return_url):
         url = f"{self.base_url}/orders"
-        return_url = f"{settings.FRONTEND_URL}/dashboard/settings?order_id={order_id}"
         
         payload = {
             "order_id": order_id,
