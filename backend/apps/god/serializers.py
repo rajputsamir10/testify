@@ -5,6 +5,7 @@ from apps.god.models import (
     GodModeBugReport,
     GodModeFeatureToggle,
     GodModeLog,
+    GodModePlan,
     GodModeSetting,
     GodModeTransaction,
 )

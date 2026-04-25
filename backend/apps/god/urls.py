@@ -29,6 +29,7 @@ from apps.god.views import (
     PublicPlanListView,
     GodModePlanListView,
     GodModePlanPatchView,
+    CashfreeConfigView,
     CashfreeCreateSessionView,
     CashfreeVerifyPaymentView,
     GodModeTransactionListView,
