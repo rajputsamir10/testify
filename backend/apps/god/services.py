@@ -17,10 +17,10 @@ from apps.exams.models import Exam
 from apps.god.models import (
     GodModeBugReport,
     GodModeFeatureToggle,
-    GodModeLog,
     GodModePlan,
     GodModePlanChange,
     GodModeSetting,
+    GodModeTransaction,
 )
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -1110,3 +1110,51 @@ def _initialize_default_plans():
     ]
     for item in defaults:
         GodModePlan.objects.get_or_create(name=item["name"], defaults=item)
+def list_transactions(user, organization_id=None):
+    if organization_id:
+        # Admin view - only their organization
+        if not user.organization or str(user.organization.id) != str(organization_id):
+            raise PermissionDenied("You can only view your own organization's transactions.")
+        return GodModeTransaction.objects.filter(organization_id=organization_id)
+    
+    # God view - system-wide
+    _require_god(user)
+    return GodModeTransaction.objects.all()
+
+
+def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None):
+    # This might already exist in some form, but we'll ensure it records the plan change
+    org = Organization.objects.get(id=organization_id)
+    old_plan = org.plan
+    org.plan = plan_name
+    org.save()
+
+    # Record in history
+    GodModePlanChange.objects.create(
+        organization=org,
+        old_plan=old_plan,
+        new_plan=plan_name
+    )
+
+    # Record log
+    create_god_mode_log(
+        user,
+        module="billing",
+        level="info",
+        message=message or f"Plan for {org.name} changed to {plan_name}",
+        details={"old_plan": old_plan, "new_plan": plan_name, "transaction_details": transaction_details}
+    )
+
+    # If successful payment, record transaction
+    if transaction_details:
+        GodModeTransaction.objects.update_or_create(
+            order_id=transaction_details.get("order_id"),
+            defaults={
+                "organization": org,
+                "user": user,
+                "amount": transaction_details.get("amount"),
+                "plan_name": plan_name,
+                "status": "SUCCESS",
+                "details": transaction_details
+            }
+        )

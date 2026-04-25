@@ -3,6 +3,9 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import permissions
+from django.conf import settings
+import uuid
+from apps.god.cashfree_service import CashfreeService
 
 from apps.god import services
 from apps.god.serializers import (
@@ -26,6 +29,7 @@ from apps.god.serializers import (
     GodUserCreateSerializer,
     GodUserSerializer,
     GodModePlanSerializer,
+    GodModeTransactionSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
@@ -402,4 +406,95 @@ class GodModePlanPatchView(APIView):
     def patch(self, request, plan_id):
         plan = services.patch_god_mode_plan(request.user, plan_id, request.data)
         serializer = GodModePlanSerializer(plan)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+class CashfreeConfigView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        mode = "sandbox" if getattr(settings, "CASHFREE_IS_SANDBOX", True) else "production"
+        return Response({"mode": mode}, status=status.HTTP_200_OK)
+
+
+class CashfreeCreateSessionView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        plan_name = request.data.get("plan_name")
+        if plan_name not in ["pro", "enterprise"]:
+            return Response({"error": "Invalid plan"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        plans = services.list_public_plans()
+        plan = next((p for p in plans if p.name.lower() == plan_name), None)
+        if not plan or plan.price_inr <= 0:
+             return Response({"error": "Plan not available for payment"}, status=status.HTTP_400_BAD_REQUEST)
+
+        order_id = f"ORDER_{uuid.uuid4().hex[:12].upper()}"
+        user = request.user
+        
+        # In a real app, you'd save this order in a database first
+        cf = CashfreeService()
+        session_data = cf.create_order(
+            order_id=order_id,
+            amount=plan.price_inr,
+            customer_id=user.id,
+            customer_email=user.email,
+            customer_phone=getattr(user, "phone", "9999999999"),
+            plan_name=plan_name
+        )
+        
+        return Response({
+            "payment_session_id": session_data.get("payment_session_id"),
+            "order_id": order_id
+        }, status=status.HTTP_200_OK)
+
+
+class CashfreeVerifyPaymentView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        order_id = request.data.get("order_id")
+        cf = CashfreeService()
+        order_data = cf.get_order_status(order_id)
+        
+        if not order_data:
+            return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
+            
+        if order_data.get("order_status") == "PAID":
+            # Extract plan from order note or metadata
+            plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+            
+            # Update organization plan
+            if request.user.organization:
+                services.patch_organization_plan(
+                    request.user, 
+                    request.user.organization.id, 
+                    plan_name,
+                    message=f"Cashfree Payment {order_id}",
+                    transaction_details={
+                        "order_id": order_id,
+                        "amount": order_data.get("order_amount"),
+                        "cf_order_id": order_data.get("cf_order_id"),
+                        "payment_session_id": order_data.get("payment_session_id")
+                    }
+                )
+                return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
+        
+        return Response({"status": "FAILED", "details": order_data.get("order_status")}, status=status.HTTP_400_BAD_REQUEST)
+class GodModeTransactionListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        transactions = services.list_transactions(request.user)
+        serializer = GodModeTransactionSerializer(transactions, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class AdminTransactionListView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if not request.user.organization:
+             return Response({"error": "No organization associated"}, status=status.HTTP_400_BAD_REQUEST)
+        transactions = services.list_transactions(request.user, organization_id=request.user.organization.id)
+        serializer = GodModeTransactionSerializer(transactions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

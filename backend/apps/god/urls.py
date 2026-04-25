@@ -29,6 +29,10 @@ from apps.god.views import (
     PublicPlanListView,
     GodModePlanListView,
     GodModePlanPatchView,
+    CashfreeCreateSessionView,
+    CashfreeVerifyPaymentView,
+    GodModeTransactionListView,
+    AdminTransactionListView,
 )
 
 urlpatterns = [
@@ -63,7 +67,10 @@ urlpatterns = [
     # Public Plans
     path("public/plans/", PublicPlanListView.as_view()),
 
-    # God Mode Plan Settings
-    path("god-mode/plans/", GodModePlanListView.as_view()),
-    path("god-mode/plans/<int:plan_id>/", GodModePlanPatchView.as_view()),
+    # Cashfree Payments
+    path("payments/config/", CashfreeConfigView.as_view()),
+    path("payments/create-session/", CashfreeCreateSessionView.as_view()),
+    # Transactions
+    path("god-mode/transactions/", GodModeTransactionListView.as_view()),
+    path("organization/transactions/", AdminTransactionListView.as_view()),
 ]

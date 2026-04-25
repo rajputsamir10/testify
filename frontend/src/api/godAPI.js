@@ -41,4 +41,7 @@ export const godAPI = {
   getPublicPlans: () => api.get('/god/public/plans/'),
   listGodModePlans: () => api.get('/god/god-mode/plans/'),
   patchGodModePlan: (id, payload) => api.patch(`/god/god-mode/plans/${id}/`, payload),
+
+  // Transactions
+  listTransactions: () => api.get('/god/god-mode/transactions/'),
 }

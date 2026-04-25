@@ -20,4 +20,10 @@ export const adminAPI = {
   listCourses: () => api.get('/admin/courses/'),
   createCourse: (payload) => api.post('/admin/courses/', payload),
   deleteCourse: (id) => api.delete(`/admin/courses/${id}/`),
+
+  // Payments
+  getPaymentConfig: () => api.get('/god/payments/config/'),
+  createPaymentSession: (planName) => api.post('/god/payments/create-session/', { plan_name: planName }),
+  verifyPayment: (orderId) => api.post('/god/payments/verify/', { order_id: orderId }),
+  listTransactions: () => api.get('/god/organization/transactions/'),
 }
