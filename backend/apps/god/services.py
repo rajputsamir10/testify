@@ -18,6 +18,7 @@ from apps.god.models import (
     GodModeBugReport,
     GodModeFeatureToggle,
     GodModeLog,
+    GodModePlan,
     GodModePlanChange,
     GodModeSetting,
 )
@@ -1039,17 +1040,23 @@ def get_plan_upgrades_summary(user):
 
 
 def list_public_plans():
-    # Ensure default plans exist if none found
-    if not GodModePlan.objects.exists():
-        _initialize_default_plans()
-    return GodModePlan.objects.all()
+    try:
+        # Ensure default plans exist if none found
+        if not GodModePlan.objects.exists():
+            _initialize_default_plans()
+        return GodModePlan.objects.all()
+    except Exception:
+        return []
 
 
 def list_god_mode_plans(user):
     _require_god(user)
-    if not GodModePlan.objects.exists():
-        _initialize_default_plans()
-    return GodModePlan.objects.all()
+    try:
+        if not GodModePlan.objects.exists():
+            _initialize_default_plans()
+        return GodModePlan.objects.all()
+    except Exception:
+        return []
 
 
 def patch_god_mode_plan(user, plan_id, payload):

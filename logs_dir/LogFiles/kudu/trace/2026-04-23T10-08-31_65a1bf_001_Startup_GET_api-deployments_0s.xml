@@ -1,0 +1,1 @@
+<step title="Startup Request" date="2026-04-23T10:08:31.274" instance="65a1bf" url="/api/deployments/?api-version=2022-03-01&amp;warmup=true" method="GET" type="request" pid="831,1,5" ScmType="GitHubAction" SCM_DO_BUILD_DURING_DEPLOYMENT="1" /><!-- duration: 39ms -->

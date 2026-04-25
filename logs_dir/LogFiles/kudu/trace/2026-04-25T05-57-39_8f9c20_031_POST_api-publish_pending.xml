@@ -1,0 +1,14 @@
+<step title="Incoming Request" date="2026-04-25T05:57:39.746" instance="8f9c20" url="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22aae73da5ee381e1e09cf6d92d845fd913fdf1949%22%2C%22repoName%22%3A%22opinder23%2Ftestify%22%2C%22actor%22%3A%22opinder23%22%2C%22slotName%22%3A%22Production%22%2C%22commitMessage%22%3A%22security%22%7D" method="POST" type="request" pid="834,1,43" Host="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" User-Agent="GITHUBACTIONS_DeployWebAppToAzure_8b53845be62076ddeca42ee22695bbecf518092fb771c60a874b2958a470fb2a_v3.0.8" Authorization="Bea..." Content-Type="application/octet-stream" Cookie="ARRAffinity=8f9c20a745f0c09f89fd25741c494abcc08d944a88e2c8dbd7755d4b32ffc25a; ARRAffinitySameSite=8f9c20a745f0c09f89fd25741c494abcc08d944a88e2c8dbd7755d4b32ffc25a" Transfer-Encoding="chunked" X-ARR-LOG-ID="da0f1ea8-6100-4598-b811-7ebcb81cf081" CLIENT-IP="20.55.86.50:5312" X-SITE-DEPLOYMENT-ID="testify-back-app" WAS-DEFAULT-HOSTNAME="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22aae73da5ee381e1e09cf6d92d845fd913fdf1949%22%2C%22repoName%22%3A%22opinder23%2Ftestify%22%2C%22actor%22%3A%22opinder23%22%2C%22slotName%22%3A%22Production%22%2C%22commitMessage%22%3A%22security%22%7D" X-Client-IP="20.55.86.50" X-Client-Port="5312" >
+  <step title="OneDeploy" date="2026-04-25T05:57:39.808" >
+    <step title="Starting PushDeployAsync" date="2026-04-25T05:57:39.823" /><!-- duration: 4ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/6daabaf1-8cc6-40d0-a72b-6acdea21c313.zip" date="2026-04-25T05:57:39.841" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/6daabaf1-8cc6-40d0-a72b-6acdea21c313.zip" date="2026-04-25T05:57:39.845" /><!-- duration: 3ms -->
+    </step><!-- duration: 289ms -->
+    <step title="Removing previous build artifact&apos;s manifest file" date="2026-04-25T05:57:40.135" >
+      <step title="Start deployment in the background" date="2026-04-25T05:57:40.151" >
+        <step title="Acquiring Deployment Lock" date="2026-04-25T05:57:40.169" /><!-- duration: 8ms -->
+        <step title="Acquired Deployment Lock" date="2026-04-25T05:57:40.202" /><!-- duration: 3ms -->
+      </step><!-- duration: 142ms -->
+    </step><!-- duration: 167ms -->
+    <step title="Outgoing response" date="2026-04-25T05:57:40.321" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 3ms -->
+  </step><!-- duration: 519ms -->

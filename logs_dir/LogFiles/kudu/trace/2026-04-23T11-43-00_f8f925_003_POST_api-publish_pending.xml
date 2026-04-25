@@ -1,0 +1,17 @@
+<step title="Incoming Request" date="2026-04-23T11:43:00.765" instance="f8f925" url="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22d2325ce15a7bd40b7051084c2a07c29c89f04f41%22%2C%22repoName%22%3A%22opinder23%2Ftestify%22%2C%22actor%22%3A%22opinder23%22%2C%22slotName%22%3A%22Production%22%2C%22commitMessage%22%3A%22Speed%20up%20login%20by%20disabling%20synchronous%20email%20alerts%22%7D" method="POST" type="request" pid="832,1,27" Host="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" User-Agent="GITHUBACTIONS_DeployWebAppToAzure_8b53845be62076ddeca42ee22695bbecf518092fb771c60a874b2958a470fb2a_v3.0.8" Authorization="Bea..." Content-Type="application/octet-stream" Cookie="ARRAffinity=f8f9256783c926223799dc593171fa3ef38a62fe018e98b19a09df27f9df439e; ARRAffinitySameSite=f8f9256783c926223799dc593171fa3ef38a62fe018e98b19a09df27f9df439e" Transfer-Encoding="chunked" X-ARR-LOG-ID="0f9cd518-9193-40c5-807f-18ee7e2d98e7" CLIENT-IP="57.151.129.56:17408" X-SITE-DEPLOYMENT-ID="testify-back-app" WAS-DEFAULT-HOSTNAME="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22d2325ce15a7bd40b7051084c2a07c29c89f04f41%22%2C%22repoName%22%3A%22opinder23%2Ftestify%22%2C%22actor%22%3A%22opinder23%22%2C%22slotName%22%3A%22Production%22%2C%22commitMessage%22%3A%22Speed%20up%20login%20by%20disabling%20synchronous%20email%20alerts%22%7D" X-Client-IP="57.151.129.56" X-Client-Port="17408" >
+  <step title="OneDeploy" date="2026-04-23T11:43:00.937" >
+    <step title="None repository commit" date="2026-04-23T11:43:00.977" >
+      <step title="Commit id: b4a041ef-c58d-42a7-a8db-086da6667979" date="2026-04-23T11:43:00.995" Message="N/A" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 4ms -->
+    </step><!-- duration: 26ms -->
+    <step title="Starting PushDeployAsync" date="2026-04-23T11:43:01.006" /><!-- duration: 3ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/028b4e3d-93fa-4d1f-b81f-06f1219ce6b7.zip" date="2026-04-23T11:43:01.031" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/028b4e3d-93fa-4d1f-b81f-06f1219ce6b7.zip" date="2026-04-23T11:43:01.036" /><!-- duration: 4ms -->
+    </step><!-- duration: 244ms -->
+    <step title="Removing previous build artifact&apos;s manifest file" date="2026-04-23T11:43:01.334" >
+      <step title="Start deployment in the background" date="2026-04-23T11:43:01.414" >
+        <step title="Acquiring Deployment Lock" date="2026-04-23T11:43:01.476" /><!-- duration: 25ms -->
+        <step title="Acquired Deployment Lock" date="2026-04-23T11:43:01.620" /><!-- duration: 19ms -->
+      </step><!-- duration: 385ms -->
+    </step><!-- duration: 473ms -->
+    <step title="Outgoing response" date="2026-04-23T11:43:01.816" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 4ms -->
+  </step><!-- duration: 890ms -->

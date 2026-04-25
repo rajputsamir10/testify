@@ -1,0 +1,31 @@
+<step title="BackgroundTrace" date="2026-04-23T10:30:06.673" instance="65a1bf" url="/api/publish" method="POST" >
+  <step title="Creating temporary deployment - FetchDeploymentManager" date="2026-04-23T10:30:06.923" /><!-- duration: 9ms -->
+  <step title="Creating temporary deployment" date="2026-04-23T10:30:06.955" /><!-- duration: 161ms -->
+  <step title="Performing fetch based deployment" date="2026-04-23T10:30:07.287" >
+    <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/b10332a2-97ec-4644-a0ab-97953556a48d.zip (0.11 MB) to /tmp/zipdeploy/extracted" date="2026-04-23T10:30:08.676" >
+      <step title="ChmodRecursive Process exited with total time taken in ms: 79" date="2026-04-23T10:30:09.010" /><!-- duration: 9ms -->
+    </step><!-- duration: 348ms -->
+    <step title="Deployment timer started" date="2026-04-23T10:30:11.053" >
+      <step title="DeploymentManager.Deploy(id:d7f6dd33-4edf-4f36-818c-786d7039a78c)" date="2026-04-23T10:30:11.059" >
+        <step title="Collecting changeset information" date="2026-04-23T10:30:11.113" /><!-- duration: 134ms -->
+        <step title="Updating submodules" date="2026-04-23T10:30:11.252" /><!-- duration: 1135ms -->
+        <step title="Determining deployment builder" date="2026-04-23T10:30:12.650" >
+          <step title="Builder is OryxBuilder" date="2026-04-23T10:30:12.668" /><!-- duration: 12ms -->
+        </step><!-- duration: 49ms -->
+        <step title="PreDeployment: context.CleanOutputPath False" date="2026-04-23T10:30:12.781" >
+          <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2026-04-23T10:30:12.916" >
+            <step title="Building" date="2026-04-23T10:30:13.185" >
+              <step title="Executing external process" date="2026-04-23T10:30:13.609" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform python --platform-version 3.11 -p virtualenv_name=antenv --log-file /tmp/build-debug.log  -i /tmp/8dea1234d6075c7 --compress-destination-dir | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" /><!-- duration: 63444ms -->
+              <step title="Using PythonDeploymentLogParser" date="2026-04-23T10:31:17.574" /><!-- duration: 12ms -->
+              <step title="Modified file to trigger a restart of the app container." date="2026-04-23T10:31:19.177" /><!-- duration: 5ms -->
+              <step title="Skip function trigger and logicapp sync because function is not enabled." date="2026-04-23T10:31:19.186" /><!-- duration: 5ms -->
+            </step><!-- duration: 67165ms -->
+          </step><!-- duration: 67485ms -->
+          <step title="Cleaning up temp files" date="2026-04-23T10:31:20.405" /><!-- duration: 5317ms -->
+          <step title="Cleaning up temp files" date="2026-04-23T10:31:25.727" /><!-- duration: 505ms -->
+          <step title="Reloading status file with latest updates" date="2026-04-23T10:31:26.262" >
+            <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2026-04-23T10:31:26.266" /><!-- duration: 44ms -->
+          </step><!-- duration: 53ms -->
+          <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2026-04-23T10:31:26.326" /><!-- duration: 3ms -->
+        </step><!-- duration: 73594ms -->
+      </step><!-- duration: 75331ms -->
