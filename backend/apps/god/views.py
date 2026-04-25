@@ -479,7 +479,8 @@ class CashfreeVerifyPaymentView(APIView):
         if not order_data:
             return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
             
-        if order_data.get("order_status") == "PAID":
+        status_to_check = order_data.get("order_status")
+        if status_to_check in ["PAID", "SUCCESS", "ACTIVE"]:
             # Look up transaction to get the plan
             try:
                 txn = GodModeTransaction.objects.get(order_id=order_id)

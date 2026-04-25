@@ -1097,7 +1097,7 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
     org.plan = plan_name
-    org.save()
+    org.save(update_fields=["plan"])
 
     # Record in history
     GodModePlanChange.objects.create(
