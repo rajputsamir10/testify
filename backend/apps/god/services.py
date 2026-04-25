@@ -960,3 +960,19 @@ def simulate_notification_delivery(user, target_role="all", message=""):
     )
 
     return result
+
+
+def get_plan_upgrades(user, organization_id=None, limit=100):
+    _require_god(user)
+    # Mock data for now to fix the crash as the model/tracking doesn't exist yet
+    return []
+
+
+def get_plan_upgrades_summary(user):
+    _require_god(user)
+    # Return basic summary for now
+    return {
+        "total_upgrades": 0,
+        "revenue_total": 0,
+        "active_subscriptions": Organization.objects.filter(plan__in=["pro", "enterprise"]).count(),
+    }

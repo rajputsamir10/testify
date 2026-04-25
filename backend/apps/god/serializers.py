@@ -223,3 +223,13 @@ class GodModeSettingsPatchSerializer(serializers.Serializer):
     log_retention_days = serializers.IntegerField(required=False, min_value=1, max_value=365)
     notification_sound = serializers.BooleanField(required=False)
     safe_mode_reset = serializers.BooleanField(required=False)
+
+
+class GodModePlanUpgradeSerializer(serializers.Serializer):
+    id = serializers.UUIDField(required=False)
+    organization_id = serializers.UUIDField()
+    organization_name = serializers.CharField(required=False)
+    old_plan = serializers.CharField()
+    new_plan = serializers.CharField()
+    status = serializers.CharField(required=False, default="completed")
+    created_at = serializers.DateTimeField(required=False)
