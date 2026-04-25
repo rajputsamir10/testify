@@ -49,6 +49,26 @@ function AdminDashboard() {
       setStats(statsData)
       setPlan(planData)
       setOrg(orgData)
+
+      // Background Self-Healing: Check for any stuck pending transactions
+      if (planData.plan === 'free') {
+        const { data: txns } = await adminAPI.listTransactions()
+        const pendingTxn = txns.find(t => t.status === 'PENDING')
+        if (pendingTxn) {
+          console.log('Found pending transaction, verifying...', pendingTxn.order_id)
+          try {
+            await adminAPI.verifyPayment(pendingTxn.order_id)
+            // If successful, reload once more to get new plan status
+            const { data: newPlan } = await adminAPI.getOrganizationPlan()
+            setPlan(newPlan)
+            if (newPlan.plan !== 'free') {
+              toast.success(`Plan upgraded to ${newPlan.plan}!`)
+            }
+          } catch (vErr) {
+            console.error('Self-healing verification failed:', vErr)
+          }
+        }
+      }
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load admin dashboard'))
     } finally {
