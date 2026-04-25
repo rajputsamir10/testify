@@ -71,6 +71,7 @@ urlpatterns = [
     # Cashfree Payments
     path("payments/config/", CashfreeConfigView.as_view()),
     path("payments/create-session/", CashfreeCreateSessionView.as_view()),
+    path("payments/verify/", CashfreeVerifyPaymentView.as_view()),
     # Transactions
     path("god-mode/transactions/", GodModeTransactionListView.as_view()),
     path("organization/transactions/", AdminTransactionListView.as_view()),
