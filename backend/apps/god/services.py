@@ -1080,6 +1080,8 @@ def _initialize_default_plans():
     ]
     for item in defaults:
         GodModePlan.objects.get_or_create(name=item["name"], defaults=item)
+
+
 def list_transactions(user, organization_id=None):
     if organization_id:
         # Admin view - only their organization
