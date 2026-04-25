@@ -67,24 +67,13 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
         mode: config.mode,
       });
 
-      // 3. Embedded Checkout
-      let checkoutOptions = {
+      // 3. Modal Checkout
+      cashfree.checkout({
         paymentSessionId: payment_session_id,
-        container: document.getElementById("cashfree-payment-container"),
-        onSuccess: (data) => {
-          toast.success("Payment Successful!")
-          setPaymentSessionId(null)
-          onClose()
-          if (onUpgradeSuccess) onUpgradeSuccess()
-        },
-        onFailure: (data) => {
-          toast.error("Payment Failed: " + (data.order.errorText || "Please try again"))
-          setPaymentSessionId(null)
-          setIsUpgrading(false)
-        },
-      }
+        redirectTarget: "_modal",
+      });
 
-      cashfree.checkout(checkoutOptions);
+      toast.info("Opening secure payment...")
 
     } catch (error) {
       const msg = error.response?.data?.error || error.message || 'Failed to initiate payment'
@@ -103,11 +92,12 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
         </div>
 
         {paymentSessionId ? (
-          <div className="flex flex-col items-center">
-            <div id="cashfree-payment-container" className="w-full min-h-[400px] rounded-xl border border-slate-200 bg-white p-4 shadow-inner"></div>
+          <div className="flex flex-col items-center py-12">
+            <Loader2 className="h-12 w-12 animate-spin text-[#4a40e0] mb-4" />
+            <p className="text-slate-600 font-medium">Please complete the payment in the secure overlay...</p>
             <button 
               onClick={() => { setPaymentSessionId(null); setIsUpgrading(false); }}
-              className="mt-4 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              className="mt-6 text-sm font-semibold text-[#4a40e0] hover:underline"
             >
               ← Back to plans
             </button>
