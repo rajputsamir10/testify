@@ -83,14 +83,25 @@ function AdminDashboard() {
       
       if (orderId) {
         setLoading(true)
+        const toastId = toast.loading('Verifying your upgrade...')
         try {
           await adminAPI.verifyPayment(orderId)
-          toast.success('Plan upgraded successfully!')
+          toast.update(toastId, { 
+            render: 'Plan upgraded successfully!', 
+            type: 'success', 
+            isLoading: false,
+            autoClose: 3000 
+          })
           // Remove order_id from URL without reloading
           window.history.replaceState({}, document.title, window.location.pathname)
-          loadData()
+          await loadData()
         } catch (error) {
-          toast.error(getErrorMessage(error, 'Payment verification failed'))
+          toast.update(toastId, { 
+            render: getErrorMessage(error, 'Payment verification failed'), 
+            type: 'error', 
+            isLoading: false,
+            autoClose: 3000 
+          })
           setLoading(false)
         }
       } else {
