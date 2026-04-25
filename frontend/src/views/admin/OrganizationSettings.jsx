@@ -174,8 +174,13 @@ function OrganizationSettings() {
                   <p className="text-sm font-bold">Organization Settings</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="chip">Plan: {meta?.plan || 'free'}</span>
+                  <span className="chip capitalize">Plan: {meta?.plan || 'free'}</span>
                   <span className="chip">{meta?.is_active ? 'Active' : 'Suspended'}</span>
+                  {meta?.plan_expires_at && (
+                    <span className="chip bg-amber-50 text-amber-700 border-amber-200">
+                      Expires: {new Date(meta.plan_expires_at).toLocaleDateString()}
+                    </span>
+                  )}
                 </div>
               </div>
 
