@@ -292,3 +292,11 @@ LOGGING = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Cashfree Settings
+CASHFREE_APP_ID = env("CASHFREE_APP_ID", default="")
+CASHFREE_SECRET_KEY = env("CASHFREE_SECRET_KEY", default="")
+CASHFREE_IS_SANDBOX = env.bool("CASHFREE_IS_SANDBOX", default=True)
+
+# URLs
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
