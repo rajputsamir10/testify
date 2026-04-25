@@ -472,52 +472,73 @@ class CashfreeVerifyPaymentView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        order_id = request.data.get("order_id")
-        cf = CashfreeService()
-        order_data = cf.get_order_status(order_id)
-        
-        if not order_data:
-            return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
-            
-        status_to_check = order_data.get("order_status")
-        
-        # Always update the transaction details for debugging
         try:
-            txn = GodModeTransaction.objects.get(order_id=order_id)
-            txn.details["verification_response"] = order_data
-            if status_to_check not in ["PAID", "SUCCESS", "ACTIVE"]:
-                txn.status = "FAILED"
-            txn.save()
-        except GodModeTransaction.DoesNotExist:
-            pass
+            order_id = request.data.get("order_id")
+            if not order_id:
+                return Response({"error": "Order ID is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        if status_to_check in ["PAID", "SUCCESS", "ACTIVE"]:
-            # Look up transaction to get the plan
+            cf = CashfreeService()
+            order_data = cf.get_order_status(order_id)
+            
+            if not order_data:
+                return Response({"error": "Order not found in Cashfree"}, status=status.HTTP_404_NOT_FOUND)
+                
+            status_to_check = order_data.get("order_status")
+            
+            # Update the transaction record with latest data
             try:
                 txn = GodModeTransaction.objects.get(order_id=order_id)
-                plan_name = txn.plan_name
+                current_details = dict(txn.details or {})
+                current_details["verification_response"] = order_data
+                txn.details = current_details
+                if status_to_check not in ["PAID", "SUCCESS", "ACTIVE"]:
+                    txn.status = "FAILED"
+                txn.save()
             except GodModeTransaction.DoesNotExist:
-                # Fallback to note parsing if transaction not found
-                plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+                txn = None
+
+            if status_to_check in ["PAID", "SUCCESS", "ACTIVE"]:
+                # Look up transaction to get the plan
+                plan_name = None
+                if txn:
+                    plan_name = txn.plan_name
+                
+                if not plan_name:
+                    # Fallback to note parsing if transaction record is missing or plan is null
+                    plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+                
+                if not plan_name or plan_name == "":
+                    plan_name = "pro" # Safe default if all else fails
+
+                # Update organization plan
+                if request.user.organization:
+                    services.patch_organization_plan(
+                        request.user, 
+                        request.user.organization.id, 
+                        plan_name,
+                        message=f"Cashfree Payment {order_id}",
+                        transaction_details={
+                            "order_id": order_id,
+                            "amount": order_data.get("order_amount"),
+                            "cf_order_id": order_data.get("cf_order_id"),
+                            "payment_session_id": order_data.get("payment_session_id"),
+                            "cf_status": status_to_check
+                        }
+                    )
+                    return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
-            # Update organization plan
-            if request.user.organization:
-                services.patch_organization_plan(
-                    request.user, 
-                    request.user.organization.id, 
-                    plan_name,
-                    message=f"Cashfree Payment {order_id}",
-                    transaction_details={
-                        "order_id": order_id,
-                        "amount": order_data.get("order_amount"),
-                        "cf_order_id": order_data.get("cf_order_id"),
-                        "payment_session_id": order_data.get("payment_session_id"),
-                        "cf_status": status_to_check
-                    }
-                )
-                return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
-        
-        return Response({"status": "FAILED", "details": status_to_check, "order_id": order_id}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({
+                "status": "FAILED", 
+                "details": status_to_check, 
+                "order_id": order_id
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            import traceback
+            return Response({
+                "error": str(e),
+                "trace": traceback.format_exc()
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 class GodModeTransactionListView(APIView):
     permission_classes = [IsGodModeAuthorized]
 
