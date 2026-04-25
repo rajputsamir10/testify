@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import LoadingSpinner from '../components/LoadingSpinner'
+import Landing from '../views/Landing'
 import { useAuth } from '../context/AuthContext'
 
 const ROLE_HOME_MAP = {
@@ -25,9 +26,15 @@ export default function Page() {
       router.replace(ROLE_HOME_MAP[user?.role] || '/login-selection')
       return
     }
-
-    router.replace('/login-selection')
   }, [loading, isAuthenticated, router, user?.role])
+
+  if (loading) {
+    return <LoadingSpinner fullscreen text="Loading" />
+  }
+
+  if (!isAuthenticated) {
+    return <Landing />
+  }
 
   return <LoadingSpinner fullscreen text="Preparing workspace" />
 }
