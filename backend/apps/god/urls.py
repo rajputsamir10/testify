@@ -65,5 +65,5 @@ urlpatterns = [
 
     # God Mode Plan Settings
     path("god-mode/plans/", GodModePlanListView.as_view()),
-    path("god-mode/plans/<uuid:plan_id>/", GodModePlanPatchView.as_view()),
+    path("god-mode/plans/<int:plan_id>/", GodModePlanPatchView.as_view()),
 ]

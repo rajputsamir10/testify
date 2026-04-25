@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { CheckCircle2, Loader2, X, Sparkles } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../api/adminAPI'
+import { godAPI } from '../api/godAPI'
 import { getErrorMessage } from '../utils/errors'
+import { useEffect } from 'react'
 import Modal from './Modal'
 
 const PLANS = [
@@ -27,16 +29,36 @@ const PLANS = [
 ]
 
 function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
+  const [plans, setPlans] = useState([])
+  const [isLoadingPlans, setIsLoadingPlans] = useState(true)
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [isUpgrading, setIsUpgrading] = useState(false)
 
-  const availablePlans = PLANS.filter(plan => {
-    // If free plan, can upgrade to pro or enterprise
-    // If pro, can only upgrade to enterprise
-    if (currentPlan === 'free') return true
-    if (currentPlan === 'pro') return plan.value === 'enterprise'
-    return false
-  })
+  useEffect(() => {
+    if (isOpen) {
+      const fetchPlans = async () => {
+        setIsLoadingPlans(true)
+        try {
+          const response = await godAPI.getPublicPlans()
+          // Only show plans that are upgrades from the current plan
+          const filtered = response.data.filter(p => {
+            const name = p.name.toLowerCase()
+            if (name === 'free') return false
+            if (currentPlan === 'free') return true
+            if (currentPlan === 'pro') return name === 'enterprise'
+            return false
+          })
+          setPlans(filtered)
+        } catch (error) {
+          console.error('Failed to fetch plans', error)
+        } finally {
+          setIsLoadingPlans(false)
+        }
+      }
+      fetchPlans()
+    }
+  }, [isOpen, currentPlan])
+
 
   const handleUpgrade = async () => {
     if (!selectedPlan) {
@@ -76,42 +98,59 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {availablePlans.map((plan) => (
-            <div
-              key={plan.value}
-              onClick={() => setSelectedPlan(plan.value)}
-              className={`relative cursor-pointer overflow-hidden rounded-2xl border-2 p-6 transition-all ${
-                selectedPlan === plan.value
-                  ? 'border-[#4a40e0] bg-indigo-50'
-                  : 'border-slate-200 hover:border-[#4a40e0]/50'
-              }`}
-            >
-              {selectedPlan === plan.value && (
-                <div className="absolute right-4 top-4">
-                  <CheckCircle2 className="h-6 w-6 text-[#4a40e0]" />
-                </div>
-              )}
-
-              <h3 className="text-2xl font-bold text-slate-900">{plan.name}</h3>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-slate-900">{plan.price}</span>
-                <span className="text-sm font-semibold text-slate-600">{plan.period}</span>
-              </div>
-              <p className="mt-3 text-slate-600">{plan.desc}</p>
-
-              <ul className="mt-6 space-y-3">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-3 text-sm text-slate-700">
-                    <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#4a40e0]" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
+          {isLoadingPlans ? (
+            <div className="col-span-full flex h-64 items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-[#4a40e0]" />
             </div>
-          ))}
+          ) : (
+            plans.map((plan) => (
+              <div
+                key={plan.name}
+                onClick={() => setSelectedPlan(plan.name.toLowerCase())}
+                className={`relative flex flex-col cursor-pointer overflow-hidden rounded-2xl border-2 p-6 transition-all h-full min-h-[400px] ${
+                  selectedPlan === plan.name.toLowerCase()
+                    ? 'border-[#4a40e0] bg-indigo-50'
+                    : 'border-slate-200 hover:border-[#4a40e0]/50 shadow-sm'
+                } ${plan.is_featured ? 'ring-2 ring-[#4a40e0] ring-offset-2' : ''}`}
+              >
+                {plan.is_featured && (
+                  <div className="absolute right-0 top-0 rounded-bl-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                    Recommended
+                  </div>
+                )}
+
+                {selectedPlan === plan.name.toLowerCase() && (
+                  <div className="absolute right-4 top-8">
+                    <CheckCircle2 className="h-6 w-6 text-[#4a40e0]" />
+                  </div>
+                )}
+
+                <h3 className="text-2xl font-bold text-slate-900 capitalize">{plan.name}</h3>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="text-sm font-bold text-slate-600">₹</span>
+                  <span className="text-4xl font-black text-slate-900">
+                    {plan.price_inr.toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-sm font-semibold text-slate-600 ml-1">{plan.period}</span>
+                </div>
+                <p className="mt-3 text-sm text-slate-600">{plan.description}</p>
+
+                <div className="mt-6 flex-grow">
+                  <ul className="space-y-3">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-3 text-sm text-slate-700">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#4a40e0]" />
+                        <span className="leading-tight">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))
+          )}
         </div>
 
-        {availablePlans.length === 0 && (
+        {!isLoadingPlans && plans.length === 0 && (
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center">
             <p className="text-slate-600">Your organization is already on the highest available plan.</p>
           </div>
