@@ -77,6 +77,8 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       });
 
       toast.info("Opening secure payment...")
+      // Close our custom modal so only the Cashfree overlay is visible
+      onClose()
 
     } catch (error) {
       const msg = error.response?.data?.error || error.message || 'Failed to initiate payment'
