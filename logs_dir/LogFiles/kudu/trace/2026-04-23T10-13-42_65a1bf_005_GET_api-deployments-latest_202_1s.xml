@@ -1,8 +1,0 @@
-<step title="Incoming Request" date="2026-04-23T10:13:42.953" instance="65a1bf" url="/api/deployments/latest?deployer=OneDeploy&amp;time=2026-04-23_10-13-42Z" method="GET" type="request" pid="831,1,17" Host="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" User-Agent="GITHUBACTIONS_DeployWebAppToAzure_8b53845be62076ddeca42ee22695bbecf518092fb771c60a874b2958a470fb2a_v3.0.8" Authorization="Bea..." Content-Type="application/json; charset=utf-8" Cookie="ARRAffinity=65a1bf3714fcd4b79fea1e86bcd6220b7ffee6c86850cd862decc2c8eeff50cd; ARRAffinitySameSite=65a1bf3714fcd4b79fea1e86bcd6220b7ffee6c86850cd862decc2c8eeff50cd" Content-Length="0" X-ARR-LOG-ID="90f33083-8291-4f7f-9ff7-1010f6640c2d" CLIENT-IP="172.215.208.192:41984" X-SITE-DEPLOYMENT-ID="testify-back-app" WAS-DEFAULT-HOSTNAME="testify-back-app-hzf0hchac0gqaad2.scm.eastasia-01.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/deployments/latest?deployer=OneDeploy&amp;time=2026-04-23_10-13-42Z" X-Client-IP="172.215.208.192" X-Client-Port="41984" >
-  <step title="DeploymentService.GetResult" date="2026-04-23T10:13:42.994" >
-    <step title="DeploymentService.GetLatestDeployment" date="2026-04-23T10:13:43.015" >
-      <step title="DeploymentManager.GetResults" date="2026-04-23T10:13:43.034" /><!-- duration: 440ms -->
-    </step><!-- duration: 510ms -->
-  </step><!-- duration: 568ms -->
-  <step title="Outgoing response" date="2026-04-23T10:13:43.573" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 22ms -->
-</step><!-- duration: 660ms -->
