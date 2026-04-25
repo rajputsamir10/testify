@@ -26,6 +26,9 @@ from apps.god.views import (
     GodUserDetailView,
     GodUserListCreateView,
     GodUserResetPasswordView,
+    PublicPlanListView,
+    GodModePlanListView,
+    GodModePlanPatchView,
 )
 
 urlpatterns = [
@@ -56,4 +59,11 @@ urlpatterns = [
     path("god-mode/notification-simulation/", GodModeNotificationSimulationView.as_view()),
     path("god-mode/plan-upgrades/", GodModePlanUpgradesListView.as_view()),
     path("god-mode/plan-upgrades-summary/", GodModePlanUpgradesSummaryView.as_view()),
+
+    # Public Plans
+    path("public/plans/", PublicPlanListView.as_view()),
+
+    # God Mode Plan Settings
+    path("god-mode/plans/", GodModePlanListView.as_view()),
+    path("god-mode/plans/<uuid:plan_id>/", GodModePlanPatchView.as_view()),
 ]

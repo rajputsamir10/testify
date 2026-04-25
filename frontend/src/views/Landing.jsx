@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from 'react'
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../context/AuthContext'
@@ -19,6 +21,7 @@ import {
   Users2,
   Zap,
 } from 'lucide-react'
+import { godAPI } from '../api/godAPI'
 
 const featureCards = [
   {
@@ -47,39 +50,54 @@ const featureCards = [
   },
 ]
 
-const plans = [
+const defaultPlans = [
   {
-    name: 'Free',
-    price: '$0',
+    name: 'free',
+    price_inr: 0,
     period: 'Forever',
-    desc: 'Perfect for individual educators.',
+    description: 'Perfect for individual educators.',
     features: ['5 Teachers', '100 Students', '10 Exams', 'Basic Questions'],
-    cta: 'Start Free',
-    featured: false,
+    cta_text: 'Start Free',
+    is_featured: false,
   },
   {
-    name: 'Pro',
-    price: '$149',
+    name: 'pro',
+    price_inr: 12000,
     period: '/month',
-    desc: 'For mid-sized testing centers.',
+    description: 'For mid-sized testing centers.',
     features: ['50 Teachers', '1,000 Students', 'Unlimited Exams', 'AI Practice', 'Analytics'],
-    cta: 'Upgrade Now',
-    featured: true,
+    cta_text: 'Upgrade Now',
+    is_featured: true,
   },
   {
-    name: 'Enterprise',
-    price: 'Custom',
-    period: 'Pricing',
-    desc: 'For large universities.',
+    name: 'enterprise',
+    price_inr: 0,
+    period: 'Custom Pricing',
+    description: 'For large universities.',
     features: ['Unlimited Users', 'Unlimited Exams', 'White-labeling', 'Dedicated Support'],
-    cta: 'Contact Sales',
-    featured: false,
+    cta_text: 'Contact Sales',
+    is_featured: false,
   },
 ]
 
 function Landing() {
   const router = useRouter()
   const { isAuthenticated, user } = useAuth()
+  const [plans, setPlans] = useState(defaultPlans)
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const { data } = await godAPI.getPublicPlans()
+        if (data && data.length > 0) {
+          setPlans(data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch plans:', error)
+      }
+    }
+    fetchPlans()
+  }, [])
 
   const handlePremiumClick = (plan) => {
     // If user is not authenticated, redirect to login
@@ -301,31 +319,33 @@ function Landing() {
                 <article
                   key={plan.name}
                   className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-500 ${
-                    plan.featured
+                    plan.is_featured
                       ? 'scale-[1.02] border border-[#4a40e0] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#4a40e0]/15'
                       : 'border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg'
                   }`}
                 >
-                  {plan.featured && (
+                  {plan.is_featured && (
                     <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#4a40e0]/5" />
                   )}
                   <div className="relative z-10">
-                    {plan.featured && (
+                    {plan.is_featured && (
                       <span className="inline-flex items-center gap-2 rounded-full border border-[#4a40e0] bg-indigo-50 px-3 py-1 text-xs font-bold text-[#4a40e0]">
                         <Sparkles className="h-3 w-3" />
                         Most Popular
                       </span>
                     )}
                     
-                    <h3 className="mt-4 text-2xl font-bold text-slate-900">{plan.name}</h3>
+                    <h3 className="mt-4 text-2xl font-bold capitalize text-slate-900">{plan.name}</h3>
                     <div className="mt-4 flex items-baseline gap-2">
-                      <span className="text-5xl font-black text-slate-900">{plan.price}</span>
+                      <span className="text-5xl font-black text-slate-900">
+                        {plan.price_inr > 0 ? `₹${plan.price_inr.toLocaleString()}` : (plan.name === 'enterprise' ? 'Custom' : 'Free')}
+                      </span>
                       <span className="text-sm font-semibold text-slate-600">{plan.period}</span>
                     </div>
-                    <p className="mt-3 text-slate-600">{plan.desc}</p>
+                    <p className="mt-3 text-slate-600">{plan.description}</p>
 
                     <ul className="mt-8 space-y-3">
-                      {plan.features.map((feature) => (
+                      {(plan.features || []).map((feature) => (
                         <li key={feature} className="flex items-center gap-3 text-sm text-slate-700">
                           <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#4a40e0]" />
                           {feature}
@@ -337,12 +357,12 @@ function Landing() {
                       type="button"
                       onClick={() => handlePremiumClick(plan.name)}
                       className={`mt-10 w-full rounded-xl py-3.5 text-sm font-bold transition ${
-                        plan.featured
+                        plan.is_featured
                           ? 'bg-gradient-to-r from-[#4a40e0] to-[#702ae1] text-white hover:shadow-lg hover:shadow-[#4a40e0]/30'
                           : 'border border-slate-300 bg-white text-slate-900 hover:border-[#4a40e0] hover:bg-indigo-50'
                       }`}
                     >
-                      {plan.cta}
+                      {plan.cta_text}
                     </button>
                   </div>
                 </article>

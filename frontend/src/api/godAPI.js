@@ -36,4 +36,9 @@ export const godAPI = {
   simulateGodModeNotification: (payload) => api.post('/god/god-mode/notification-simulation/', payload),
   listPlanUpgrades: (params = {}) => api.get('/god/god-mode/plan-upgrades/', { params }),
   getPlanUpgradesSummary: () => api.get('/god/god-mode/plan-upgrades-summary/'),
+
+  // Plan Management
+  getPublicPlans: () => api.get('/god/public/plans/'),
+  listGodModePlans: () => api.get('/god/god-mode/plans/'),
+  patchGodModePlan: (id, payload) => api.patch(`/god/god-mode/plans/${id}/`, payload),
 }

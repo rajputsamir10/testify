@@ -118,3 +118,50 @@ class GodModeSetting(models.Model):
 
     def __str__(self):
         return self.key
+
+
+class GodModePlanChange(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        related_name="plan_changes",
+    )
+    old_plan = models.CharField(max_length=20)
+    new_plan = models.CharField(max_length=20)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="god_mode_plan_changes",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
+
+
+class GodModePlan(models.Model):
+    PLAN_CHOICES = [
+        ("free", "Free"),
+        ("pro", "Pro"),
+        ("enterprise", "Enterprise"),
+    ]
+    name = models.CharField(max_length=20, choices=PLAN_CHOICES, unique=True)
+    price_inr = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    period = models.CharField(max_length=50, default="Forever")
+    description = models.TextField(blank=True)
+    features = models.JSONField(default=list)
+    is_featured = models.BooleanField(default=False)
+    cta_text = models.CharField(max_length=50, default="Get Started")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["price_inr"]
+
+    def __str__(self):
+        return f"{self.get_name_display()} - ₹{self.price_inr}"

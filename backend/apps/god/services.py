@@ -14,7 +14,13 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from apps.accounts.models import CustomUser
 from apps.departments.models import Course, Department
 from apps.exams.models import Exam
-from apps.god.models import GodModeBugReport, GodModeFeatureToggle, GodModeLog, GodModeSetting
+from apps.god.models import (
+    GodModeBugReport,
+    GodModeFeatureToggle,
+    GodModeLog,
+    GodModePlanChange,
+    GodModeSetting,
+)
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
 from apps.results.models import Result
@@ -127,8 +133,29 @@ def patch_organization_plan(user, org_id, plan):
     org = get_organization(user, org_id)
     if plan not in ["free", "pro", "enterprise"]:
         raise ValidationError({"plan": "Invalid plan."})
-    org.plan = plan
-    org.save(update_fields=["plan"])
+
+    old_plan = org.plan
+    if old_plan == plan:
+        return org
+
+    with transaction.atomic():
+        org.plan = plan
+        org.save(update_fields=["plan"])
+
+        GodModePlanChange.objects.create(
+            organization=org,
+            old_plan=old_plan,
+            new_plan=plan,
+            changed_by=user,
+        )
+
+    create_god_mode_log(
+        user,
+        module="organizations",
+        level="warning" if plan == "free" else "success",
+        message=f"Organization '{org.name}' plan changed: {old_plan} -> {plan}",
+        details={"org_id": str(org.id), "old_plan": old_plan, "new_plan": plan},
+    )
     return org
 
 
@@ -964,15 +991,115 @@ def simulate_notification_delivery(user, target_role="all", message=""):
 
 def get_plan_upgrades(user, organization_id=None, limit=100):
     _require_god(user)
-    # Mock data for now to fix the crash as the model/tracking doesn't exist yet
-    return []
+    qs = GodModePlanChange.objects.select_related("organization", "changed_by").order_by("-created_at")
+    if organization_id:
+        qs = qs.filter(organization_id=organization_id)
+
+    try:
+        resolved_limit = int(limit)
+    except (TypeError, ValueError):
+        resolved_limit = 100
+    limit = min(max(resolved_limit, 1), 500)
+
+    results = []
+    for change in qs[:limit]:
+        results.append({
+            "id": change.id,
+            "organization_id": change.organization_id,
+            "organization_name": change.organization.name,
+            "old_plan": change.old_plan,
+            "new_plan": change.new_plan,
+            "status": "completed",
+            "created_at": change.created_at,
+        })
+    return results
 
 
 def get_plan_upgrades_summary(user):
     _require_god(user)
-    # Return basic summary for now
+    total_changes = GodModePlanChange.objects.count()
+    upgrades = GodModePlanChange.objects.filter(
+        old_plan="free", new_plan__in=["pro", "enterprise"]
+    ).count() + GodModePlanChange.objects.filter(
+        old_plan="pro", new_plan="enterprise"
+    ).count()
+
+    downgrades = GodModePlanChange.objects.filter(
+        new_plan="free", old_plan__in=["pro", "enterprise"]
+    ).count() + GodModePlanChange.objects.filter(
+        new_plan="pro", old_plan="enterprise"
+    ).count()
+
     return {
-        "total_upgrades": 0,
-        "revenue_total": 0,
+        "total_changes": total_changes,
+        "upgrades_total": upgrades,
+        "downgrades_total": downgrades,
         "active_subscriptions": Organization.objects.filter(plan__in=["pro", "enterprise"]).count(),
     }
+
+
+def list_public_plans():
+    # Ensure default plans exist if none found
+    if not GodModePlan.objects.exists():
+        _initialize_default_plans()
+    return GodModePlan.objects.all()
+
+
+def list_god_mode_plans(user):
+    _require_god(user)
+    if not GodModePlan.objects.exists():
+        _initialize_default_plans()
+    return GodModePlan.objects.all()
+
+
+def patch_god_mode_plan(user, plan_id, payload):
+    _require_god(user)
+    plan = GodModePlan.objects.get(id=plan_id)
+    allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text"]
+    for field in allowed_fields:
+        if field in payload:
+            setattr(plan, field, payload[field])
+    plan.save()
+
+    create_god_mode_log(
+        user,
+        module="plans",
+        level="info",
+        message=f"Plan '{plan.name}' updated via God Mode",
+        details={"plan_id": str(plan.id), "payload": payload},
+    )
+    return plan
+
+
+def _initialize_default_plans():
+    defaults = [
+        {
+            "name": "free",
+            "price_inr": 0,
+            "period": "Forever",
+            "description": "Perfect for individual educators.",
+            "features": ["5 Teachers", "100 Students", "10 Exams", "Basic Questions"],
+            "cta_text": "Start Free",
+            "is_featured": False,
+        },
+        {
+            "name": "pro",
+            "price_inr": 12000,
+            "period": "/month",
+            "description": "For mid-sized testing centers.",
+            "features": ["50 Teachers", "1,000 Students", "Unlimited Exams", "AI Practice", "Analytics"],
+            "cta_text": "Upgrade Now",
+            "is_featured": True,
+        },
+        {
+            "name": "enterprise",
+            "price_inr": 0,
+            "period": "Custom Pricing",
+            "description": "For large universities.",
+            "features": ["Unlimited Users", "Unlimited Exams", "White-labeling", "Dedicated Support"],
+            "cta_text": "Contact Sales",
+            "is_featured": False,
+        },
+    ]
+    for item in defaults:
+        GodModePlan.objects.get_or_create(name=item["name"], defaults=item)

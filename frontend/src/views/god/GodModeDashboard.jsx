@@ -3,6 +3,7 @@
 import {
   Activity,
   AlertTriangle,
+  ArrowUpRight,
   Bell,
   Bug,
   CheckCircle2,
@@ -30,6 +31,9 @@ import './GodModeDashboard.css'
 
 const SECTION_LINKS = [
   { id: 'overview', label: 'Overview', icon: Shield },
+  { id: 'organizations', label: 'Organizations', icon: Users },
+  { id: 'plan-history', label: 'Plan History', icon: Activity },
+  { id: 'plan-settings', label: 'Plan Pricing', icon: Settings },
   { id: 'exam-sim', label: 'Exam Simulator', icon: PlayCircle },
   { id: 'anti-cheat', label: 'Anti-Cheat', icon: AlertTriangle },
   { id: 'role-tester', label: 'Role Access', icon: Users },
@@ -154,6 +158,11 @@ function GodModeDashboard() {
   const [examResult, setExamResult] = useState(null)
   const [notificationResult, setNotificationResult] = useState(null)
   const [bugReports, setBugReports] = useState([])
+  const [organizations, setOrganizations] = useState([])
+  const [planChanges, setPlanChanges] = useState([])
+  const [planSummary, setPlanSummary] = useState(null)
+  const [plans, setPlans] = useState([])
+  const [planDrafts, setPlanDrafts] = useState({})
 
   const [settingsRows, setSettingsRows] = useState([])
   const [settingsModel, setSettingsModel] = useState(DEFAULT_SETTINGS)
@@ -243,6 +252,25 @@ function GodModeDashboard() {
     setBugReports(Array.isArray(data) ? data : [])
   }, [])
 
+  const loadOrganizations = useCallback(async () => {
+    const { data } = await godAPI.listOrganizations()
+    setOrganizations(Array.isArray(data) ? data : [])
+  }, [])
+
+  const loadPlanHistory = useCallback(async () => {
+    const [changesRes, summaryRes] = await Promise.all([
+      godAPI.listPlanUpgrades(),
+      godAPI.getPlanUpgradesSummary(),
+    ])
+    setPlanChanges(Array.isArray(changesRes.data) ? changesRes.data : [])
+    setPlanSummary(summaryRes.data)
+  }, [])
+
+  const loadGodPlans = useCallback(async () => {
+    const { data } = await godAPI.listGodModePlans()
+    setPlans(Array.isArray(data) ? data : [])
+  }, [])
+
   const bootstrap = useCallback(async () => {
     setBootLoading(true)
     setForbidden(false)
@@ -253,6 +281,9 @@ function GodModeDashboard() {
         loadSettings(),
         loadLogs(logFilters),
         loadBugReports(),
+        loadOrganizations(),
+        loadPlanHistory(),
+        loadGodPlans(),
       ])
     } catch (error) {
       const denied = handleApiFailure(error, 'Unable to initialize God Mode dashboard')
@@ -551,6 +582,46 @@ function GodModeDashboard() {
     )
   }
 
+  const updateOrganizationPlan = async (orgId, plan) => {
+    if (!assertWritable()) return
+
+    await refreshModule(
+      `orgPlan-${orgId}`,
+      async () => {
+        await godAPI.patchPlan(orgId, plan)
+        toast.success(`Organization plan updated to ${plan}`)
+        await Promise.all([loadOrganizations(), loadPlanHistory(), loadOverview(), loadLogs(logFilters)])
+      },
+      'Failed to update organization plan',
+    )
+  }
+
+  const patchPlanDetails = async (planId) => {
+    if (!assertWritable()) return
+    const draft = planDrafts[planId]
+    if (!draft) return
+
+    await refreshModule(
+      `planPatch-${planId}`,
+      async () => {
+        await godAPI.patchGodModePlan(planId, draft)
+        toast.success('Plan details updated')
+        await loadGodPlans()
+      },
+      'Failed to update plan details',
+    )
+  }
+
+  const updatePlanDraft = (planId, patch) => {
+    setPlanDrafts((prev) => ({
+      ...prev,
+      [planId]: {
+        ...(prev[planId] || {}),
+        ...patch,
+      },
+    }))
+  }
+
   if (bootLoading) {
     return <LoadingSpinner text="Bootstrapping God Mode dashboard" />
   }
@@ -626,6 +697,144 @@ function GodModeDashboard() {
       ) : null}
 
       <div className="god-mode-section-grid">
+        <SectionPanel id="organizations" title="Organization Management" subtitle="Manage institutions and override plans" icon={Users}>
+          <div className="god-mode-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Current Plan</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {organizations.map((org) => (
+                  <tr key={org.id}>
+                    <td>{org.name}</td>
+                    <td>{org.email}</td>
+                    <td>
+                      <span className={`god-mode-level-pill tone-${org.plan === 'enterprise' ? 'success' : org.plan === 'pro' ? 'warning' : 'info'}`}>
+                        {org.plan}
+                      </span>
+                    </td>
+                    <td>{org.is_active ? 'Active' : 'Suspended'}</td>
+                    <td>
+                      <div className="god-mode-table-actions">
+                        <select
+                          className="god-mode-mini-select"
+                          value={org.plan}
+                          disabled={Boolean(moduleBusy[`orgPlan-${org.id}`]) || !canWrite}
+                          onChange={(e) => updateOrganizationPlan(org.id, e.target.value)}
+                        >
+                          <option value="free">free</option>
+                          <option value="pro">pro</option>
+                          <option value="enterprise">enterprise</option>
+                        </select>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionPanel>
+
+        <SectionPanel id="plan-history" title="Plan Change History" subtitle="Track all plan overrides and upgrades" icon={Activity}>
+          {planSummary && (
+            <div className="god-mode-kpi-strip">
+              <span>Total Changes: {planSummary.total_changes}</span>
+              <span>Upgrades: {planSummary.upgrades_total}</span>
+              <span>Downgrades: {planSummary.downgrades_total}</span>
+              <span>Premium Orgs: {planSummary.active_subscriptions}</span>
+            </div>
+          )}
+          <div className="god-mode-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Organization</th>
+                  <th>Change</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {planChanges.map((change) => (
+                  <tr key={change.id}>
+                    <td>{change.organization_name}</td>
+                    <td>
+                      <span className="text-slate-500">{change.old_plan}</span>
+                      <ArrowUpRight size={12} className="mx-2 inline text-slate-400" />
+                      <span className="font-bold">{change.new_plan}</span>
+                    </td>
+                    <td>{formatDate(change.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionPanel>
+
+        <SectionPanel id="plan-settings" title="Public Plan Pricing" subtitle="Manage plans shown on landing page (INR)" icon={Settings}>
+          <div className="god-mode-plan-pricing-grid">
+            {plans.map((plan) => (
+              <article key={plan.id} className="god-mode-plan-config-card">
+                <div className="god-mode-plan-config-head">
+                  <h3 className="capitalize">{plan.name}</h3>
+                  <span className={`god-mode-level-pill tone-${plan.is_featured ? 'success' : 'info'}`}>
+                    {plan.is_featured ? 'Featured' : 'Standard'}
+                  </span>
+                </div>
+                <div className="god-mode-form-grid god-mode-form-grid-2">
+                  <label>
+                    Price (INR)
+                    <input
+                      type="number"
+                      value={planDrafts[plan.id]?.price_inr ?? plan.price_inr}
+                      onChange={(e) => updatePlanDraft(plan.id, { price_inr: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Period
+                    <input
+                      type="text"
+                      value={planDrafts[plan.id]?.period ?? plan.period}
+                      onChange={(e) => updatePlanDraft(plan.id, { period: e.target.value })}
+                    />
+                  </label>
+                  <label className="god-mode-col-span-2">
+                    CTA Text
+                    <input
+                      type="text"
+                      value={planDrafts[plan.id]?.cta_text ?? plan.cta_text}
+                      onChange={(e) => updatePlanDraft(plan.id, { cta_text: e.target.value })}
+                    />
+                  </label>
+                  <label className="god-mode-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={planDrafts[plan.id]?.is_featured ?? plan.is_featured}
+                      onChange={(e) => updatePlanDraft(plan.id, { is_featured: e.target.checked })}
+                    />
+                    <span>Featured Plan</span>
+                  </label>
+                </div>
+                <div className="god-mode-row-actions">
+                  <button
+                    type="button"
+                    className="god-mode-btn god-mode-btn-primary"
+                    disabled={Boolean(moduleBusy[`planPatch-${plan.id}`]) || !canWrite}
+                    onClick={() => patchPlanDetails(plan.id)}
+                  >
+                    Save {plan.name}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </SectionPanel>
+
         <SectionPanel id="exam-sim" title="Exam Simulation Module" subtitle="Run controlled exam lifecycle actions" icon={PlayCircle}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>

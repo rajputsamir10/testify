@@ -5,6 +5,7 @@ from apps.god.models import (
     GodModeBugReport,
     GodModeFeatureToggle,
     GodModeLog,
+    GodModePlan,
     GodModeSetting,
 )
 from apps.organizations.models import Organization
@@ -233,3 +234,9 @@ class GodModePlanUpgradeSerializer(serializers.Serializer):
     new_plan = serializers.CharField()
     status = serializers.CharField(required=False, default="completed")
     created_at = serializers.DateTimeField(required=False)
+
+
+class GodModePlanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GodModePlan
+        fields = "__all__"

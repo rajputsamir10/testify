@@ -2,6 +2,7 @@ from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework import permissions
 
 from apps.god import services
 from apps.god.serializers import (
@@ -24,6 +25,7 @@ from apps.god.serializers import (
     GodModeStressTestSerializer,
     GodUserCreateSerializer,
     GodUserSerializer,
+    GodModePlanSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
@@ -369,9 +371,32 @@ class GodModePlanUpgradesListView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class GodModePlanUpgradesSummaryView(APIView):
-    permission_classes = [IsGodModeAuthorized]
-    
-    def get(self, request):
         summary = services.get_plan_upgrades_summary(request.user)
         return Response(summary, status=status.HTTP_200_OK)
+
+
+class PublicPlanListView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        plans = services.list_public_plans()
+        serializer = GodModePlanSerializer(plans, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GodModePlanListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        plans = services.list_god_mode_plans(request.user)
+        serializer = GodModePlanSerializer(plans, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GodModePlanPatchView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def patch(self, request, plan_id):
+        plan = services.patch_god_mode_plan(request.user, plan_id, request.data)
+        serializer = GodModePlanSerializer(plan)
+        return Response(serializer.data, status=status.HTTP_200_OK)

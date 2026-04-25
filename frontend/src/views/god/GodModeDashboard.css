@@ -672,3 +672,48 @@ html.theme-dark .god-mode-level-pill.tone-error {
     justify-content: center;
   }
 }
+
+.god-mode-mini-select {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--gm-border);
+  background: var(--gm-panel);
+  color: var(--gm-text);
+  cursor: pointer;
+}
+
+.god-mode-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.god-mode-plan-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.god-mode-plan-config-card {
+  border: 1px solid var(--gm-border);
+  border-radius: 1rem;
+  background: var(--gm-panel-strong);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.god-mode-plan-config-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.god-mode-plan-config-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
