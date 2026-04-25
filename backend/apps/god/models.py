@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from apps.organizations.models import Organization
 
 
 class GodModeFeatureToggle(models.Model):
