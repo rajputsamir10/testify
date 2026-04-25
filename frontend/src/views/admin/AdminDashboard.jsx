@@ -172,17 +172,22 @@ function AdminDashboard() {
             <h2 className="text-lg font-bold text-slate-900">Organization</h2>
             <p className="mt-2 text-sm text-slate-700">{org?.name}</p>
             <p className="text-sm text-slate-500">{org?.email}</p>
-            <div className="mt-3 flex gap-2">
-              <span className="chip">Plan: {plan?.plan || 'free'}</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="chip capitalize">Plan: {plan?.plan || 'free'}</span>
               <span className="chip">{plan?.is_active ? 'Active' : 'Suspended'}</span>
+              {plan?.plan_expires_at && (
+                <span className="chip bg-amber-50 text-amber-700 border-amber-200">
+                  Expires: {new Date(plan.plan_expires_at).toLocaleDateString()}
+                </span>
+              )}
             </div>
-            {plan?.plan === 'free' && (
+            {plan?.plan !== 'enterprise' && (
               <button
                 onClick={() => setIsUpgradeModalOpen(true)}
                 className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-xl"
               >
                 <ArrowUpRight className="h-4 w-4" />
-                Upgrade Plan
+                {plan?.plan === 'free' ? 'Upgrade Plan' : 'Renew / Change Plan'}
               </button>
             )}
           </div>
