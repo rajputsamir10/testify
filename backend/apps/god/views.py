@@ -439,6 +439,17 @@ class CashfreeCreateSessionView(APIView):
         elif "{order_id}" not in return_url:
             return_url = f"{return_url}?order_id={{order_id}}"
 
+        # Record pending transaction
+        GodModeTransaction.objects.create(
+            order_id=order_id,
+            organization=user.organization,
+            user=user,
+            amount=plan.price_inr,
+            plan_name=plan_name,
+            status="PENDING",
+            details={"session_created_at": str(uuid.uuid4())}
+        )
+
         cf = CashfreeService()
         session_data = cf.create_order(
             order_id=order_id,
@@ -468,8 +479,13 @@ class CashfreeVerifyPaymentView(APIView):
             return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
             
         if order_data.get("order_status") == "PAID":
-            # Extract plan from order note or metadata
-            plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+            # Look up transaction to get the plan
+            try:
+                txn = GodModeTransaction.objects.get(order_id=order_id)
+                plan_name = txn.plan_name
+            except GodModeTransaction.DoesNotExist:
+                # Fallback to note parsing if transaction not found
+                plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
             
             # Update organization plan
             if request.user.organization:
@@ -482,7 +498,8 @@ class CashfreeVerifyPaymentView(APIView):
                         "order_id": order_id,
                         "amount": order_data.get("order_amount"),
                         "cf_order_id": order_data.get("cf_order_id"),
-                        "payment_session_id": order_data.get("payment_session_id")
+                        "payment_session_id": order_data.get("payment_session_id"),
+                        "cf_status": order_data.get("order_status")
                     }
                 )
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)

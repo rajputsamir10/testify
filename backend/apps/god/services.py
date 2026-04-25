@@ -130,36 +130,6 @@ def delete_organization(user, org_id):
         raise ValidationError({"detail": "Failed to delete organization users."})
 
 
-def patch_organization_plan(user, org_id, plan):
-    org = get_organization(user, org_id)
-    if plan not in ["free", "pro", "enterprise"]:
-        raise ValidationError({"plan": "Invalid plan."})
-
-    old_plan = org.plan
-    if old_plan == plan:
-        return org
-
-    with transaction.atomic():
-        org.plan = plan
-        org.save(update_fields=["plan"])
-
-        GodModePlanChange.objects.create(
-            organization=org,
-            old_plan=old_plan,
-            new_plan=plan,
-            changed_by=user,
-        )
-
-    create_god_mode_log(
-        user,
-        module="organizations",
-        level="warning" if plan == "free" else "success",
-        message=f"Organization '{org.name}' plan changed: {old_plan} -> {plan}",
-        details={"org_id": str(org.id), "old_plan": old_plan, "new_plan": plan},
-    )
-    return org
-
-
 def patch_organization_suspend(user, org_id, is_active):
     org = get_organization(user, org_id)
     org.is_active = is_active
