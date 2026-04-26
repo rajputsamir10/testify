@@ -17,7 +17,7 @@ from apps.departments.models import Course, Department
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
 from utils.email_utils import send_platform_email, send_platform_email_async
-from utils.plan_limits import ensure_user_limit
+from utils.plan_limits import ensure_user_role_limit
 from utils.token_utils import CustomTokenObtainPairSerializer
 
 logger = logging.getLogger(__name__)
