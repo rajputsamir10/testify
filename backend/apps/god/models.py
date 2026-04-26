@@ -161,6 +161,7 @@ class GodModePlan(models.Model):
     price_inr = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     period = models.CharField(max_length=50, default="Forever")
     period_type = models.CharField(max_length=20, choices=PERIOD_CHOICES, default="forever")
+    duration_days = models.IntegerField(default=30, help_text="Number of days the plan is valid for")
     description = models.TextField(blank=True)
     features = models.JSONField(default=list)
     is_featured = models.BooleanField(default=False)
