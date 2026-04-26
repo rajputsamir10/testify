@@ -30,7 +30,11 @@ class AdminOrganizationPlanView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(services.get_organization_plan(request.user), status=status.HTTP_200_OK)
+        org = services._get_admin_org(request.user)
+        # Perform the auto-downgrade check logic if needed (it's inside get_organization_plan but we'll call it here)
+        plan_data = services.get_organization_plan(request.user)
+        from apps.organizations.serializers import OrganizationPlanSerializer
+        return Response(OrganizationPlanSerializer(org).data, status=status.HTTP_200_OK)
 
 
 class AdminOrganizationPlanUpgradeView(APIView):
