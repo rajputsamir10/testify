@@ -1118,7 +1118,8 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
 
     org.plan = plan_name
     org.plan_expires_at = expires_at
-    org.save(update_fields=["plan", "plan_expires_at"])
+    org.auto_downgrade = False  # Manually lock the plan when God changes it
+    org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade"])
 
     # Record in history
     GodModePlanChange.objects.create(
@@ -1157,6 +1158,7 @@ def check_all_organization_expirations():
     from apps.organizations.models import Organization
     
     expired_orgs = Organization.objects.filter(
+        auto_downgrade=True,
         plan_expires_at__isnull=False,
         plan_expires_at__lt=timezone.now()
     ).exclude(plan="free")
