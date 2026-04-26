@@ -150,7 +150,7 @@ function AdminDashboard() {
           orbClass="bg-sky-500/10"
           iconClass="bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white"
           dotClass="bg-sky-500"
-          onClick={() => router.push('/admin/settings')}
+          onClick={() => router.push('/admin/departments')}
         />
         <StatTile
           title="Courses"
@@ -160,7 +160,7 @@ function AdminDashboard() {
           orbClass="bg-[#702ae1]/5"
           iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
           dotClass="bg-[#702ae1]"
-          onClick={() => router.push('/admin/settings')}
+          onClick={() => router.push('/admin/courses')}
         />
         <StatTile
           title="Exams"
