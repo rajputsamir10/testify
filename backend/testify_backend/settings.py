@@ -181,9 +181,12 @@ ONLINECOMPILER_API_URL = env("ONLINECOMPILER_API_URL", default="https://api.onli
 ONLINECOMPILER_API_KEY = env("ONLINECOMPILER_API_KEY", default="")
 
 # Gemini playground generation API
-GEMINI_API_URL = env("GEMINI_API_URL", default="https://generativelanguage.googleapis.com")
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-1.5-flash")
+
+# GitHub Models API (for GPT-4o)
+GITHUB_TOKEN = env("GITHUB_TOKEN", default="")
+GITHUB_MODELS_URL = env("GITHUB_MODELS_URL", default="https://models.inference.ai.azure.com")
 
 # Student playground safety limits
 PLAYGROUND_DEFAULT_QUESTION_COUNT = env("PLAYGROUND_DEFAULT_QUESTION_COUNT")
