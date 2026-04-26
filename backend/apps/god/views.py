@@ -499,7 +499,7 @@ class CashfreeVerifyPaymentView(APIView):
             except GodModeTransaction.DoesNotExist:
                 txn = None
 
-            if status_to_check in ["PAID", "SUCCESS", "ACTIVE"]:
+            if status_to_check in ["PAID", "SUCCESS"]:
                 # Look up transaction to get the plan
                 plan_name = None
                 if txn:

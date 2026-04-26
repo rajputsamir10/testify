@@ -73,7 +73,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       // 3. Checkout (using _self for reliable automatic redirect)
       cashfree.checkout({
         paymentSessionId: payment_session_id,
-        redirectTarget: "_self",
+        redirectTarget: "_modal",
       });
 
       toast.info("Opening secure payment...")
