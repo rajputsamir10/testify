@@ -27,6 +27,6 @@ export const adminAPI = {
   verifyPayment: (orderId) => api.post('/god/payments/verify/', { order_id: orderId }),
   listTransactions: () => api.get('/god/organization/transactions/'),
   
-  listExams: () => api.get('/api/teacher/exams/'),
-  deleteExam: (id) => api.delete(`/api/teacher/exams/${id}/`),
+  listExams: () => api.get('/teacher/exams/'),
+  deleteExam: (id) => api.delete(`/teacher/exams/${id}/`),
 }
