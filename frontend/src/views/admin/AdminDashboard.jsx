@@ -1,6 +1,7 @@
 "use client"
 
 import { createElement, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
@@ -9,11 +10,14 @@ import PlanUpgradeModal from '../../components/PlanUpgradeModal'
 import { getErrorMessage } from '../../utils/errors'
 import './AdminDashboard.css'
 
-function StatTile({ title, value, badge, icon, orbClass, iconClass, dotClass = 'bg-slate-300' }) {
+function StatTile({ title, value, badge, icon, orbClass, iconClass, onClick, dotClass = 'bg-slate-300' }) {
   const iconNode = icon ? createElement(icon, { className: 'h-5 w-5' }) : null
 
   return (
-    <div className="group relative overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1">
+    <div 
+      onClick={onClick}
+      className={`group relative overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 ${onClick ? 'cursor-pointer active:scale-95' : ''}`}
+    >
       <div className={`absolute -right-8 -top-8 h-32 w-32 rounded-full ${orbClass} transition-transform duration-700 group-hover:scale-150`} />
       <div className="relative z-10 mb-4 flex items-center justify-between">
         <div className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-all ${iconClass}`}>
@@ -31,6 +35,7 @@ function StatTile({ title, value, badge, icon, orbClass, iconClass, dotClass = '
 }
 
 function AdminDashboard() {
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState(null)
   const [plan, setPlan] = useState(null)
@@ -135,6 +140,7 @@ function AdminDashboard() {
           icon={Users2}
           orbClass="bg-[#4a40e0]/5"
           iconClass="bg-indigo-50 text-[#4a40e0] group-hover:bg-[#4a40e0] group-hover:text-white"
+          onClick={() => navigate('/admin/users')}
         />
         <StatTile
           title="Departments"
@@ -144,6 +150,7 @@ function AdminDashboard() {
           orbClass="bg-sky-500/10"
           iconClass="bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white"
           dotClass="bg-sky-500"
+          onClick={() => navigate('/admin/settings')}
         />
         <StatTile
           title="Courses"
@@ -153,6 +160,7 @@ function AdminDashboard() {
           orbClass="bg-[#702ae1]/5"
           iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
           dotClass="bg-[#702ae1]"
+          onClick={() => navigate('/admin/settings')}
         />
         <StatTile
           title="Exams"
@@ -162,6 +170,7 @@ function AdminDashboard() {
           orbClass="bg-emerald-500/10"
           iconClass="bg-emerald-50 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white"
           dotClass="bg-emerald-500"
+          onClick={() => navigate('/admin/exams')}
         />
       </div>
 
