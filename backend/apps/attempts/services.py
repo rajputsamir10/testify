@@ -14,7 +14,12 @@ from django.db.models import Avg
 from django.db import transaction
 from django.http import HttpResponse
 from django.utils import timezone
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Alignment, PatternFill
+    OPENPYXL_AVAILABLE = True
+except ImportError:
+    OPENPYXL_AVAILABLE = False
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfdoc
 from reportlab.pdfgen import canvas

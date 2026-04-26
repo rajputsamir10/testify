@@ -164,6 +164,7 @@ class GodModePlan(models.Model):
     duration_days = models.IntegerField(default=30, help_text="Number of days the plan is valid for")
     description = models.TextField(blank=True)
     features = models.JSONField(default=list)
+    limits = models.JSONField(default=dict, help_text="Specific resource limits (e.g. max_users, max_exams)")
     is_featured = models.BooleanField(default=False)
     cta_text = models.CharField(max_length=50, default="Get Started")
     updated_at = models.DateTimeField(auto_now=True)
