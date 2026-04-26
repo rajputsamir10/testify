@@ -287,12 +287,7 @@ function OrganizationSettings() {
               />
               <ProfileDetailField 
                 label="Email Address" 
-                value={isEditingProfile ? (
-                  <input 
-                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2 text-sm font-bold text-[#242f41] outline-none focus:bg-white focus:ring-2 focus:ring-[#4a40e0]/20"
-                    {...profileForm.register('email', { required: true })}
-                  />
-                ) : (profile?.email || '-')} 
+                value={profile?.email || '-'} 
                 valueClassName="leading-tight" 
               />
               <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
