@@ -96,7 +96,7 @@ function formatDate(dateLike) {
   if (!dateLike) return 'N/A'
   const date = new Date(dateLike)
   if (Number.isNaN(date.getTime())) return 'N/A'
-  return date.toLocaleString()
+  return date.toLocaleDateString('en-GB')
 }
 
 function levelTone(level) {
@@ -705,6 +705,7 @@ function GodModeDashboard() {
                   <th>Name</th>
                   <th>Email</th>
                   <th>Current Plan</th>
+                  <th>Expiry</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -719,6 +720,7 @@ function GodModeDashboard() {
                         {org.plan}
                       </span>
                     </td>
+                    <td className="text-sm font-medium">{org.plan_expires_at ? formatDate(org.plan_expires_at) : 'Forever'}</td>
                     <td>{org.is_active ? 'Active' : 'Suspended'}</td>
                     <td>
                       <div className="god-mode-table-actions">
@@ -756,6 +758,7 @@ function GodModeDashboard() {
                 <tr>
                   <th>Organization</th>
                   <th>Change</th>
+                  <th>Reason</th>
                   <th>Time</th>
                 </tr>
               </thead>
@@ -768,6 +771,7 @@ function GodModeDashboard() {
                       <ArrowUpRight size={12} className="mx-2 inline text-slate-400" />
                       <span className="font-bold">{change.new_plan}</span>
                     </td>
+                    <td className="text-xs italic text-slate-500">{change.reason || '-'}</td>
                     <td>{formatDate(change.created_at)}</td>
                   </tr>
                 ))}
@@ -796,13 +800,109 @@ function GodModeDashboard() {
                     />
                   </label>
                   <label>
-                    Period
+                    Duration (Days)
                     <input
-                      type="text"
-                      value={planDrafts[plan.id]?.period ?? plan.period}
-                      onChange={(e) => updatePlanDraft(plan.id, { period: e.target.value })}
+                      type="number"
+                      value={planDrafts[plan.id]?.duration_days ?? plan.duration_days}
+                      onChange={(e) => updatePlanDraft(plan.id, { duration_days: e.target.value })}
                     />
                   </label>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Enforced Limits</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(plan.limits || {}).map(([key, val]) => (
+                      <div key={key} className="flex justify-between text-xs border-b border-slate-100 pb-1">
+                        <span className="text-slate-400 capitalize">{key.replace('_', ' ')}</span>
+                        <span className="font-semibold">{val === -1 ? 'Unlimited' : String(val)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-4 space-y-4">
+                  <label className="block">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Features (One per line)</span>
+                    <textarea
+                      className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs font-medium bg-slate-50/50"
+                      rows={4}
+                      value={planDrafts[plan.id]?.features?.join('\n') ?? plan.features?.join('\n')}
+                      onChange={(e) => updatePlanDraft(plan.id, { features: e.target.value.split('\n') })}
+                    />
+                  </label>
+                  
+                  <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Usage & Feature Limits</p>
+                    
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Users</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_users ?? plan.limits?.max_users ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_users: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Exams/Mo</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_exams ?? plan.limits?.max_exams ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_exams: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block">
+                        <span className="text-[11px] font-semibold text-slate-600">Anti-Cheat Level</span>
+                        <select
+                          className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                          value={planDrafts[plan.id]?.limits?.anti_cheat ?? plan.limits?.anti_cheat ?? 'basic'}
+                          onChange={(e) => updatePlanDraft(plan.id, { 
+                            limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), anti_cheat: e.target.value } 
+                          })}
+                        >
+                          <option value="none">None</option>
+                          <option value="basic">Basic Proctoring</option>
+                          <option value="advanced">Advanced AI proctoring</option>
+                        </select>
+                      </label>
+
+                      <div className="flex flex-wrap gap-4 pt-1">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="rounded text-[#4a40e0]"
+                            checked={planDrafts[plan.id]?.limits?.exports ?? plan.limits?.exports ?? false}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), exports: e.target.checked } 
+                            })}
+                          />
+                          <span className="text-[11px] font-medium text-slate-600">Enable Excel Export</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="rounded text-[#4a40e0]"
+                            checked={planDrafts[plan.id]?.limits?.white_label ?? plan.limits?.white_label ?? false}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), white_label: e.target.checked } 
+                            })}
+                          />
+                          <span className="text-[11px] font-medium text-slate-600">Custom Branding</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="god-mode-form-grid god-mode-form-grid-2 mt-4">
                   <label className="god-mode-col-span-2">
                     CTA Text
                     <input

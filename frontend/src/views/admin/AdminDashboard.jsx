@@ -177,7 +177,7 @@ function AdminDashboard() {
               <span className="chip">{plan?.is_active ? 'Active' : 'Suspended'}</span>
               {plan?.plan_expires_at && (
                 <span className="chip bg-amber-50 text-amber-700 border-amber-200">
-                  Expires: {new Date(plan.plan_expires_at).toLocaleDateString()}
+                  Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
                 </span>
               )}
             </div>
