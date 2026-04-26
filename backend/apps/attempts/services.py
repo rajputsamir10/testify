@@ -1128,7 +1128,7 @@ def _generate_questions_with_github_models(user, topic, difficulty, question_cou
         f"Context: {user.department.name} department, {user.course.name} course."
     )
 
-    model_candidates = ["gpt-4o", "gpt-4o-mini", "meta-llama-3.1-70b-instruct"]
+    model_candidates = getattr(settings, "GITHUB_MODELS", ["gpt-4o", "gpt-4o-mini"])
     
     for model_name in model_candidates:
         payload = {
@@ -1187,10 +1187,27 @@ def generate_playground_session(user, topic, difficulty, question_count, questio
             user, topic, difficulty, question_count, normalized_type
         )
 
-    if not result:
-        raise ValidationError({"detail": "Unable to generate practice questions right now. All AI models are currently unavailable. Please try again in a few minutes."})
+    if result:
+        model_name, generated_questions = result
+    else:
+        # EMERGENCY FALLBACK: All AI providers failed, generate local generic questions
+        logger.error(f"CRITICAL: All AI providers (GitHub & Gemini) exhausted for topic: {topic}. Using local fallback.")
+        model_name = "local_emergency_fallback"
+        generated_questions = []
+        
+        # Determine question types to include
+        if normalized_type == "mixed":
+            types = ["mcq", "subjective", "coding", "dsa"]
+        else:
+            types = [normalized_type]
+            
+        for i in range(question_count):
+            q_type = types[i % len(types)]
+            generated_questions.append(_build_fallback_playground_question(q_type, topic))
 
-    model_name, generated_questions = result
+    # Safety check in case something went wrong in fallback
+    if not generated_questions:
+        raise ValidationError({"detail": "Unable to generate practice questions right now. Please try a different topic."})
 
     generated_questions = _ensure_playground_type_coverage(
         generated_questions,

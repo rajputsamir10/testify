@@ -187,6 +187,7 @@ GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-1.5-flash")
 # GitHub Models API (for GPT-4o)
 GITHUB_TOKEN = env("GITHUB_TOKEN", default="")
 GITHUB_MODELS_URL = env("GITHUB_MODELS_URL", default="https://models.inference.ai.azure.com")
+GITHUB_MODELS = env.list("GITHUB_MODELS", default=["gpt-4o", "gpt-4o-mini", "gpt-5", "grok-3", "meta-llama-3.1-70b-instruct"])
 
 # Student playground safety limits
 PLAYGROUND_DEFAULT_QUESTION_COUNT = env("PLAYGROUND_DEFAULT_QUESTION_COUNT")
