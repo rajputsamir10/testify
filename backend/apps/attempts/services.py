@@ -1,4 +1,5 @@
 import logging
+logger = logging.getLogger(__name__)
 import hashlib
 import json
 import re
@@ -1077,18 +1078,16 @@ def _generate_questions_with_gemini(user, topic, difficulty, question_count, que
             ) from exc
 
         if response.status_code >= 400:
+            error_body = ""
+            try:
+                error_body = response.text
+            except:
+                pass
+            logger.error(f"Gemini API error status={response.status_code} model={model_name} body={error_body}")
+            
             attempt_errors.append(f"{model_name}:{response.status_code}")
-            if response.status_code in (404, 429, 503):
-                continue
-
-            raise ValidationError(
-                {
-                    "detail": (
-                        "Gemini request failed with status "
-                        f"{response.status_code}. Check API key, model, and quota limits."
-                    )
-                }
-            )
+            # Continue to next model for most errors including 400
+            continue
 
         try:
             response_data = response.json()
