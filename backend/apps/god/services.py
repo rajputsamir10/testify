@@ -87,6 +87,7 @@ def get_platform_stats(user):
 
 def list_organizations(user):
     _require_god(user)
+    check_all_organization_expirations()
     return Organization.objects.all().order_by("-created_at")
 
 
@@ -1156,6 +1157,7 @@ def check_all_organization_expirations():
     from apps.organizations.models import Organization
     
     expired_orgs = Organization.objects.filter(
+        plan_expires_at__isnull=False,
         plan_expires_at__lt=timezone.now()
     ).exclude(plan="free")
     
