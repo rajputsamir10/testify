@@ -1111,7 +1111,9 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
             days = plan_obj.duration_days or 30
             expires_at = timezone.now() + timedelta(days=days)
     except GodModePlan.DoesNotExist:
-        pass
+        # Default to 30 days if plan object is missing but name is valid
+        if plan_name != "free":
+            expires_at = timezone.now() + timedelta(days=30)
 
     org.plan = plan_name
     org.plan_expires_at = expires_at
