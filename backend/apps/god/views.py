@@ -534,11 +534,13 @@ class CashfreeVerifyPaymentView(APIView):
                         
                     return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
+            # If not paid yet, return 200 with appropriate status instead of 400 to avoid noisy logs during self-healing
+            response_status = "PENDING" if status_to_check == "ACTIVE" else "FAILED"
             return Response({
-                "status": "FAILED", 
+                "status": response_status, 
                 "details": status_to_check, 
                 "order_id": order_id
-            }, status=status.HTTP_400_BAD_REQUEST)
+            }, status=status.HTTP_200_OK)
 
         except Exception as e:
             import traceback
