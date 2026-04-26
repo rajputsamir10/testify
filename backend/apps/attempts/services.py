@@ -137,6 +137,8 @@ def list_available_exams(user):
             department_id=user.department_id,
             is_published=True,
             end_time__gte=now,
+            # JOINING DATE FILTER: Only see exams scheduled after enrollment
+            start_time__gte=user.created_at,
         )
         .filter(course_filter)
         .exclude(id__in=submitted_exam_ids)
@@ -159,6 +161,8 @@ def start_exam(user, exam_id):
         organization_id=user.organization_id,
         department_id=user.department_id,
         is_published=True,
+        # JOINING DATE FILTER: Only allow exams scheduled after enrollment
+        start_time__gte=user.created_at,
     ).filter(course_filter).first()
     if not exam:
         raise NotFound("Exam not found or not available.")

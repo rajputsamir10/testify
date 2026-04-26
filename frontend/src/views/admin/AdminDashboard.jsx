@@ -99,7 +99,12 @@ function AdminDashboard() {
           })
           // Remove order_id from URL without reloading
           window.history.replaceState({}, document.title, window.location.pathname)
-          await loadData()
+          
+          // Add a small delay to ensure backend has fully committed the plan change
+          // before we re-fetch the organization data.
+          setTimeout(async () => {
+            await loadData()
+          }, 1500)
         } catch (error) {
           toast.update(toastId, { 
             render: getErrorMessage(error, 'Payment verification failed'), 
@@ -118,7 +123,11 @@ function AdminDashboard() {
   }, [])
 
   const handleUpgradeSuccess = () => {
-    loadData()
+    toast.info('Syncing your new plan features...', { autoClose: 2000 })
+    // Small delay for database consistency
+    setTimeout(() => {
+      loadData()
+    }, 1500)
   }
 
   if (loading) {
