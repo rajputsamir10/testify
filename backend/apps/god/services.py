@@ -1057,8 +1057,8 @@ def _initialize_default_plans():
             "price_inr": 0,
             "period": "Forever",
             "description": "Perfect for individual educators.",
-            "features": ["Up to 50 Users", "5 Exams/Month", "Basic Proctoring"],
-            "limits": {"max_users": 50, "max_exams": 5, "anti_cheat": "basic"},
+            "features": ["Up to 5 Teachers", "Up to 50 Students", "5 Exams/Month"],
+            "limits": {"max_admins": 1, "max_teachers": 5, "max_students": 50, "max_exams": 5, "anti_cheat": "basic"},
             "is_featured": False,
         },
         {
@@ -1066,8 +1066,8 @@ def _initialize_default_plans():
             "price_inr": 12000,
             "period": "/month",
             "description": "Professional testing suite for institutions.",
-            "features": ["Up to 500 Users", "Unlimited Exams", "AI Anti-Cheat", "Excel Export"],
-            "limits": {"max_users": 500, "max_exams": -1, "anti_cheat": "advanced", "exports": True},
+            "features": ["Up to 50 Teachers", "Up to 1000 Students", "Unlimited Exams", "AI Anti-Cheat"],
+            "limits": {"max_admins": 5, "max_teachers": 50, "max_students": 1000, "max_exams": -1, "anti_cheat": "advanced", "exports": True},
             "is_featured": True,
         },
         {
@@ -1075,8 +1075,8 @@ def _initialize_default_plans():
             "price_inr": 0,
             "period": "Custom Pricing",
             "description": "Full-scale university solution.",
-            "features": ["Unlimited Users", "Unlimited Exams", "Custom Branding", "Priority Support"],
-            "limits": {"max_users": -1, "max_exams": -1, "anti_cheat": "advanced", "exports": True, "white_label": True},
+            "features": ["Unlimited Everything", "White-labeling", "Priority Support"],
+            "limits": {"max_admins": -1, "max_teachers": -1, "max_students": -1, "max_exams": -1, "anti_cheat": "advanced", "exports": True, "white_label": True},
             "is_featured": False,
         },
     ]

@@ -514,9 +514,9 @@ def create_org_user(current_user: CustomUser, payload: dict) -> CustomUser:
     if not email:
         raise ValidationError({"email": "email is required."})
 
-    if role in ["teacher", "student"] and current_user.role != "god":
-        current_count = CustomUser.objects.filter(organization=organization, role=role).count()
-        ensure_user_limit(organization, role, current_count)
+    if current_user.role != "god":
+        from utils.plan_limits import ensure_user_role_limit
+        ensure_user_role_limit(organization, role)
 
     department = None
     course = None

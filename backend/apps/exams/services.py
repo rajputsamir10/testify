@@ -123,8 +123,7 @@ def create_exam(user, payload):
             raise ValidationError({"course": "Invalid course for selected department."})
 
     if user.role != "god":
-        exam_count = Exam.objects.filter(organization=organization).count()
-        ensure_exam_limit(organization, exam_count)
+        ensure_exam_limit(organization)
 
     if payload["start_time"] >= payload["end_time"]:
         raise ValidationError({"end_time": "end_time must be after start_time."})

@@ -834,30 +834,53 @@ function GodModeDashboard() {
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Usage & Feature Limits</p>
                     
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-3 gap-3">
                         <label className="block">
-                          <span className="text-[11px] font-semibold text-slate-600">Max Users</span>
+                          <span className="text-[11px] font-semibold text-slate-600">Max Teachers</span>
                           <input
                             type="number"
                             className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
-                            value={planDrafts[plan.id]?.limits?.max_users ?? plan.limits?.max_users ?? -1}
+                            value={planDrafts[plan.id]?.limits?.max_teachers ?? plan.limits?.max_teachers ?? -1}
                             onChange={(e) => updatePlanDraft(plan.id, { 
-                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_users: Number(e.target.value) } 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_teachers: Number(e.target.value) } 
                             })}
                           />
                         </label>
                         <label className="block">
-                          <span className="text-[11px] font-semibold text-slate-600">Max Exams/Mo</span>
+                          <span className="text-[11px] font-semibold text-slate-600">Max Students</span>
                           <input
                             type="number"
                             className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
-                            value={planDrafts[plan.id]?.limits?.max_exams ?? plan.limits?.max_exams ?? -1}
+                            value={planDrafts[plan.id]?.limits?.max_students ?? plan.limits?.max_students ?? -1}
                             onChange={(e) => updatePlanDraft(plan.id, { 
-                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_exams: Number(e.target.value) } 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_students: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Admins</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_admins ?? plan.limits?.max_admins ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_admins: Number(e.target.value) } 
                             })}
                           />
                         </label>
                       </div>
+
+                      <label className="block">
+                        <span className="text-[11px] font-semibold text-slate-600">Max Exams/Mo</span>
+                        <input
+                          type="number"
+                          className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                          value={planDrafts[plan.id]?.limits?.max_exams ?? plan.limits?.max_exams ?? -1}
+                          onChange={(e) => updatePlanDraft(plan.id, { 
+                            limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_exams: Number(e.target.value) } 
+                          })}
+                        />
+                      </label>
 
                       <label className="block">
                         <span className="text-[11px] font-semibold text-slate-600">Anti-Cheat Level</span>
