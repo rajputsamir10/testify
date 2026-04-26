@@ -1146,3 +1146,30 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
                 "details": transaction_details
             }
         )
+def check_all_organization_expirations():
+    """
+    Scans all organizations and downgrades those with expired plans.
+    """
+    from django.utils import timezone
+    from apps.organizations.models import Organization
+    
+    expired_orgs = Organization.objects.filter(
+        plan_expires_at__lt=timezone.now()
+    ).exclude(plan="free")
+    
+    count = expired_orgs.count()
+    if count > 0:
+        for org in expired_orgs:
+            old_plan = org.plan
+            org.plan = "free"
+            org.plan_expires_at = None
+            org.save(update_fields=["plan", "plan_expires_at"])
+            
+            # Log the automatic downgrade
+            GodModePlanChange.objects.create(
+                organization=org,
+                old_plan=old_plan,
+                new_plan="free",
+                reason="Automatic expiration sweep"
+            )
+    return count

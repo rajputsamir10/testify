@@ -51,6 +51,8 @@ class GodStatsView(GodBaseAPIView):
         forbidden = self._forbid_non_god(request)
         if forbidden:
             return forbidden
+        # Perform global expiration sweep
+        services.check_all_organization_expirations()
         return Response(services.get_platform_stats(request.user), status=status.HTTP_200_OK)
 
 
