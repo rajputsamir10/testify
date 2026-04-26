@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/navigation'
 import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
@@ -35,7 +35,7 @@ function StatTile({ title, value, badge, icon, orbClass, iconClass, onClick, dot
 }
 
 function AdminDashboard() {
-  const navigate = useNavigate()
+  const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState(null)
   const [plan, setPlan] = useState(null)
@@ -140,7 +140,7 @@ function AdminDashboard() {
           icon={Users2}
           orbClass="bg-[#4a40e0]/5"
           iconClass="bg-indigo-50 text-[#4a40e0] group-hover:bg-[#4a40e0] group-hover:text-white"
-          onClick={() => navigate('/admin/users')}
+          onClick={() => router.push('/admin/users')}
         />
         <StatTile
           title="Departments"
@@ -150,7 +150,7 @@ function AdminDashboard() {
           orbClass="bg-sky-500/10"
           iconClass="bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white"
           dotClass="bg-sky-500"
-          onClick={() => navigate('/admin/settings')}
+          onClick={() => router.push('/admin/settings')}
         />
         <StatTile
           title="Courses"
@@ -160,7 +160,7 @@ function AdminDashboard() {
           orbClass="bg-[#702ae1]/5"
           iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
           dotClass="bg-[#702ae1]"
-          onClick={() => navigate('/admin/settings')}
+          onClick={() => router.push('/admin/settings')}
         />
         <StatTile
           title="Exams"
@@ -170,7 +170,7 @@ function AdminDashboard() {
           orbClass="bg-emerald-500/10"
           iconClass="bg-emerald-50 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white"
           dotClass="bg-emerald-500"
-          onClick={() => navigate('/admin/exams')}
+          onClick={() => router.push('/admin/exams')}
         />
       </div>
 
