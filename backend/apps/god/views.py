@@ -527,6 +527,11 @@ class CashfreeVerifyPaymentView(APIView):
                             "cf_status": status_to_check
                         }
                     )
+                    # Mark as SUCCESS so it cannot be reused for self-healing
+                    if txn:
+                        txn.status = "SUCCESS"
+                        txn.save(update_fields=["status"])
+                        
                     return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
             return Response({
