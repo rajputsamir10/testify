@@ -16,11 +16,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AlterField(
             model_name='godmodeplanchange',
-            name='id',
-            field=models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID'),
-        ),
-        migrations.AlterField(
-            model_name='godmodeplanchange',
             name='new_plan',
             field=models.CharField(max_length=50),
         ),
