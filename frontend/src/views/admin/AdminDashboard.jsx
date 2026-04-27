@@ -40,20 +40,23 @@ function AdminDashboard() {
   const [stats, setStats] = useState(null)
   const [plan, setPlan] = useState(null)
   const [org, setOrg] = useState(null)
+  const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
 
   const loadData = async () => {
     setLoading(true)
     try {
-      const [{ data: statsData }, { data: planData }, { data: orgData }] = await Promise.all([
+      const [{ data: statsData }, { data: planData }, { data: orgData }, { data: entReqs }] = await Promise.all([
         adminAPI.getOrganizationStats(),
         adminAPI.getOrganizationPlan(),
         adminAPI.getOrganization(),
+        adminAPI.listEnterpriseRequests(),
       ])
 
       setStats(statsData)
       setPlan(planData)
       setOrg(orgData)
+      setEnterpriseRequests(entReqs)
 
       // Background Self-Healing: Check for any stuck pending transactions
       if (planData.plan === 'free') {
@@ -128,6 +131,56 @@ function AdminDashboard() {
     setTimeout(() => {
       loadData()
     }, 1500)
+  }
+
+  const handlePayCustomQuote = async (req) => {
+    setLoading(true)
+    try {
+      // 1. Get payment config and session
+      const { data: config } = await adminAPI.getPaymentConfig()
+      const { data: sessionData } = await adminAPI.createPaymentSession(
+        'enterprise', 
+        window.location.origin + window.location.pathname
+      )
+      const { payment_session_id } = sessionData
+
+      // 2. Initialize Cashfree
+      if (!window.Cashfree) {
+        toast.error("Payment SDK not loaded. Please refresh.")
+        setLoading(false)
+        return
+      }
+
+      const cashfree = window.Cashfree({
+        mode: config.mode,
+      });
+
+      // 3. Checkout
+      cashfree.checkout({
+        paymentSessionId: payment_session_id,
+        redirectTarget: "_modal",
+      });
+
+      toast.info("Opening secure payment for your Enterprise quote...")
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to initiate payment'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCancelRequest = async (id) => {
+    if (!window.confirm('Are you sure you want to withdraw this enterprise request?')) return
+    setLoading(true)
+    try {
+      await adminAPI.cancelEnterpriseRequest(id)
+      toast.success('Enterprise request withdrawn')
+      await loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to cancel request'))
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (loading) {
@@ -212,20 +265,55 @@ function AdminDashboard() {
         </div>
 
         <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
-          <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-sky-500/10 transition-transform duration-700 group-hover:scale-150" />
+          <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-emerald-500/10 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10">
-            <h2 className="text-lg font-bold text-slate-900">User distribution</h2>
-            <div className="mt-3 space-y-2">
-              {(stats?.users_by_role || []).map((item) => (
-                <div
-                  key={item.role}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 transition-all hover:border-[#4a40e0]/35 hover:bg-white/80"
-                >
-                  <p className="text-sm capitalize text-slate-700">{item.role}</p>
-                  <p className="text-sm font-bold text-slate-900">{item.total}</p>
-                </div>
-              ))}
-              {(stats?.users_by_role || []).length === 0 && <p className="text-sm text-slate-500">No user role data yet.</p>}
+            <h2 className="text-lg font-bold text-slate-900">Enterprise Inquiries</h2>
+            <div className="mt-3 space-y-3">
+              {enterpriseRequests.length === 0 ? (
+                <p className="text-sm text-slate-500 italic">No custom requests yet.</p>
+              ) : (
+                enterpriseRequests.map((req) => (
+                  <div key={req.id} className="rounded-xl border border-slate-200 p-3 bg-white/50 backdrop-blur-sm">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Status</p>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 inline-block ${
+                          req.status === 'FULFILLED' ? 'bg-emerald-100 text-emerald-700' :
+                          req.status === 'QUOTED' ? 'bg-indigo-100 text-indigo-700' :
+                          req.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
+                          'bg-amber-100 text-amber-700'
+                        }`}>
+                          {req.status}
+                        </span>
+                      </div>
+                      {req.quoted_price && (
+                        <div className="text-right">
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Quote</p>
+                          <p className="text-sm font-black text-slate-900 mt-1">₹{req.quoted_price}</p>
+                        </div>
+                      )}
+                    </div>
+                    {(req.status === 'QUOTED' || req.status === 'PENDING') && (
+                      <div className="mt-3 flex gap-2">
+                        {req.status === 'QUOTED' && (
+                          <button 
+                            onClick={() => handlePayCustomQuote(req)}
+                            className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-200"
+                          >
+                            Accept & Pay Quote
+                          </button>
+                        )}
+                        <button 
+                          onClick={() => handleCancelRequest(req.id)}
+                          className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
+                        >
+                          Cancel Request
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

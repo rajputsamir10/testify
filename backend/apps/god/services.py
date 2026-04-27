@@ -1093,15 +1093,56 @@ def _initialize_default_plans():
 
 
 def list_transactions(user, organization_id=None):
+    # Admin view - only their org
     if organization_id:
-        # Admin view - only their organization
-        if not user.organization or str(user.organization.id) != str(organization_id):
-            raise PermissionDenied("You can only view your own organization's transactions.")
         return GodModeTransaction.objects.filter(organization_id=organization_id)
     
     # God view - system-wide
     _require_god_mode_authorized(user)
     return GodModeTransaction.objects.all()
+
+
+def create_enterprise_request(user, payload):
+    if not user.organization:
+        raise ValidationError({"detail": "User must belong to an organization to request Enterprise plan."})
+    
+    return EnterpriseRequest.objects.create(
+        organization=user.organization,
+        requested_by=user,
+        requirements=payload["requirements"],
+        contact_email=payload.get("contact_email") or user.email
+    )
+
+
+def list_enterprise_requests(user):
+    _require_god_mode_authorized(user)
+    return EnterpriseRequest.objects.select_related("organization", "requested_by").all()
+
+
+def patch_enterprise_request(user, request_id, payload):
+    _require_god_mode_full_access(user)
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    old_status = req.status
+    if "status" in payload:
+        req.status = payload["status"]
+    if "quoted_price" in payload:
+        req.quoted_price = payload["quoted_price"]
+    if "admin_notes" in payload:
+        req.admin_notes = payload["admin_notes"]
+    
+    req.save()
+
+    # Trigger plan upgrade if fulfilled
+    if req.status == "FULFILLED" and old_status != "FULFILLED":
+        patch_organization_plan(
+            user=user, 
+            organization_id=req.organization.id, 
+            plan_name="enterprise",
+            message=f"Enterprise request fulfilled: {req.requirements[:100]}"
+        )
+        
+    return req
 
 
 def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None):
@@ -1127,13 +1168,23 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     org.plan = plan_name
     org.plan_expires_at = expires_at
     org.auto_downgrade = False  # Manually lock the plan when God changes it
-    org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade"])
+    
+    # Snapshot current plan limits into custom_limits to ensure they persist
+    # even if God changes the global plan definition later.
+    try:
+        plan_obj = GodModePlan.objects.get(name=plan_name)
+        org.custom_limits = plan_obj.limits or {}
+    except GodModePlan.DoesNotExist:
+        pass
+
+    org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade", "custom_limits"])
 
     # Record in history
     GodModePlanChange.objects.create(
         organization=org,
         old_plan=old_plan,
-        new_plan=plan_name
+        new_plan=plan_name,
+        reason=message or "Plan updated via God Mode/Service"
     )
 
     # Record log

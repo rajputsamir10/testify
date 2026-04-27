@@ -397,7 +397,26 @@ class CashfreeCreateSessionView(APIView):
             return Response({"error": "Invalid plan"}, status=status.HTTP_400_BAD_REQUEST)
             
         plans = services.list_public_plans()
-        plan = next((p for p in plans if p.name.lower() == plan_name), None)
+        # Special handling for Enterprise custom pricing
+        if plan_name == "enterprise":
+            from .models import EnterpriseRequest
+            ent_req = EnterpriseRequest.objects.filter(
+                organization=request.user.organization,
+                status="QUOTED"
+            ).first()
+            
+            if not ent_req or not ent_req.quoted_price:
+                return Response({"error": "No active quote found for Enterprise plan. Please request a quote first."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Create a mock plan object for the rest of the flow
+            class MockPlan:
+                def __init__(self, name, price):
+                    self.name = name
+                    self.price_inr = price
+            plan = MockPlan("enterprise", ent_req.quoted_price)
+        else:
+            plan = next((p for p in plans if p.name.lower() == plan_name), None)
+
         if not plan or plan.price_inr <= 0:
              return Response({"error": "Plan not available for payment"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -535,4 +554,57 @@ class AdminTransactionListView(APIView):
              return Response({"error": "No organization associated"}, status=status.HTTP_400_BAD_REQUEST)
         transactions = services.list_transactions(request.user, organization_id=request.user.organization.id)
         serializer = GodModeTransactionSerializer(transactions, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class AdminEnterpriseRequestCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if not request.user.organization:
+            return Response({"error": "No organization associated."}, status=status.HTTP_400_BAD_REQUEST)
+        
+        from .models import EnterpriseRequest
+        reqs = EnterpriseRequest.objects.filter(organization=request.user.organization)
+        serializer = GodModeEnterpriseRequestSerializer(reqs, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        if request.user.role != "admin":
+            return Response({"error": "Only admins can request enterprise plans."}, status=status.HTTP_403_FORBIDDEN)
+            
+        req = services.create_enterprise_request(request.user, request.data)
+        serializer = GodModeEnterpriseRequestSerializer(req)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def patch(self, request, request_id):
+        from .models import EnterpriseRequest
+        try:
+            req = EnterpriseRequest.objects.get(id=request_id, organization=request.user.organization)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Admin can only cancel
+        if request.data.get("status") == "CANCELLED":
+            req.status = "CANCELLED"
+            req.save()
+            serializer = GodModeEnterpriseRequestSerializer(req)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        
+        return Response({"error": "Invalid action. Admin can only cancel requests."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GodModeEnterpriseRequestListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        requests = services.list_enterprise_requests(request.user)
+        serializer = GodModeEnterpriseRequestSerializer(requests, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request, request_id):
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
+        req = services.patch_enterprise_request(request.user, request_id, request.data)
+        serializer = GodModeEnterpriseRequestSerializer(req)
         return Response(serializer.data, status=status.HTTP_200_OK)

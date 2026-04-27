@@ -142,6 +142,8 @@ class GodModePlanChange(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        verbose_name = "God Mode Plan Change"
+        verbose_name_plural = "God Mode Plan Changes"
 
     def __str__(self):
         return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
@@ -175,6 +177,8 @@ class GodModePlan(models.Model):
 
     def __str__(self):
         return f"{self.get_name_display()} - ₹{self.price_inr}"
+
+
 class GodModeTransaction(models.Model):
     STATUS_CHOICES = [
         ("SUCCESS", "Success"),
@@ -195,3 +199,29 @@ class GodModeTransaction(models.Model):
 
     def __str__(self):
         return f"{self.order_id} - {self.organization.name} ({self.status})"
+
+
+class EnterpriseRequest(models.Model):
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("QUOTED", "Quoted"),
+        ("FULFILLED", "Fulfilled"),
+        ("REJECTED", "Rejected"),
+        ("CANCELLED", "Cancelled"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="enterprise_requests")
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="submitted_enterprise_requests")
+    requirements = models.TextField(help_text="Detailed requirements for the custom plan")
+    contact_email = models.EmailField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
+    quoted_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    admin_notes = models.TextField(blank=True, null=True, help_text="Notes from God regarding this request")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Enterprise Request"
+        verbose_name_plural = "Enterprise Requests"

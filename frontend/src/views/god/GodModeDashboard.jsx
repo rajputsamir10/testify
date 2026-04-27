@@ -43,6 +43,7 @@ const SECTION_LINKS = [
   { id: 'logs', label: 'Activity Logs', icon: FileText },
   { id: 'stress', label: 'Stress Testing', icon: Gauge },
   { id: 'bugs', label: 'Bug Reporter', icon: Bug },
+  { id: 'enterprise', label: 'Enterprise Inquiries', icon: Send },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'notifications', label: 'Notifications', icon: Bell },
 ]
@@ -163,6 +164,8 @@ function GodModeDashboard() {
   const [planSummary, setPlanSummary] = useState(null)
   const [plans, setPlans] = useState([])
   const [planDrafts, setPlanDrafts] = useState({})
+  const [enterpriseRequests, setEnterpriseRequests] = useState([])
+  const [enterpriseDrafts, setEnterpriseDrafts] = useState({})
 
   const [settingsRows, setSettingsRows] = useState([])
   const [settingsModel, setSettingsModel] = useState(DEFAULT_SETTINGS)
@@ -271,6 +274,11 @@ function GodModeDashboard() {
     setPlans(Array.isArray(data) ? data : [])
   }, [])
 
+  const loadEnterpriseRequests = useCallback(async () => {
+    const { data } = await godAPI.listEnterpriseRequests()
+    setEnterpriseRequests(Array.isArray(data) ? data : [])
+  }, [])
+
   const bootstrap = useCallback(async () => {
     setBootLoading(true)
     setForbidden(false)
@@ -284,6 +292,7 @@ function GodModeDashboard() {
         loadOrganizations(),
         loadPlanHistory(),
         loadGodPlans(),
+        loadEnterpriseRequests(),
       ])
     } catch (error) {
       const denied = handleApiFailure(error, 'Unable to initialize God Mode dashboard')
@@ -620,6 +629,23 @@ function GodModeDashboard() {
         ...patch,
       },
     }))
+  }
+
+  const updateEnterpriseRequest = async (requestId, patch) => {
+    if (!assertWritable()) return
+    await refreshModule(
+      `enterprise-${requestId}`,
+      async () => {
+        await godAPI.patchEnterpriseRequest(requestId, patch)
+        toast.success(`Enterprise request updated`)
+        await loadEnterpriseRequests()
+      },
+      'Failed to update enterprise request'
+    )
+  }
+
+  const updateEnterpriseRequestStatus = async (requestId, status, notes = '') => {
+    await updateEnterpriseRequest(requestId, { status, admin_notes: notes })
   }
 
   if (bootLoading) {
@@ -1599,7 +1625,6 @@ function GodModeDashboard() {
                 rows="3"
                 value={notificationForm.message}
                 onChange={(event) => setNotificationForm((prev) => ({ ...prev, message: event.target.value }))}
-                placeholder="Leave blank to use default simulation message"
               />
             </label>
           </div>
@@ -1607,27 +1632,103 @@ function GodModeDashboard() {
             <button
               type="button"
               className="god-mode-btn god-mode-btn-primary"
-              disabled={Boolean(moduleBusy.notifications) || !canWrite}
+              disabled={Boolean(moduleBusy.notifications) || !notificationForm.message.trim() || !canWrite}
               onClick={runNotificationSimulation}
             >
-              <Bell size={14} /> Trigger Notification Test
+              <Send size={14} /> Send Simulation
             </button>
           </div>
-
           {notificationResult ? (
             <div className="god-mode-result-card">
-              <p className="god-mode-result-title">Delivery Report</p>
-              <p>
-                Target: <strong>{notificationResult.target_role}</strong> | Delivered:{' '}
-                <strong>{notificationResult.delivered_count}</strong>
-              </p>
-              {notificationResult.sample_recipients?.length ? (
-                <p>Sample recipients: {notificationResult.sample_recipients.join(', ')}</p>
-              ) : (
-                <p>No recipients found for this role filter.</p>
-              )}
+              <p className="god-mode-result-title">Simulation Summary</p>
+              <p>Sent to {notificationResult.sent_count} active users.</p>
             </div>
           ) : null}
+        </SectionPanel>
+
+        <SectionPanel id="enterprise" title="Enterprise Custom Requests" subtitle="Review and fulfill custom requirements from large organizations" icon={Send}>
+          <div className="god-mode-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Organization</th>
+                  <th>Requirements</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {enterpriseRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="font-bold">{req.organization_name || req.organization}</td>
+                    <td className="max-w-md whitespace-pre-wrap text-xs">{req.requirements}</td>
+                    <td>{req.contact_email}</td>
+                    <td>
+                      <div className="flex flex-col gap-1">
+                        <span className={`god-mode-level-pill tone-${
+                          req.status === 'FULFILLED' ? 'success' : 
+                          req.status === 'PENDING' ? 'warning' : 
+                          req.status === 'QUOTED' ? 'info' : 
+                          'error'
+                        }`}>
+                          {req.status}
+                        </span>
+                        {req.quoted_price && (
+                          <span className="text-[10px] font-bold text-slate-500">₹{req.quoted_price}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="god-mode-table-actions flex-col items-start gap-2">
+                        {req.status === 'PENDING' && (
+                          <div className="flex gap-2 items-center">
+                            <input 
+                              type="number"
+                              placeholder="Set Quote (INR)"
+                              className="god-mode-mini-select w-24"
+                              value={enterpriseDrafts[req.id]?.quoted_price ?? ''}
+                              onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], quoted_price: e.target.value } }))}
+                            />
+                            <button 
+                              className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequest(req.id, { status: 'QUOTED', quoted_price: enterpriseDrafts[req.id]?.quoted_price })}
+                              disabled={!enterpriseDrafts[req.id]?.quoted_price || Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Send Quote
+                            </button>
+                          </div>
+                        )}
+                        {(req.status === 'PENDING' || req.status === 'QUOTED') && (
+                          <div className="flex gap-2">
+                            <button 
+                              className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Fulfill
+                            </button>
+                            <button 
+                              className="god-mode-btn px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {enterpriseRequests.length === 0 && (
+                  <tr>
+                    <td colSpan="5" className="text-center py-8 text-slate-400 italic">No enterprise requests found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </SectionPanel>
       </div>
 

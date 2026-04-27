@@ -26,6 +26,9 @@ export const adminAPI = {
   createPaymentSession: (planName, returnUrl) => api.post('/god/payments/create-session/', { plan_name: planName, return_url: returnUrl }),
   verifyPayment: (orderId) => api.post('/god/payments/verify/', { order_id: orderId }),
   listTransactions: () => api.get('/god/organization/transactions/'),
+  submitEnterpriseRequest: (payload) => api.post('/god/admin/enterprise-requests/', payload),
+  listEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
+  cancelEnterpriseRequest: (id) => api.patch(`/god/admin/enterprise-requests/${id}/`, { status: 'CANCELLED' }),
   
   listExams: () => api.get('/teacher/exams/'),
   deleteExam: (id) => api.delete(`/teacher/exams/${id}/`),
