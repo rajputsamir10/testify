@@ -23,7 +23,7 @@ class GodOrganizationSerializer(serializers.ModelSerializer):
 
 
 class GodUserSerializer(serializers.ModelSerializer):
-    organization_name = serializers.CharField(source="organization.name", read_only=True)
+    organization_name = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomUser
@@ -43,6 +43,9 @@ class GodUserSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["id", "created_at"]
+
+    def get_organization_name(self, obj):
+        return obj.organization.name if obj.organization else None
 
 
 class GodUserCreateSerializer(serializers.Serializer):
@@ -268,8 +271,11 @@ class GodModeEnterpriseRequestSerializer(serializers.ModelSerializer):
 
 class GodModeTransactionSerializer(serializers.ModelSerializer):
     organization_name = serializers.CharField(source="organization.name", read_only=True)
-    user_email = serializers.CharField(source="user.email", read_only=True)
+    user_email = serializers.SerializerMethodField()
 
     class Meta:
         model = GodModeTransaction
         fields = ["id", "order_id", "organization", "organization_name", "user", "user_email", "amount", "plan_name", "status", "created_at", "details"]
+
+    def get_user_email(self, obj):
+        return obj.user.email if obj.user else None
