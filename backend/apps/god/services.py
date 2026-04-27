@@ -67,13 +67,20 @@ GOD_MODE_SETTING_DEFAULTS = {
 }
 
 
-def _require_god(user):
-    if not is_god_user(user):
-        raise PermissionDenied("Forbidden")
+def _require_god_mode_authorized(user):
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None:
+        raise PermissionDenied("You do not have access to God Mode.")
+
+
+def _require_god_mode_full_access(user):
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) != "full":
+        raise PermissionDenied("You have read-only God Mode access.")
 
 
 def get_platform_stats(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return {
         "organizations_total": Organization.objects.count(),
         "users_total": CustomUser.objects.count(),
@@ -86,18 +93,18 @@ def get_platform_stats(user):
 
 
 def list_organizations(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     check_all_organization_expirations()
     return Organization.objects.all().order_by("-created_at")
 
 
 def create_organization(user, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
     return Organization.objects.create(**payload)
 
 
 def get_organization(user, org_id):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     org = Organization.objects.filter(id=org_id).first()
     if not org:
         raise NotFound("Organization not found.")
@@ -140,12 +147,12 @@ def patch_organization_suspend(user, org_id, is_active):
 
 
 def list_users(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return CustomUser.objects.select_related("organization", "department", "course").order_by("-created_at")
 
 
 def create_user(user, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
 
     role = payload["role"]
     organization = None
@@ -197,7 +204,7 @@ def create_user(user, payload):
 
 
 def get_user(user, target_user_id):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     target = CustomUser.objects.filter(id=target_user_id).first()
     if not target:
         raise NotFound("User not found.")
@@ -963,7 +970,7 @@ def simulate_notification_delivery(user, target_role="all", message=""):
 
 
 def get_plan_upgrades(user, organization_id=None, limit=100):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     qs = GodModePlanChange.objects.select_related("organization", "changed_by").order_by("-created_at")
     if organization_id:
         qs = qs.filter(organization_id=organization_id)
@@ -982,6 +989,7 @@ def get_plan_upgrades(user, organization_id=None, limit=100):
             "organization_name": change.organization.name,
             "old_plan": change.old_plan,
             "new_plan": change.new_plan,
+            "reason": change.reason,
             "status": "completed",
             "created_at": change.created_at,
         })
@@ -989,7 +997,7 @@ def get_plan_upgrades(user, organization_id=None, limit=100):
 
 
 def get_plan_upgrades_summary(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     total_changes = GodModePlanChange.objects.count()
     upgrades = GodModePlanChange.objects.filter(
         old_plan="free", new_plan__in=["pro", "enterprise"]
@@ -1022,7 +1030,7 @@ def list_public_plans():
 
 
 def list_god_mode_plans(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     try:
         if not GodModePlan.objects.exists():
             _initialize_default_plans()
@@ -1032,7 +1040,7 @@ def list_god_mode_plans(user):
 
 
 def patch_god_mode_plan(user, plan_id, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
     plan = GodModePlan.objects.get(id=plan_id)
     allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text"]
     for field in allowed_fields:
@@ -1092,7 +1100,7 @@ def list_transactions(user, organization_id=None):
         return GodModeTransaction.objects.filter(organization_id=organization_id)
     
     # God view - system-wide
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return GodModeTransaction.objects.all()
 
 

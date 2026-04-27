@@ -233,6 +233,7 @@ class GodModePlanUpgradeSerializer(serializers.Serializer):
     organization_name = serializers.CharField(required=False)
     old_plan = serializers.CharField()
     new_plan = serializers.CharField()
+    reason = serializers.CharField(required=False, allow_null=True)
     status = serializers.CharField(required=False, default="completed")
     created_at = serializers.DateTimeField(required=False)
 

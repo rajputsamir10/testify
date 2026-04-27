@@ -137,6 +137,7 @@ class GodModePlanChange(models.Model):
         blank=True,
         related_name="god_mode_plan_changes",
     )
+    reason = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
