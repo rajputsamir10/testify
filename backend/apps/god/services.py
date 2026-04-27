@@ -1042,7 +1042,7 @@ def list_god_mode_plans(user):
 def patch_god_mode_plan(user, plan_id, payload):
     _require_god_mode_full_access(user)
     plan = GodModePlan.objects.get(id=plan_id)
-    allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text"]
+    allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text", "limits"]
     for field in allowed_fields:
         if field in payload:
             setattr(plan, field, payload[field])

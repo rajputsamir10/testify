@@ -36,21 +36,12 @@ from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, g
 
 
 class GodBaseAPIView(APIView):
-    permission_classes = [IsGod]
-
-    @staticmethod
-    def _forbid_non_god(request):
-        if not is_god_user(request.user):
-            return Response({"detail": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
-        return None
+    permission_classes = [IsGodModeAuthorized]
 
 
 class GodStatsView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         # Perform global expiration sweep
         services.check_all_organization_expirations()
         return Response(services.get_platform_stats(request.user), status=status.HTTP_200_OK)
@@ -59,16 +50,12 @@ class GodStatsView(GodBaseAPIView):
 class GodOrganizationListCreateView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         orgs = services.list_organizations(request.user)
         return Response(GodOrganizationSerializer(orgs, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         serializer = GodOrganizationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         org = services.create_organization(request.user, serializer.validated_data)
@@ -78,23 +65,18 @@ class GodOrganizationListCreateView(GodBaseAPIView):
 class GodOrganizationDetailView(GodBaseAPIView):
 
     def get(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         org = services.get_organization(request.user, org_id)
         return Response(GodOrganizationSerializer(org).data, status=status.HTTP_200_OK)
 
     def put(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         org = services.update_organization(request.user, org_id, request.data)
         return Response(GodOrganizationSerializer(org).data, status=status.HTTP_200_OK)
 
     def delete(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         services.delete_organization(request.user, org_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -102,9 +84,8 @@ class GodOrganizationDetailView(GodBaseAPIView):
 class GodOrganizationPlanPatchView(GodBaseAPIView):
 
     def patch(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         plan = request.data.get("plan")
         if not plan:
             return Response({"detail": "plan is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -115,9 +96,8 @@ class GodOrganizationPlanPatchView(GodBaseAPIView):
 class GodOrganizationSuspendPatchView(GodBaseAPIView):
 
     def patch(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         is_active = request.data.get("is_active")
         if is_active is None:
             return Response({"detail": "is_active is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -128,16 +108,12 @@ class GodOrganizationSuspendPatchView(GodBaseAPIView):
 class GodUserListCreateView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         users = services.list_users(request.user)
         return Response(GodUserSerializer(users, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         serializer = GodUserCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = services.create_user(request.user, serializer.validated_data)
@@ -147,23 +123,18 @@ class GodUserListCreateView(GodBaseAPIView):
 class GodUserDetailView(GodBaseAPIView):
 
     def get(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         user = services.get_user(request.user, user_id)
         return Response(GodUserSerializer(user).data, status=status.HTTP_200_OK)
 
     def put(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         user = services.update_user(request.user, user_id, request.data)
         return Response(GodUserSerializer(user).data, status=status.HTTP_200_OK)
 
     def delete(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         services.delete_user(request.user, user_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -171,9 +142,8 @@ class GodUserDetailView(GodBaseAPIView):
 class GodUserResetPasswordView(GodBaseAPIView):
 
     def patch(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         new_password = request.data.get("new_password")
         if not new_password:
             return Response({"detail": "new_password is required."}, status=status.HTTP_400_BAD_REQUEST)
