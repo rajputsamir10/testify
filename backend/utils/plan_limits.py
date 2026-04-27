@@ -3,15 +3,28 @@ from django.apps import apps
 
 def get_org_plan_limits(organization):
     """
-    Fetches the limits JSON from the GodModePlan model.
+    Fetches the limits JSON from the GodModePlan model and merges it with 
+    organization-specific custom_limits overrides.
     """
     plan_name = (organization.plan if organization else "free") or "free"
     GodModePlan = apps.get_model('god', 'GodModePlan')
+    
+    # Start with an empty dict
+    final_limits = {}
+    
+    # 1. Load global plan defaults
     try:
         plan_obj = GodModePlan.objects.get(name=plan_name)
-        return plan_obj.limits or {}
+        if plan_obj.limits:
+            final_limits.update(plan_obj.limits)
     except GodModePlan.DoesNotExist:
-        return {}
+        pass
+        
+    # 2. Overlay organization-specific custom_limits
+    if organization and hasattr(organization, 'custom_limits') and organization.custom_limits:
+        final_limits.update(organization.custom_limits)
+        
+    return final_limits
 
 def ensure_user_role_limit(organization, role):
     """

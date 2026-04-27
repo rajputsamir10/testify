@@ -15,7 +15,7 @@ from apps.organizations.models import Organization
 class GodOrganizationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Organization
-        fields = ["id", "name", "slug", "email", "logo", "plan", "plan_expires_at", "is_active", "created_at"]
+        fields = ["id", "name", "slug", "email", "logo", "plan", "plan_expires_at", "is_active", "custom_limits", "created_at"]
         read_only_fields = ["id", "slug", "created_at"]
 
 

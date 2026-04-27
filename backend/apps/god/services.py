@@ -106,7 +106,7 @@ def get_organization(user, org_id):
 
 def update_organization(user, org_id, payload):
     org = get_organization(user, org_id)
-    for field in ["name", "email", "logo", "plan", "is_active"]:
+    for field in ["name", "email", "logo", "plan", "is_active", "custom_limits"]:
         if field in payload:
             setattr(org, field, payload[field])
     org.save()
