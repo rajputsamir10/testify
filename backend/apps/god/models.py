@@ -201,6 +201,22 @@ class GodModeTransaction(models.Model):
         return f"{self.order_id} - {self.organization.name} ({self.status})"
 
 
+class GodModePlanChange(models.Model):
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="plan_changes")
+    old_plan = models.CharField(max_length=50)
+    new_plan = models.CharField(max_length=50)
+    reason = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "God Mode Plan Change"
+        verbose_name_plural = "God Mode Plan Changes"
+
+    def __str__(self):
+        return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
+
+
 class EnterpriseRequest(models.Model):
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
