@@ -639,7 +639,17 @@ function GodModeDashboard() {
       async () => {
         await godAPI.patchEnterpriseRequest(requestId, patch)
         toast.success(`Enterprise request updated`)
-        await loadEnterpriseRequests()
+        // If we fulfilled, refresh the global state to show the new plan
+        if (patch.status === 'FULFILLED') {
+          await Promise.all([
+            loadOverview(),
+            loadOrganizations(),
+            loadPlanHistory(),
+            loadEnterpriseRequests()
+          ])
+        } else {
+          await loadEnterpriseRequests()
+        }
       },
       'Failed to update enterprise request'
     )

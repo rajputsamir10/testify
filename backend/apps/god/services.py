@@ -1138,7 +1138,7 @@ def list_enterprise_requests(user):
 
 def patch_enterprise_request(user, request_id, payload):
     _require_god_mode_full_access(user)
-    req = EnterpriseRequest.objects.get(id=request_id)
+    req = EnterpriseRequest.objects.select_related("organization").get(id=request_id)
     
     old_status = req.status
     if "status" in payload:
@@ -1156,44 +1156,42 @@ def patch_enterprise_request(user, request_id, payload):
             user=user, 
             organization_id=req.organization.id, 
             plan_name="enterprise",
-            message=f"Enterprise request fulfilled: {req.requirements[:100]}"
+            message=f"Enterprise request fulfilled manually by God: {req.requirements[:100]}"
         )
         
     return req
 
 
 def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None):
-    # This might already exist in some form, but we'll ensure it records the plan change
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
-    # Calculate expiration date
-    from django.utils import timezone
-    from datetime import timedelta
     
     expires_at = None
     try:
         plan_obj = GodModePlan.objects.get(name=plan_name)
+        # If it's not a forever plan, set expiration
         if plan_obj.period_type != "forever":
-            # Use the flexible duration_days field
             days = plan_obj.duration_days or 30
             expires_at = timezone.now() + timedelta(days=days)
+        
+        # Snapshot current plan limits into custom_limits
+        org.custom_limits = plan_obj.limits or {}
     except GodModePlan.DoesNotExist:
-        # Default to 30 days if plan object is missing but name is valid
-        if plan_name != "free":
+        # Fallback if plan object is missing
+        if plan_name != "free" and plan_name != "enterprise":
             expires_at = timezone.now() + timedelta(days=30)
+        
+        # If enterprise, ensure we have reasonable unlimited-like defaults if object missing
+        if plan_name == "enterprise":
+            org.custom_limits = {
+                "max_admins": -1, "max_teachers": -1, "max_students": -1, 
+                "max_exams": -1, "anti_cheat": "advanced", "exports": True, "white_label": True
+            }
 
     org.plan = plan_name
     org.plan_expires_at = expires_at
-    org.auto_downgrade = False  # Manually lock the plan when God changes it
+    org.auto_downgrade = (plan_name != "enterprise") # Enterprise shouldn't auto-downgrade usually
     
-    # Snapshot current plan limits into custom_limits to ensure they persist
-    # even if God changes the global plan definition later.
-    try:
-        plan_obj = GodModePlan.objects.get(name=plan_name)
-        org.custom_limits = plan_obj.limits or {}
-    except GodModePlan.DoesNotExist:
-        pass
-
     org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade", "custom_limits"])
 
     # Record in history
@@ -1201,16 +1199,21 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
         organization=org,
         old_plan=old_plan,
         new_plan=plan_name,
-        reason=message or "Plan updated via God Mode/Service"
+        reason=message or f"Plan updated to {plan_name} via God Mode"
     )
 
     # Record log
     create_god_mode_log(
         user,
         module="billing",
-        level="info",
-        message=message or f"Plan for {org.name} changed to {plan_name}",
-        details={"old_plan": old_plan, "new_plan": plan_name, "transaction_details": transaction_details}
+        level="success" if plan_name != "free" else "info",
+        message=message or f"Organization {org.name} upgraded to {plan_name}",
+        details={
+            "old_plan": old_plan, 
+            "new_plan": plan_name, 
+            "expires_at": expires_at.isoformat() if expires_at else None,
+            "transaction_details": transaction_details
+        }
     )
 
     # If successful payment, record transaction
