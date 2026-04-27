@@ -31,6 +31,7 @@ from apps.god.serializers import (
     GodUserSerializer,
     GodModePlanSerializer,
     GodModeTransactionSerializer,
+    GodModeEnterpriseRequestSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
