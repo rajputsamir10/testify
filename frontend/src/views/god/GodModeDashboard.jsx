@@ -146,6 +146,7 @@ function GodModeDashboard() {
 
   const [bootLoading, setBootLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
+  const [activeTab, setActiveTab] = useState('overview')
   const [moduleBusy, setModuleBusy] = useState({})
 
   const [overview, setOverview] = useState(null)
@@ -696,34 +697,77 @@ function GodModeDashboard() {
       </header>
 
       <nav className="god-mode-nav-strip" aria-label="God Mode Sections">
-        {SECTION_LINKS.map((item) => {
-          return (
-            <a key={item.id} href={`#${item.id}`} className="god-mode-nav-link">
-              {createElement(item.icon, { size: 14 })}
-              <span>{item.label}</span>
-            </a>
-          )
-        })}
+        {SECTION_LINKS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`god-mode-nav-link ${activeTab === item.id ? 'active' : ''}`}
+            onClick={() => setActiveTab(item.id)}
+          >
+            {createElement(item.icon, { size: 14 })}
+            <span>{item.label}</span>
+          </button>
+        ))}
       </nav>
 
-      <section id="overview" className="god-mode-overview-grid">
-        <MetricCard label="Organizations" value={overview?.platform?.organizations_total ?? 0} />
-        <MetricCard label="Users" value={overview?.platform?.users_total ?? 0} hint="Across all roles" />
-        <MetricCard label="Active Exams" value={overview?.live_exam_status?.active_exams ?? 0} />
-        <MetricCard label="Ongoing Attempts" value={overview?.live_exam_status?.ongoing_attempts ?? 0} />
-        <MetricCard label="Suspicious Attempts" value={overview?.live_exam_status?.suspicious_attempts ?? 0} />
-        <MetricCard label="Open Bugs" value={overview?.health?.open_bug_reports ?? 0} />
-      </section>
+      <div className="god-mode-main-layout">
+        <aside className="god-mode-sidebar">
+          {SECTION_LINKS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`god-mode-nav-link ${activeTab === item.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(item.id)}
+            >
+              {createElement(item.icon, { size: 14 })}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </aside>
 
-      {!canWrite ? (
-        <section className="god-mode-access-note">
-          Read-only mode is active for this account. Monitoring and reporting are enabled, but simulation controls and
-          configuration updates are locked.
-        </section>
-      ) : null}
+        <main className="god-mode-content-area">
+          {activeTab === 'overview' && (
+            <section id="overview" className="god-mode-overview-grid">
+              <MetricCard label="Organizations" value={overview?.platform?.organizations_total ?? 0} />
+              <MetricCard label="Users" value={overview?.platform?.users_total ?? 0} hint="Across all roles" />
+              <MetricCard label="Active Exams" value={overview?.live_exam_status?.active_exams ?? 0} />
+              <MetricCard label="Ongoing Attempts" value={overview?.live_exam_status?.ongoing_attempts ?? 0} />
+              <MetricCard label="Suspicious Attempts" value={overview?.live_exam_status?.suspicious_attempts ?? 0} />
+              <MetricCard label="Open Bugs" value={overview?.health?.open_bug_reports ?? 0} />
+            </section>
+          )}
 
-      <div className="god-mode-section-grid">
-        <SectionPanel id="organizations" title="Organization Management" subtitle="Manage institutions and override plans" icon={Users}>
+          {activeTab === 'overview' && overview?.recent_logs && (
+            <section className="god-mode-footer-strip" style={{ marginTop: '1rem' }}>
+              <div>
+                <p className="god-mode-footer-title">Recent System Activity</p>
+                <p className="god-mode-muted">Latest events from the platform overview.</p>
+              </div>
+              <div className="god-mode-inline-log-list">
+                {(overview?.recent_logs || []).map((entry) => (
+                  <article key={entry.id} className="god-mode-inline-log-item">
+                    <div className="god-mode-inline-log-head">
+                      <span className={`god-mode-level-pill tone-${levelTone(entry.level)}`}>{entry.level}</span>
+                      <span>{formatDate(entry.created_at)}</span>
+                    </div>
+                    <p>{entry.message}</p>
+                    <p className="god-mode-muted-small">{entry.module} • {entry.created_by__email || 'system'}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!canWrite ? (
+            <section className="god-mode-access-note">
+              Read-only mode is active for this account. Monitoring and reporting are enabled, but simulation controls and
+              configuration updates are locked.
+            </section>
+          ) : null}
+
+          <div className="god-mode-section-grid">
+        {activeTab === 'organizations' && (
+          <SectionPanel id="organizations" title="Organization Management" subtitle="Manage institutions and override plans" icon={Users}>
           <div className="god-mode-table-wrap">
             <table>
               <thead>
@@ -767,9 +811,10 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="plan-history" title="Plan Change History" subtitle="Track all plan overrides and upgrades" icon={Activity}>
+        {activeTab === 'plan-history' && (
+          <SectionPanel id="plan-history" title="Plan Change History" subtitle="Track all plan overrides and upgrades" icon={Activity}>
           {planSummary && (
             <div className="god-mode-kpi-strip">
               <span>Total Changes: {planSummary.total_changes}</span>
@@ -805,8 +850,10 @@ function GodModeDashboard() {
             </table>
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="plan-settings" title="Public Plan Pricing" subtitle="Manage plans shown on landing page (INR)" icon={Settings}>
+        {activeTab === 'plan-settings' && (
+          <SectionPanel id="plan-settings" title="Plan Pricing Configuration" subtitle="Define base pricing, features, and limits" icon={Settings}>
           <div className="god-mode-plan-pricing-grid">
             {plans.map((plan) => (
               <article key={plan.id} className="god-mode-plan-config-card">
@@ -983,8 +1030,10 @@ function GodModeDashboard() {
             ))}
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="exam-sim" title="Exam Simulation Module" subtitle="Run controlled exam lifecycle actions" icon={PlayCircle}>
+        {activeTab === 'exam-sim' && (
+          <SectionPanel id="exam-sim" title="Exam Flow Simulator" subtitle="Trigger lifecycle events and student answers" icon={PlayCircle}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Action
@@ -1051,8 +1100,10 @@ function GodModeDashboard() {
             </div>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="anti-cheat" title="Anti-Cheat Tester" subtitle="Trigger virtual anti-cheat signals" icon={AlertTriangle}>
+        {activeTab === 'anti-cheat' && (
+          <SectionPanel id="anti-cheat" title="Anti-Cheat Simulation" subtitle="Simulate student infractions and violations" icon={AlertTriangle}>
           <div className="god-mode-form-grid">
             <label>
               Trigger
@@ -1085,8 +1136,10 @@ function GodModeDashboard() {
             </div>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="role-tester" title="Role Access Simulator" subtitle="Preview feature visibility by role" icon={Users}>
+        {activeTab === 'role-tester' && (
+          <SectionPanel id="role-tester" title="Role Access Simulator" subtitle="Preview feature visibility by role" icon={Users}>
           <div className="god-mode-form-grid">
             <label>
               Role
@@ -1125,13 +1178,14 @@ function GodModeDashboard() {
               </div>
             </div>
           ) : null}
-        </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="api-monitor"
-          title="API Endpoint Monitor"
-          subtitle="Run endpoint health probes with timing"
-          icon={Activity}
+        {activeTab === 'api-monitor' && (
+          <SectionPanel
+            id="api-monitor"
+            title="API Endpoint Monitor"
+            subtitle="Run endpoint health probes with timing"
+            icon={Activity}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.apiMonitor)} onClick={() => runApiMonitor(false)}>
@@ -1186,13 +1240,14 @@ function GodModeDashboard() {
               </div>
             </>
           )}
-        </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="db-inspector"
-          title="Database Inspector"
-          subtitle="Inspect core table volumes and backup metadata"
-          icon={Database}
+        {activeTab === 'db-inspector' && (
+          <SectionPanel
+            id="db-inspector"
+            title="Database Inspector"
+            subtitle="Inspect core table volumes and backup metadata"
+            icon={Database}
           actions={(
             <button
               type="button"
@@ -1234,9 +1289,10 @@ function GodModeDashboard() {
               </div>
             </>
           )}
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="toggles" title="Feature Toggles" subtitle="Runtime switches for testing and failure simulation" icon={ToggleLeft}>
+        {activeTab === 'toggles' && (
+          <SectionPanel id="toggles" title="Feature Toggles" subtitle="Runtime switches for testing and failure simulation" icon={ToggleLeft}>
           <div className="god-mode-toggle-stack">
             {toggles.map((toggle) => (
               <article key={toggle.id} className="god-mode-toggle-card">
@@ -1256,13 +1312,14 @@ function GodModeDashboard() {
               </article>
             ))}
           </div>
-        </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="logs"
-          title="Activity Logs"
-          subtitle="Browse, filter, export, and create event logs"
-          icon={FileText}
+        {activeTab === 'logs' && (
+          <SectionPanel
+            id="logs"
+            title="Activity Logs"
+            subtitle="Browse, filter, export, and create event logs"
+            icon={FileText}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.logsExport)} onClick={exportLogsCsv}>
@@ -1379,9 +1436,10 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="stress" title="Stress Testing Simulator" subtitle="Synthetic load simulation and stability verdict" icon={Gauge}>
+        {activeTab === 'stress' && (
+          <SectionPanel id="stress" title="Stress Testing Simulator" subtitle="Synthetic load simulation and stability verdict" icon={Gauge}>
           <div className="god-mode-form-grid">
             <label>
               Scenario
@@ -1421,9 +1479,10 @@ function GodModeDashboard() {
               </ul>
             </>
           ) : null}
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="bugs" title="Bug Reporting System" subtitle="Log defects and track progress through resolution" icon={Bug}>
+        {activeTab === 'bugs' && (
+          <SectionPanel id="bugs" title="Bug Reporting System" subtitle="Log defects and track progress through resolution" icon={Bug}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Title
@@ -1520,13 +1579,14 @@ function GodModeDashboard() {
               )
             })}
           </div>
-        </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="settings"
-          title="God Mode Settings"
-          subtitle="Theme, refresh interval, retention policy, and safe reset"
-          icon={Settings}
+        {activeTab === 'settings' && (
+          <SectionPanel
+            id="settings"
+            title="God Mode Settings"
+            subtitle="Theme, refresh interval, retention policy, and safe reset"
+            icon={Settings}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.safeReset) || !canWrite} onClick={safeModeReset}>
@@ -1602,9 +1662,10 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="notifications" title="Notification Simulator" subtitle="Fire controlled delivery tests by role" icon={Bell}>
+        {activeTab === 'notifications' && (
+          <SectionPanel id="notifications" title="Notification Simulator" subtitle="Fire controlled delivery tests by role" icon={Bell}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Target Role
@@ -1644,9 +1705,10 @@ function GodModeDashboard() {
               <p>Sent to {notificationResult.sent_count} active users.</p>
             </div>
           ) : null}
-        </SectionPanel>
+        )}
 
-        <SectionPanel id="enterprise" title="Enterprise Custom Requests" subtitle="Review and fulfill custom requirements from large organizations" icon={Send}>
+        {activeTab === 'enterprise' && (
+          <SectionPanel id="enterprise" title="Enterprise Custom Requests" subtitle="Review and fulfill custom requirements from large organizations" icon={Send}>
           <div className="god-mode-table-wrap">
             <table>
               <thead>
@@ -1730,26 +1792,11 @@ function GodModeDashboard() {
             </table>
           </div>
         </SectionPanel>
+        )}
+          </div>
+        </main>
       </div>
 
-      <section className="god-mode-footer-strip">
-        <div>
-          <p className="god-mode-footer-title">Recent Overview Logs</p>
-          <p className="god-mode-muted">Quick pulse of dashboard events, sorted by latest first.</p>
-        </div>
-        <div className="god-mode-inline-log-list">
-          {(overview?.recent_logs || []).map((entry) => (
-            <article key={entry.id} className="god-mode-inline-log-item">
-              <div className="god-mode-inline-log-head">
-                <span className={`god-mode-level-pill tone-${levelTone(entry.level)}`}>{entry.level}</span>
-                <span>{formatDate(entry.created_at)}</span>
-              </div>
-              <p>{entry.message}</p>
-              <p className="god-mode-muted-small">{entry.module} • {entry.created_by__email || 'system'}</p>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <section className="god-mode-status-bar">
         <div>
