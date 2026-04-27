@@ -538,6 +538,26 @@ class CashfreeVerifyPaymentView(APIView):
                 "error": str(e),
                 "trace": traceback.format_exc()
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class GodModePlanUpgradesListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        upgrades = services.list_plan_upgrades(request.user)
+        serializer = GodModePlanUpgradeSerializer(upgrades, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GodModePlanUpgradesSummaryView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        from django.db.models import Count
+        from .models import GodModePlanChange
+        
+        summary = GodModePlanChange.objects.values("new_plan").annotate(total=Count("id")).order_by("-total")
+        return Response(list(summary), status=status.HTTP_200_OK)
+
+
 class GodModeTransactionListView(APIView):
     permission_classes = [IsGodModeAuthorized]
 
