@@ -811,6 +811,7 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
+          </SectionPanel>
         )}
 
         {activeTab === 'plan-history' && (
@@ -1178,6 +1179,7 @@ function GodModeDashboard() {
               </div>
             </div>
           ) : null}
+        </SectionPanel>
         )}
 
         {activeTab === 'api-monitor' && (
@@ -1240,6 +1242,7 @@ function GodModeDashboard() {
               </div>
             </>
           )}
+        </SectionPanel>
         )}
 
         {activeTab === 'db-inspector' && (
@@ -1289,6 +1292,7 @@ function GodModeDashboard() {
               </div>
             </>
           )}
+        </SectionPanel>
         )}
 
         {activeTab === 'toggles' && (
@@ -1312,6 +1316,7 @@ function GodModeDashboard() {
               </article>
             ))}
           </div>
+        </SectionPanel>
         )}
 
         {activeTab === 'logs' && (
@@ -1436,6 +1441,7 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
+        </SectionPanel>
         )}
 
         {activeTab === 'stress' && (
@@ -1479,6 +1485,7 @@ function GodModeDashboard() {
               </ul>
             </>
           ) : null}
+        </SectionPanel>
         )}
 
         {activeTab === 'bugs' && (
@@ -1579,6 +1586,7 @@ function GodModeDashboard() {
               )
             })}
           </div>
+        </SectionPanel>
         )}
 
         {activeTab === 'settings' && (
@@ -1662,6 +1670,7 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
+        </SectionPanel>
         )}
 
         {activeTab === 'notifications' && (
@@ -1705,6 +1714,7 @@ function GodModeDashboard() {
               <p>Sent to {notificationResult.sent_count} active users.</p>
             </div>
           ) : null}
+        </SectionPanel>
         )}
 
         {activeTab === 'enterprise' && (
