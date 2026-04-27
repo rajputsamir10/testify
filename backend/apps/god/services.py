@@ -22,6 +22,7 @@ from apps.god.models import (
     GodModeSetting,
     GodModeTransaction,
     GodModeLog,
+    EnterpriseRequest,
 )
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -1111,6 +1112,22 @@ def create_enterprise_request(user, payload):
         requested_by=user,
         requirements=payload["requirements"],
         contact_email=payload.get("contact_email") or user.email
+    )
+
+
+def list_plan_upgrades(user):
+    _require_god_mode_authorized(user)
+    return GodModePlanChange.objects.select_related("organization").all()
+
+
+def create_god_mode_log(user, module, level, message, details=None):
+    _require_god_mode_authorized(user)
+    return GodModeLog.objects.create(
+        module=module,
+        level=level,
+        message=message,
+        details=details or {},
+        created_by=user
     )
 
 
