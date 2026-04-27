@@ -121,34 +121,6 @@ class GodModeSetting(models.Model):
         return self.key
 
 
-class GodModePlanChange(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    organization = models.ForeignKey(
-        "organizations.Organization",
-        on_delete=models.CASCADE,
-        related_name="plan_changes",
-    )
-    old_plan = models.CharField(max_length=20)
-    new_plan = models.CharField(max_length=20)
-    changed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="god_mode_plan_changes",
-    )
-    reason = models.CharField(max_length=255, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-        verbose_name = "God Mode Plan Change"
-        verbose_name_plural = "God Mode Plan Changes"
-
-    def __str__(self):
-        return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
-
-
 class GodModePlan(models.Model):
     PLAN_CHOICES = [
         ("free", "Free"),
