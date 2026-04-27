@@ -6,7 +6,7 @@ from rest_framework import permissions
 from django.conf import settings
 import uuid
 from apps.god.cashfree_service import CashfreeService
-from apps.god.models import GodModeTransaction, GodModePlan
+from apps.god.models import GodModeTransaction, GodModePlan, EnterpriseRequest
 
 from apps.god import services
 from apps.god.serializers import (

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.conf import settings
 
 from apps.accounts.models import CustomUser
 from apps.god.models import (
@@ -9,6 +10,7 @@ from apps.god.models import (
     GodModeSetting,
     GodModeTransaction,
     EnterpriseRequest,
+    GodModePlanChange,
 )
 from apps.organizations.models import Organization
 
@@ -228,15 +230,12 @@ class GodModeSettingsPatchSerializer(serializers.Serializer):
     safe_mode_reset = serializers.BooleanField(required=False)
 
 
-class GodModePlanUpgradeSerializer(serializers.Serializer):
-    id = serializers.UUIDField(required=False)
-    organization_id = serializers.UUIDField()
-    organization_name = serializers.CharField(required=False)
-    old_plan = serializers.CharField()
-    new_plan = serializers.CharField()
-    reason = serializers.CharField(required=False, allow_null=True)
-    status = serializers.CharField(required=False, default="completed")
-    created_at = serializers.DateTimeField(required=False)
+class GodModePlanUpgradeSerializer(serializers.ModelSerializer):
+    organization_name = serializers.CharField(source="organization.name", read_only=True)
+
+    class Meta:
+        model = GodModePlanChange
+        fields = ["id", "organization", "organization_name", "old_plan", "new_plan", "reason", "created_at"]
 
 
 class GodModePlanSerializer(serializers.ModelSerializer):
@@ -246,9 +245,25 @@ class GodModePlanSerializer(serializers.ModelSerializer):
 
 
 class GodModeEnterpriseRequestSerializer(serializers.ModelSerializer):
+    organization_name = serializers.CharField(source="organization.name", read_only=True)
+    requested_by_email = serializers.CharField(source="requested_by.email", read_only=True)
+
     class Meta:
         model = EnterpriseRequest
-        fields = "__all__"
+        fields = [
+            "id",
+            "organization",
+            "organization_name",
+            "requested_by",
+            "requested_by_email",
+            "requirements",
+            "contact_email",
+            "status",
+            "quoted_price",
+            "admin_notes",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class GodModeTransactionSerializer(serializers.ModelSerializer):
@@ -257,4 +272,4 @@ class GodModeTransactionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GodModeTransaction
-        fields = "__all__"
+        fields = ["id", "order_id", "organization", "organization_name", "user", "user_email", "amount", "plan_name", "status", "created_at", "details"]
