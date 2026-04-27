@@ -403,7 +403,7 @@ class CashfreeCreateSessionView(APIView):
             from .models import EnterpriseRequest
             ent_req = EnterpriseRequest.objects.filter(
                 organization=request.user.organization,
-                status="QUOTED"
+                status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
             ).first()
             
             if not ent_req or not ent_req.quoted_price:
@@ -521,6 +521,14 @@ class CashfreeVerifyPaymentView(APIView):
                     if txn:
                         txn.status = "SUCCESS"
                         txn.save(update_fields=["status"])
+                        
+                        # Mark Enterprise Request as PAID
+                        if plan_name == "enterprise":
+                            from .models import EnterpriseRequest
+                            EnterpriseRequest.objects.filter(
+                                organization=request.user.organization,
+                                status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
+                            ).update(status="PAID")
                         
                     return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             

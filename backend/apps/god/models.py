@@ -194,6 +194,9 @@ class EnterpriseRequest(models.Model):
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
         ("QUOTED", "Quoted"),
+        ("NEGOTIATING", "Negotiating"),
+        ("PAYMENT_PENDING", "Payment Pending"),
+        ("PAID", "Paid"),
         ("FULFILLED", "Fulfilled"),
         ("REJECTED", "Rejected"),
         ("CANCELLED", "Cancelled"),

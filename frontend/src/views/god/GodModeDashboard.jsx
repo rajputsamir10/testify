@@ -639,17 +639,7 @@ function GodModeDashboard() {
       async () => {
         await godAPI.patchEnterpriseRequest(requestId, patch)
         toast.success(`Enterprise request updated`)
-        // If we fulfilled, refresh the global state to show the new plan
-        if (patch.status === 'FULFILLED') {
-          await Promise.all([
-            loadOverview(),
-            loadOrganizations(),
-            loadPlanHistory(),
-            loadEnterpriseRequests()
-          ])
-        } else {
-          await loadEnterpriseRequests()
-        }
+        await loadEnterpriseRequests()
       },
       'Failed to update enterprise request'
     )
@@ -1750,8 +1740,11 @@ function GodModeDashboard() {
                       <div className="flex flex-col gap-1">
                         <span className={`god-mode-level-pill tone-${
                           req.status === 'FULFILLED' ? 'success' : 
+                          req.status === 'PAID' ? 'success' :
                           req.status === 'PENDING' ? 'warning' : 
                           req.status === 'QUOTED' ? 'info' : 
+                          req.status === 'NEGOTIATING' ? 'warning' :
+                          req.status === 'PAYMENT_PENDING' ? 'info' :
                           'error'
                         }`}>
                           {req.status}
@@ -1763,26 +1756,62 @@ function GodModeDashboard() {
                     </td>
                     <td>
                       <div className="god-mode-table-actions flex-col items-start gap-2">
-                        {req.status === 'PENDING' && (
+                        {/* Quote Stage */}
+                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING') && (
                           <div className="flex gap-2 items-center">
                             <input 
                               type="number"
-                              placeholder="Set Quote (INR)"
+                              placeholder="Price (INR)"
                               className="god-mode-mini-select w-24"
-                              value={enterpriseDrafts[req.id]?.quoted_price ?? ''}
+                              value={enterpriseDrafts[req.id]?.quoted_price ?? req.quoted_price ?? ''}
                               onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], quoted_price: e.target.value } }))}
                             />
                             <button 
                               className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
-                              onClick={() => updateEnterpriseRequest(req.id, { status: 'QUOTED', quoted_price: enterpriseDrafts[req.id]?.quoted_price })}
-                              disabled={!enterpriseDrafts[req.id]?.quoted_price || Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              onClick={() => updateEnterpriseRequest(req.id, { 
+                                status: req.status === 'PENDING' ? 'QUOTED' : 'NEGOTIATING', 
+                                quoted_price: enterpriseDrafts[req.id]?.quoted_price || req.quoted_price 
+                              })}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
                             >
-                              Send Quote
+                              {req.status === 'PENDING' ? 'Send Quote' : 'Update Quote'}
                             </button>
                           </div>
                         )}
-                        {(req.status === 'PENDING' || req.status === 'QUOTED') && (
-                          <div className="flex gap-2">
+
+                        {/* Negotiation & Payment Stage */}
+                        {req.status === 'QUOTED' && (
+                          <div className="flex gap-1">
+                            <button 
+                              className="god-mode-btn px-2 py-1 text-[10px] bg-amber-50 text-amber-700 border-amber-200"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'NEGOTIATING')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Negotiate
+                            </button>
+                            <button 
+                              className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'PAYMENT_PENDING')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Request Payment
+                            </button>
+                          </div>
+                        )}
+
+                        {req.status === 'PAYMENT_PENDING' && (
+                          <button 
+                            className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                            onClick={() => updateEnterpriseRequestStatus(req.id, 'PAID')}
+                            disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                          >
+                            Mark as Paid
+                          </button>
+                        )}
+
+                        {/* Final Fulfillment */}
+                        {(req.status === 'PAID' || req.status === 'QUOTED' || req.status === 'PENDING') && (
+                          <div className="flex gap-1">
                             <button 
                               className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
                               onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
@@ -1790,13 +1819,15 @@ function GodModeDashboard() {
                             >
                               Fulfill
                             </button>
-                            <button 
-                              className="god-mode-btn px-2 py-1 text-[10px]"
-                              onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
-                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                            >
-                              Reject
-                            </button>
+                            {req.status !== 'FULFILLED' && (
+                              <button 
+                                className="god-mode-btn px-2 py-1 text-[10px]"
+                                onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                Reject
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
