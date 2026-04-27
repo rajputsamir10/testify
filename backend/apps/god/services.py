@@ -972,7 +972,7 @@ def simulate_notification_delivery(user, target_role="all", message=""):
 
 def get_plan_upgrades(user, organization_id=None, limit=100):
     _require_god_mode_authorized(user)
-    qs = GodModePlanChange.objects.select_related("organization", "changed_by").order_by("-created_at")
+    qs = GodModePlanChange.objects.select_related("organization").order_by("-created_at")
     if organization_id:
         qs = qs.filter(organization_id=organization_id)
 
