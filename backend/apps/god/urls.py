@@ -36,6 +36,7 @@ from apps.god.views import (
     AdminTransactionListView,
     GodModeEnterpriseRequestListView,
     AdminEnterpriseRequestCreateView,
+    EnterpriseRequestMessageView,
 )
 
 urlpatterns = [
@@ -80,7 +81,9 @@ urlpatterns = [
     path("god-mode/transactions/", GodModeTransactionListView.as_view(), name="god-mode-transactions"),
     path("god-mode/enterprise-requests/", GodModeEnterpriseRequestListView.as_view(), name="god-mode-enterprise-requests"),
     path("god-mode/enterprise-requests/<uuid:request_id>/", GodModeEnterpriseRequestListView.as_view(), name="god-mode-enterprise-request-detail"),
+    path("god-mode/enterprise-requests/<uuid:request_id>/messages/", EnterpriseRequestMessageView.as_view(), name="god-mode-enterprise-request-messages"),
     path("admin/enterprise-requests/", AdminEnterpriseRequestCreateView.as_view(), name="admin-enterprise-request-create"),
     path("admin/enterprise-requests/<uuid:request_id>/", AdminEnterpriseRequestCreateView.as_view(), name="admin-enterprise-request-detail"),
+    path("admin/enterprise-requests/<uuid:request_id>/messages/", EnterpriseRequestMessageView.as_view(), name="admin-enterprise-request-messages"),
     path("admin/transactions/", AdminTransactionListView.as_view(), name="admin-transactions"),
 ]

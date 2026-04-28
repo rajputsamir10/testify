@@ -11,6 +11,7 @@ from apps.god.models import (
     GodModeTransaction,
     EnterpriseRequest,
     GodModePlanChange,
+    EnterpriseRequestMessage,
 )
 from apps.organizations.models import Organization
 
@@ -279,3 +280,21 @@ class GodModeTransactionSerializer(serializers.ModelSerializer):
 
     def get_user_email(self, obj):
         return obj.user.email if obj.user else None
+
+
+class EnterpriseRequestMessageSerializer(serializers.ModelSerializer):
+    sender_email = serializers.CharField(source="sender.email", read_only=True)
+    sender_role = serializers.CharField(source="sender.role", read_only=True)
+
+    class Meta:
+        model = EnterpriseRequestMessage
+        fields = [
+            "id",
+            "request",
+            "sender",
+            "sender_email",
+            "sender_role",
+            "message",
+            "created_at",
+        ]
+        read_only_fields = ["id", "sender", "request", "created_at"]

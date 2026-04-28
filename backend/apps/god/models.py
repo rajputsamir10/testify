@@ -217,3 +217,19 @@ class EnterpriseRequest(models.Model):
         ordering = ["-created_at"]
         verbose_name = "Enterprise Request"
         verbose_name_plural = "Enterprise Requests"
+
+
+class EnterpriseRequestMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    request = models.ForeignKey(EnterpriseRequest, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="enterprise_messages")
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Enterprise Request Message"
+        verbose_name_plural = "Enterprise Request Messages"
+
+    def __str__(self):
+        return f"Msg by {self.sender.email} on {self.request.id}"

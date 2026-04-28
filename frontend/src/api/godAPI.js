@@ -48,4 +48,7 @@ export const godAPI = {
   // Enterprise Requests
   listEnterpriseRequests: () => api.get('/god/god-mode/enterprise-requests/'),
   patchEnterpriseRequest: (id, payload) => api.patch(`/god/god-mode/enterprise-requests/${id}/`, payload),
+  listEnterpriseRequestMessages: (id) => api.get(`/god/god-mode/enterprise-requests/${id}/messages/`),
+  sendEnterpriseRequestMessage: (id, message) => api.post(`/god/god-mode/enterprise-requests/${id}/messages/`, { message }),
 }
+

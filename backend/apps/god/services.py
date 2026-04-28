@@ -23,6 +23,7 @@ from apps.god.models import (
     GodModeTransaction,
     GodModeLog,
     EnterpriseRequest,
+    EnterpriseRequestMessage,
 )
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -1255,3 +1256,32 @@ def check_all_organization_expirations():
                 reason="Automatic expiration sweep"
             )
     return count
+
+
+def get_enterprise_request_messages(user, request_id):
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    # Ensure admin user can only see their own organization's request
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None and user.role != "god":
+        if req.organization != user.organization:
+            raise PermissionDenied("You do not have access to this request.")
+            
+    return EnterpriseRequestMessage.objects.filter(request=req).select_related("sender")
+
+
+def send_enterprise_request_message(user, request_id, message):
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    # Check permissions
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None and user.role != "god":
+        if req.organization != user.organization:
+            raise PermissionDenied("You do not have access to this request.")
+            
+    msg = EnterpriseRequestMessage.objects.create(
+        request=req,
+        sender=user,
+        message=message
+    )
+    return msg

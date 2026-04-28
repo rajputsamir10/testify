@@ -43,6 +43,12 @@ function AdminDashboard() {
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
 
+  // Chat State
+  const [activeChatReq, setActiveChatReq] = useState(null)
+  const [chatMessages, setChatMessages] = useState([])
+  const [chatInput, setChatInput] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
+
   const loadData = async () => {
     setLoading(true)
     try {
@@ -183,6 +189,45 @@ function AdminDashboard() {
     }
   }
 
+  // Chat Logic
+  const fetchChatMessages = async (reqId) => {
+    try {
+      const { data } = await adminAPI.listEnterpriseRequestMessages(reqId)
+      setChatMessages(data)
+    } catch (err) {
+      console.error('Failed to fetch messages', err)
+    }
+  }
+
+  useEffect(() => {
+    let interval;
+    if (activeChatReq) {
+      fetchChatMessages(activeChatReq.id)
+      interval = setInterval(() => {
+        fetchChatMessages(activeChatReq.id)
+      }, 5000) // Poll every 5 seconds
+    }
+    return () => {
+      if (interval) clearInterval(interval)
+    }
+  }, [activeChatReq])
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault()
+    if (!chatInput.trim() || !activeChatReq || chatLoading) return
+    
+    setChatLoading(true)
+    try {
+      await adminAPI.sendEnterpriseRequestMessage(activeChatReq.id, chatInput.trim())
+      setChatInput('')
+      await fetchChatMessages(activeChatReq.id)
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to send message'))
+    } finally {
+      setChatLoading(false)
+    }
+  }
+
   if (loading) {
     return <LoadingSpinner text="Loading organization dashboard" />
   }
@@ -293,21 +338,27 @@ function AdminDashboard() {
                         </div>
                       )}
                     </div>
-                    {(req.status === 'QUOTED' || req.status === 'PENDING') && (
+                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && (
                       <div className="mt-3 flex gap-2">
-                        {req.status === 'QUOTED' && (
+                        <button 
+                          onClick={() => setActiveChatReq(req)}
+                          className="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-lg transition-all"
+                        >
+                          Chat / Negotiate
+                        </button>
+                        {req.status === 'PAYMENT_PENDING' && (
                           <button 
                             onClick={() => handlePayCustomQuote(req)}
                             className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-200"
                           >
-                            Accept & Pay Quote
+                            Accept & Pay
                           </button>
                         )}
                         <button 
                           onClick={() => handleCancelRequest(req.id)}
                           className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
                         >
-                          Cancel Request
+                          Cancel
                         </button>
                       </div>
                     )}
@@ -325,6 +376,76 @@ function AdminDashboard() {
         currentPlan={plan?.plan || 'free'}
         onUpgradeSuccess={handleUpgradeSuccess}
       />
+
+      {/* Chat Modal */}
+      {activeChatReq && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col h-[500px] overflow-hidden border border-slate-200">
+            <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+              <div>
+                <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                  Live Negotiation
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Status: <span className="font-bold text-slate-700">{activeChatReq.status}</span>
+                  {activeChatReq.quoted_price && <span className="ml-2">| Quote: <span className="font-bold text-slate-900">₹{activeChatReq.quoted_price}</span></span>}
+                </p>
+              </div>
+              <button 
+                onClick={() => {
+                  setActiveChatReq(null)
+                  setChatMessages([])
+                }} 
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
+              {chatMessages.length === 0 && (
+                <div className="text-center mt-10">
+                  <p className="text-sm text-slate-400">No messages yet.</p>
+                  <p className="text-xs text-slate-400 mt-1">Send a message to start negotiating with the God team.</p>
+                </div>
+              )}
+              {chatMessages.map((msg) => {
+                const isAdmin = msg.sender_role === 'admin';
+                return (
+                  <div key={msg.id} className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${isAdmin ? 'bg-indigo-600 text-white rounded-tr-sm shadow-md shadow-indigo-200' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
+                      <p className={`text-[10px] font-bold tracking-wider mb-1 ${isAdmin ? 'text-indigo-200' : 'text-slate-400'}`}>
+                        {isAdmin ? 'YOU' : 'GOD TEAM'} • {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                      <p className="whitespace-pre-wrap leading-relaxed">{msg.message}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="p-4 border-t border-slate-100 bg-white">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <input 
+                  type="text" 
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Type your message..."
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                />
+                <button 
+                  type="submit" 
+                  disabled={chatLoading || !chatInput.trim()}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md shadow-indigo-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

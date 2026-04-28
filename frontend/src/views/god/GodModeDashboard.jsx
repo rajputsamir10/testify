@@ -167,6 +167,12 @@ function GodModeDashboard() {
   const [planDrafts, setPlanDrafts] = useState({})
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [enterpriseDrafts, setEnterpriseDrafts] = useState({})
+  
+  // Chat State
+  const [activeChatReq, setActiveChatReq] = useState(null)
+  const [chatMessages, setChatMessages] = useState([])
+  const [chatInput, setChatInput] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
 
   const [settingsRows, setSettingsRows] = useState([])
   const [settingsModel, setSettingsModel] = useState(DEFAULT_SETTINGS)
@@ -492,6 +498,45 @@ function GodModeDashboard() {
       },
       'Stress test failed',
     )
+  }
+
+  // Chat Logic
+  const fetchChatMessages = async (reqId) => {
+    try {
+      const { data } = await godAPI.listEnterpriseRequestMessages(reqId)
+      setChatMessages(data)
+    } catch (err) {
+      console.error('Failed to fetch messages', err)
+    }
+  }
+
+  useEffect(() => {
+    let interval;
+    if (activeChatReq) {
+      fetchChatMessages(activeChatReq.id)
+      interval = setInterval(() => {
+        fetchChatMessages(activeChatReq.id)
+      }, 5000) // Poll every 5 seconds
+    }
+    return () => {
+      if (interval) clearInterval(interval)
+    }
+  }, [activeChatReq])
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault()
+    if (!chatInput.trim() || !activeChatReq || chatLoading || !assertWritable()) return
+    
+    setChatLoading(true)
+    try {
+      await godAPI.sendEnterpriseRequestMessage(activeChatReq.id, chatInput.trim())
+      setChatInput('')
+      await fetchChatMessages(activeChatReq.id)
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to send message'))
+    } finally {
+      setChatLoading(false)
+    }
   }
 
   const createBugReport = async () => {
@@ -1756,6 +1801,16 @@ function GodModeDashboard() {
                     </td>
                     <td>
                       <div className="god-mode-table-actions flex-col items-start gap-2">
+                        {/* Chat / Negotiate Button */}
+                        {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && (
+                          <button 
+                            className="god-mode-btn bg-slate-800 text-white hover:bg-slate-900 px-2 py-1 text-[10px] w-full flex justify-center"
+                            onClick={() => setActiveChatReq(req)}
+                          >
+                            Chat / Negotiate
+                          </button>
+                        )}
+                        
                         {/* Quote Stage */}
                         {(req.status === 'PENDING' || req.status === 'NEGOTIATING') && (
                           <div className="flex gap-2 items-center">
@@ -1859,6 +1914,76 @@ function GodModeDashboard() {
           <span>Normal admin/teacher/student accounts are denied unless allowlisted</span>
         </div>
       </section>
+
+      {/* Chat Modal */}
+      {activeChatReq && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col h-[500px] overflow-hidden border border-slate-200">
+            <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+              <div>
+                <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                  Live Negotiation with {activeChatReq.organization_name || activeChatReq.organization}
+                </h3>
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  Status: <span className="font-bold text-slate-700">{activeChatReq.status}</span>
+                  {activeChatReq.quoted_price && <span className="ml-2">| Quote: <span className="font-bold text-slate-900">₹{activeChatReq.quoted_price}</span></span>}
+                </p>
+              </div>
+              <button 
+                onClick={() => {
+                  setActiveChatReq(null)
+                  setChatMessages([])
+                }} 
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 transition-colors text-xs"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
+              {chatMessages.length === 0 && (
+                <div className="text-center mt-10">
+                  <p className="text-sm text-slate-400">No messages yet.</p>
+                  <p className="text-[10px] text-slate-400 mt-1">Send a message to start negotiating with the organization admin.</p>
+                </div>
+              )}
+              {chatMessages.map((msg) => {
+                const isGod = msg.sender_role === 'god';
+                return (
+                  <div key={msg.id} className={`flex ${isGod ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${isGod ? 'bg-slate-800 text-white rounded-tr-sm shadow-md shadow-slate-200' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
+                      <p className={`text-[9px] font-bold tracking-wider mb-1 ${isGod ? 'text-slate-300' : 'text-slate-400'}`}>
+                        {isGod ? 'YOU (GOD)' : 'ADMIN'} • {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                      <p className="whitespace-pre-wrap leading-relaxed text-xs">{msg.message}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="p-3 border-t border-slate-100 bg-white">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <input 
+                  type="text" 
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Type your message..."
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-500 focus:bg-white transition-colors"
+                />
+                <button 
+                  type="submit" 
+                  disabled={chatLoading || !chatInput.trim()}
+                  className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md shadow-slate-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

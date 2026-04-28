@@ -29,6 +29,8 @@ export const adminAPI = {
   submitEnterpriseRequest: (payload) => api.post('/god/admin/enterprise-requests/', payload),
   listEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
   cancelEnterpriseRequest: (id) => api.patch(`/god/admin/enterprise-requests/${id}/`, { status: 'CANCELLED' }),
+  listEnterpriseRequestMessages: (id) => api.get(`/god/admin/enterprise-requests/${id}/messages/`),
+  sendEnterpriseRequestMessage: (id, message) => api.post(`/god/admin/enterprise-requests/${id}/messages/`, { message }),
   
   listExams: () => api.get('/teacher/exams/'),
   deleteExam: (id) => api.delete(`/teacher/exams/${id}/`),

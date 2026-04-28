@@ -32,6 +32,7 @@ from apps.god.serializers import (
     GodModePlanSerializer,
     GodModeTransactionSerializer,
     GodModeEnterpriseRequestSerializer,
+    EnterpriseRequestMessageSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
@@ -637,3 +638,32 @@ class GodModeEnterpriseRequestListView(APIView):
         req = services.patch_enterprise_request(request.user, request_id, request.data)
         serializer = GodModeEnterpriseRequestSerializer(req)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class EnterpriseRequestMessageView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, request_id):
+        try:
+            messages = services.get_enterprise_request_messages(request.user, request_id)
+            serializer = EnterpriseRequestMessageSerializer(messages, many=True)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except PermissionDenied as e:
+            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    def post(self, request, request_id):
+        message_text = request.data.get("message")
+        if not message_text or not message_text.strip():
+            return Response({"error": "Message is required."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            msg = services.send_enterprise_request_message(request.user, request_id, message_text)
+            serializer = EnterpriseRequestMessageSerializer(msg)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except PermissionDenied as e:
+            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+
