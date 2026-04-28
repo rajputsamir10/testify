@@ -346,7 +346,7 @@ function AdminDashboard() {
                         >
                           Chat / Negotiate
                         </button>
-                        {req.status === 'PAYMENT_PENDING' && (
+                        {(req.status === 'PAYMENT_PENDING' || req.status === 'QUOTED') && (
                           <button 
                             onClick={() => handlePayCustomQuote(req)}
                             className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-200"
@@ -392,15 +392,25 @@ function AdminDashboard() {
                   {activeChatReq.quoted_price && <span className="ml-2">| Quote: <span className="font-bold text-slate-900">₹{activeChatReq.quoted_price}</span></span>}
                 </p>
               </div>
-              <button 
-                onClick={() => {
-                  setActiveChatReq(null)
-                  setChatMessages([])
-                }} 
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 transition-colors"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-3">
+                {(activeChatReq.status === 'QUOTED' || activeChatReq.status === 'PAYMENT_PENDING') && (
+                  <button 
+                    onClick={() => handlePayCustomQuote(activeChatReq)}
+                    className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-100"
+                  >
+                    Accept & Pay
+                  </button>
+                )}
+                <button 
+                  onClick={() => {
+                    setActiveChatReq(null)
+                    setChatMessages([])
+                  }} 
+                  className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
