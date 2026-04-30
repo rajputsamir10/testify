@@ -1860,7 +1860,7 @@ function GodModeDashboard() {
                               <button 
                                 className="god-mode-btn god-mode-btn-primary px-3 h-8 text-[10px] self-end"
                                 onClick={() => updateEnterpriseRequest(req.id, { 
-                                  status: req.status === 'PENDING' ? 'QUOTED' : req.status, 
+                                  status: (req.status === 'PENDING' || req.status === 'NEGOTIATING') ? 'QUOTED' : req.status, 
                                   quoted_price: enterpriseDrafts[req.id]?.quoted_price || req.quoted_price,
                                   max_admins: parseInt(enterpriseDrafts[req.id]?.max_admins ?? req.max_admins ?? 5),
                                   max_teachers: parseInt(enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50),
