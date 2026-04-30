@@ -125,6 +125,13 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     def __str__(self) -> str:
         return f"{self.full_name} ({self.role})"
 
+    def save(self, *args, **kwargs):
+        # Enforce limits for new users (except for God users)
+        if self._state.adding and self.role != "god" and self.organization:
+            from utils.plan_limits import ensure_user_role_limit
+            ensure_user_role_limit(self.organization, self.role)
+        super().save(*args, **kwargs)
+
 
 class OTPCode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

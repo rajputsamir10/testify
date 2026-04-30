@@ -1159,8 +1159,8 @@ def patch_enterprise_request(user, request_id, payload):
     
     req.save()
 
-    # Trigger plan upgrade if fulfilled
-    if req.status == "FULFILLED" and old_status != "FULFILLED":
+    # Trigger plan upgrade if fulfilled or update limits if already fulfilled
+    if req.status == "FULFILLED":
         custom_limits = {
             "max_admins": req.max_admins,
             "max_teachers": req.max_teachers,
@@ -1172,9 +1172,9 @@ def patch_enterprise_request(user, request_id, payload):
             user=user, 
             organization_id=req.organization.id, 
             plan_name="enterprise",
-            message=f"Enterprise request fulfilled: {req.requirements[:100]}",
+            message=f"Enterprise plan updated: {req.requirements[:50]}...",
             custom_limits=custom_limits,
-            custom_duration_days=req.duration_days
+            custom_duration_days=req.duration_days if old_status != "FULFILLED" else None
         )
         
     return req
@@ -1188,18 +1188,21 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     from django.utils import timezone
     from datetime import timedelta
     
-    expires_at = None
-    try:
-        plan_obj = GodModePlan.objects.get(name=plan_name)
-        if plan_obj.period_type != "forever":
-            # Use the flexible duration_days field, but override if custom_duration_days provided
-            days = custom_duration_days or plan_obj.duration_days or 30
-            expires_at = timezone.now() + timedelta(days=days)
-    except GodModePlan.DoesNotExist:
-        # Default to 30 days if plan object is missing but name is valid
-        if plan_name != "free":
-            days = custom_duration_days or 30
-            expires_at = timezone.now() + timedelta(days=days)
+    expires_at = org.plan_expires_at
+    
+    # Only calculate new expiration if plan is changing OR custom duration is forced
+    if old_plan != plan_name or custom_duration_days is not None:
+        try:
+            plan_obj = GodModePlan.objects.get(name=plan_name)
+            if plan_obj.period_type != "forever":
+                # Use the flexible duration_days field, but override if custom_duration_days provided
+                days = custom_duration_days or plan_obj.duration_days or 30
+                expires_at = timezone.now() + timedelta(days=days)
+        except GodModePlan.DoesNotExist:
+            # Default to 30 days if plan object is missing but name is valid
+            if plan_name != "free":
+                days = custom_duration_days or 30
+                expires_at = timezone.now() + timedelta(days=days)
 
     org.plan = plan_name
     org.plan_expires_at = expires_at
