@@ -549,7 +549,7 @@ function GodModeDashboard() {
       } catch (err) {
         console.error('Enterprise poll failed', err)
       }
-    }, 10000) // Poll every 10 seconds
+    }, 5000) // Poll every 5 seconds (optimized)
 
     return () => clearInterval(interval)
   }, [enterpriseRequests, settingsModel.notification_sound])

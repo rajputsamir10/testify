@@ -241,7 +241,7 @@ function AdminDashboard() {
           toast.success('Your Enterprise Plan is now active!', { icon: '🚀' });
           clearInterval(interval);
         }
-      }, 5000);
+      }, 3000); // Poll every 3 seconds for fast feedback
     }
 
     return () => {
