@@ -5,10 +5,10 @@ echo "🚀 Starting TESTIFY Backend..."
 
 # Retry database connection 6 times (30 seconds total)
 echo "⏳ Waiting for database connection..."
-MAX_RETRIES=6
+MAX_RETRIES=10
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'testify_backend.settings'); import django; django.setup(); from django.db import connection; connection.ensure_connection()" 2>/dev/null; then
+    if timeout 8 python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'testify_backend.settings'); import django; django.setup(); from django.db import connection; connection.ensure_connection()" 2>/dev/null; then
         echo "✅ Database is ready!"
         break
     fi
@@ -17,8 +17,8 @@ while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
         echo "⚠️  Database not ready (attempt $RETRY_COUNT/$MAX_RETRIES), waiting 5 seconds..."
         sleep 5
     else
-        echo "❌ Database connection failed after 30 seconds"
-        exit 1
+        echo "❌ Database connection failed after all retries — starting anyway"
+        break
     fi
 done
 
