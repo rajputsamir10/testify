@@ -32,7 +32,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: python-app
-          path: backend/
+          path: |
+            backend/
+            antenv/
 
   deploy:
     runs-on: ubuntu-latest
