@@ -521,7 +521,38 @@ function GodModeDashboard() {
     return () => {
       if (interval) clearInterval(interval)
     }
-  }, [activeChatReq])
+  }, [activeChatReq, fetchChatMessages])
+
+  // Enterprise Auto-Refresh & Notifications
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const { data } = await godAPI.listEnterpriseRequests()
+        
+        // Check for new PAID requests to notify
+        data.forEach(newReq => {
+          const oldReq = enterpriseRequests.find(r => r.id === newReq.id);
+          if (oldReq && oldReq.status !== 'PAID' && newReq.status === 'PAID') {
+            toast.success(`Payment Received from ${newReq.organization_name}!`, {
+              duration: 10000,
+              icon: '💰'
+            });
+            // Optional: Play sound if configured
+            if (settingsModel.notification_sound) {
+              const audio = new Audio('/notification.mp3');
+              audio.play().catch(() => {});
+            }
+          }
+        });
+
+        setEnterpriseRequests(Array.isArray(data) ? data : [])
+      } catch (err) {
+        console.error('Enterprise poll failed', err)
+      }
+    }, 10000) // Poll every 10 seconds
+
+    return () => clearInterval(interval)
+  }, [enterpriseRequests, settingsModel.notification_sound])
 
   const handleSendMessage = async (e) => {
     e.preventDefault()
@@ -1886,13 +1917,6 @@ function GodModeDashboard() {
                         {/* Negotiation & Payment Stage */}
                         {req.status === 'QUOTED' && (
                           <div className="flex gap-1">
-                            <button 
-                              className="god-mode-btn px-2 py-1 text-[10px] bg-amber-50 text-amber-700 border-amber-200"
-                              onClick={() => updateEnterpriseRequestStatus(req.id, 'NEGOTIATING')}
-                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                            >
-                              Negotiate
-                            </button>
                             <button 
                               className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
                               onClick={() => updateEnterpriseRequestStatus(req.id, 'PAYMENT_PENDING')}

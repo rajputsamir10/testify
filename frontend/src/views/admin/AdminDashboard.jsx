@@ -229,6 +229,14 @@ function AdminDashboard() {
         setPlan(planRes.data);
         setEnterpriseRequests(entRes.data);
 
+        // Sync active chat request status if open
+        if (activeChatReq) {
+          const updated = entRes.data.find(r => r.id === activeChatReq.id);
+          if (updated && updated.status !== activeChatReq.status) {
+            setActiveChatReq(updated);
+          }
+        }
+
         if (planRes.data.plan === 'enterprise') {
           toast.success('Your Enterprise Plan is now active!', { icon: '🚀' });
           clearInterval(interval);
@@ -464,24 +472,30 @@ function AdminDashboard() {
               })}
             </div>
 
-            <div className="p-4 border-t border-slate-100 bg-white">
-              <form onSubmit={handleSendMessage} className="flex gap-2">
-                <input 
-                  type="text" 
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Type your message..."
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
-                />
-                <button 
-                  type="submit" 
-                  disabled={chatLoading || !chatInput.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md shadow-indigo-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
-                >
-                  Send
-                </button>
-              </form>
-            </div>
+            {(activeChatReq.status === 'PAID' || activeChatReq.status === 'FULFILLED') ? (
+              <div className="p-4 bg-emerald-50 text-emerald-700 text-center text-sm font-bold border-t border-emerald-100">
+                Payment Received! Your request is being processed by the God team.
+              </div>
+            ) : (
+              <div className="p-4 border-t border-slate-100 bg-white">
+                <form onSubmit={handleSendMessage} className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="Type your message..."
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                  />
+                  <button 
+                    type="submit" 
+                    disabled={chatLoading || !chatInput.trim()}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md shadow-indigo-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
+                  >
+                    Send
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         </div>
       )}
