@@ -216,6 +216,7 @@ class EnterpriseRequest(models.Model):
     max_students = models.IntegerField(default=500)
     max_exams = models.IntegerField(default=100)
     custom_features = models.JSONField(default=dict, blank=True)
+    duration_days = models.IntegerField(default=30, help_text="Duration of the plan in days once fulfilled")
 
     admin_notes = models.TextField(blank=True, null=True, help_text="Notes from God regarding this request")
     created_at = models.DateTimeField(auto_now_add=True)

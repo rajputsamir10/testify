@@ -1866,6 +1866,8 @@ function GodModeDashboard() {
                                   max_teachers: parseInt(enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50),
                                   max_students: parseInt(enterpriseDrafts[req.id]?.max_students ?? req.max_students ?? 500),
                                   max_exams: parseInt(enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100),
+                                  duration_days: parseInt(enterpriseDrafts[req.id]?.duration_days ?? req.duration_days ?? 30),
+                                  custom_features: enterpriseDrafts[req.id]?.custom_features || req.custom_features || {}
                                 })}
                                 disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
                               >
@@ -1909,6 +1911,46 @@ function GodModeDashboard() {
                                   value={enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100}
                                   onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_exams: e.target.value } }))}
                                 />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Duration (Days)</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.duration_days ?? req.duration_days ?? 30}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], duration_days: e.target.value } }))}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-slate-200">
+                              <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Advanced Features</label>
+                              <div className="grid grid-cols-2 gap-2">
+                                {[
+                                  { id: 'white_label', label: 'White Label' },
+                                  { id: 'api_access', label: 'API Access' },
+                                  { id: 'priority_support', label: 'Priority Support' },
+                                  { id: 'adv_anticheat', label: 'Advanced Anti-Cheat' }
+                                ].map(feat => (
+                                  <label key={feat.id} className="flex items-center gap-2 cursor-pointer group">
+                                    <input 
+                                      type="checkbox"
+                                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3 h-3"
+                                      checked={enterpriseDrafts[req.id]?.custom_features?.[feat.id] ?? req.custom_features?.[feat.id] ?? false}
+                                      onChange={(e) => setEnterpriseDrafts(prev => ({ 
+                                        ...prev, 
+                                        [req.id]: { 
+                                          ...prev[req.id], 
+                                          custom_features: { 
+                                            ...(prev[req.id]?.custom_features || req.custom_features || {}),
+                                            [feat.id]: e.target.checked 
+                                          } 
+                                        } 
+                                      }))}
+                                    />
+                                    <span className="text-[10px] text-slate-600 group-hover:text-slate-900 transition-colors">{feat.label}</span>
+                                  </label>
+                                ))}
                               </div>
                             </div>
                           </div>

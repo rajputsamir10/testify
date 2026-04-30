@@ -269,6 +269,7 @@ class GodModeEnterpriseRequestSerializer(serializers.ModelSerializer):
             "max_students",
             "max_exams",
             "custom_features",
+            "duration_days",
             "admin_notes",
             "created_at",
             "updated_at",

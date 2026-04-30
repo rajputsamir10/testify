@@ -6,6 +6,12 @@ def get_org_plan_limits(organization):
     Fetches the limits JSON from the GodModePlan model and merges it with 
     organization-specific custom_limits overrides.
     """
+    if organization:
+        try:
+            organization.refresh_from_db(fields=['plan', 'custom_limits'])
+        except Exception:
+            pass # Handle cases where org might not be in DB yet or deleted
+
     plan_name = (organization.plan if organization else "free") or "free"
     GodModePlan = apps.get_model('god', 'GodModePlan')
     

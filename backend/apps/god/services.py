@@ -1155,6 +1155,7 @@ def patch_enterprise_request(user, request_id, payload):
     if "max_students" in payload: req.max_students = payload["max_students"]
     if "max_exams" in payload: req.max_exams = payload["max_exams"]
     if "custom_features" in payload: req.custom_features = payload["custom_features"]
+    if "duration_days" in payload: req.duration_days = payload["duration_days"]
     
     req.save()
 
@@ -1172,13 +1173,14 @@ def patch_enterprise_request(user, request_id, payload):
             organization_id=req.organization.id, 
             plan_name="enterprise",
             message=f"Enterprise request fulfilled: {req.requirements[:100]}",
-            custom_limits=custom_limits
+            custom_limits=custom_limits,
+            custom_duration_days=req.duration_days
         )
         
     return req
 
 
-def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None, custom_limits=None):
+def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None, custom_limits=None, custom_duration_days=None):
     # This might already exist in some form, but we'll ensure it records the plan change
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
@@ -1190,13 +1192,14 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     try:
         plan_obj = GodModePlan.objects.get(name=plan_name)
         if plan_obj.period_type != "forever":
-            # Use the flexible duration_days field
-            days = plan_obj.duration_days or 30
+            # Use the flexible duration_days field, but override if custom_duration_days provided
+            days = custom_duration_days or plan_obj.duration_days or 30
             expires_at = timezone.now() + timedelta(days=days)
     except GodModePlan.DoesNotExist:
         # Default to 30 days if plan object is missing but name is valid
         if plan_name != "free":
-            expires_at = timezone.now() + timedelta(days=30)
+            days = custom_duration_days or 30
+            expires_at = timezone.now() + timedelta(days=days)
 
     org.plan = plan_name
     org.plan_expires_at = expires_at

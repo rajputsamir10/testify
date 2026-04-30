@@ -356,25 +356,26 @@ function AdminDashboard() {
               ) : (
                 enterpriseRequests.map((req) => (
                   <div key={req.id} className="rounded-xl border border-slate-200 p-3 bg-white/50 backdrop-blur-sm">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Status</p>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 inline-block ${
-                          req.status === 'FULFILLED' ? 'bg-emerald-100 text-emerald-700' :
-                          req.status === 'QUOTED' ? 'bg-indigo-100 text-indigo-700' :
-                          req.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
-                          'bg-amber-100 text-amber-700'
-                        }`}>
-                          {req.status}
-                        </span>
-                      </div>
-                      {req.quoted_price && (
-                        <div className="text-right">
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Quote</p>
-                          <p className="text-sm font-black text-slate-900 mt-1">₹{req.quoted_price}</p>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Status</p>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 inline-block ${
+                            req.status === 'FULFILLED' ? 'bg-emerald-100 text-emerald-700' :
+                            req.status === 'QUOTED' ? 'bg-indigo-100 text-indigo-700' :
+                            req.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
+                            'bg-amber-100 text-amber-700'
+                          }`}>
+                            {req.status}
+                          </span>
                         </div>
-                      )}
-                    </div>
+                        {req.quoted_price && (
+                          <div className="text-right">
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Custom Quote</p>
+                            <p className="text-sm font-black text-slate-900 mt-1">₹{req.quoted_price}</p>
+                            <p className="text-[9px] font-bold text-indigo-600 uppercase mt-0.5">Valid for {req.duration_days || 30} Days</p>
+                          </div>
+                        )}
+                      </div>
                     {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && (
                       <div className="mt-3 flex gap-2">
                         <button 
