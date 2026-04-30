@@ -1827,7 +1827,10 @@ function GodModeDashboard() {
                           {req.status}
                         </span>
                         {req.quoted_price && (
-                          <span className="text-[10px] font-bold text-slate-500">₹{req.quoted_price}</span>
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-bold text-slate-700 font-mono">₹{req.quoted_price}</span>
+                            <span className="text-[9px] font-bold text-indigo-500 uppercase">{req.duration_days || 30} Days Tenure</span>
+                          </div>
                         )}
                       </div>
                     </td>
@@ -1843,8 +1846,8 @@ function GodModeDashboard() {
                           </button>
                         )}
                         
-                        {/* Quote & Limits Stage */}
-                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'QUOTED' || req.status === 'PAYMENT_PENDING') && (
+                        {/* Quote & Limits Stage (Always visible for God to manage) */}
+                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'QUOTED' || req.status === 'PAYMENT_PENDING' || req.status === 'PAID' || req.status === 'FULFILLED') && (
                           <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 mt-2">
                             <div className="flex gap-2 items-center">
                               <div className="flex-1">

@@ -328,11 +328,15 @@ function AdminDashboard() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="chip capitalize">Plan: {plan?.plan || 'free'}</span>
               <span className="chip">{plan?.is_active ? 'Active' : 'Suspended'}</span>
-              {plan?.plan_expires_at && (
+              {plan?.plan_expires_at ? (
                 <span className="chip bg-amber-50 text-amber-700 border-amber-200">
-                  Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
+                  Plan Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
                 </span>
-              )}
+              ) : plan?.plan === 'enterprise' ? (
+                <span className="chip bg-indigo-50 text-indigo-700 border-indigo-200">
+                  Plan Tenure: Lifetime / Manual
+                </span>
+              ) : null}
             </div>
             {plan?.plan !== 'enterprise' && (
               <button
@@ -370,9 +374,12 @@ function AdminDashboard() {
                         </div>
                         {req.quoted_price && (
                           <div className="text-right">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Custom Quote</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Enterprise Quote</p>
                             <p className="text-sm font-black text-slate-900 mt-1">₹{req.quoted_price}</p>
-                            <p className="text-[9px] font-bold text-indigo-600 uppercase mt-0.5">Valid for {req.duration_days || 30} Days</p>
+                            <div className="flex items-center justify-end gap-1.5 mt-1">
+                              <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-tight">Tenure: {req.duration_days || 30} Days</p>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -452,6 +459,33 @@ function AdminDashboard() {
             </div>
             
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
+              {/* Bespoke Plan Summary (Shown to Admin before payment) */}
+              {activeChatReq.quoted_price && (
+                <div className="mb-6 p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-white border border-indigo-100 shadow-sm">
+                  <h4 className="text-[10px] font-bold text-indigo-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+                    Proposed Bespoke Plan Summary
+                  </h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-2.5 rounded-xl bg-white border border-indigo-50 shadow-sm">
+                      <p className="text-[8px] text-slate-400 uppercase font-bold tracking-tight">Plan Tenure</p>
+                      <p className="text-[12px] font-black text-slate-900">{activeChatReq.duration_days || 30} Days</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white border border-indigo-50 shadow-sm">
+                      <p className="text-[8px] text-slate-400 uppercase font-bold tracking-tight">Admin Slots</p>
+                      <p className="text-[12px] font-black text-slate-900">{activeChatReq.max_admins}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white border border-indigo-50 shadow-sm">
+                      <p className="text-[8px] text-slate-400 uppercase font-bold tracking-tight">Teacher Slots</p>
+                      <p className="text-[12px] font-black text-slate-900">{activeChatReq.max_teachers}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white border border-indigo-50 shadow-sm">
+                      <p className="text-[8px] text-slate-400 uppercase font-bold tracking-tight">Student Slots</p>
+                      <p className="text-[12px] font-black text-slate-900">{activeChatReq.max_students}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
               {chatMessages.length === 0 && (
                 <div className="text-center mt-10">
                   <p className="text-sm text-slate-400">No messages yet.</p>
