@@ -504,8 +504,8 @@ class CashfreeVerifyPaymentView(APIView):
                 if not plan_name or plan_name == "":
                     plan_name = "pro" # Safe default if all else fails
 
-                # Update organization plan
-                if request.user.organization:
+                # Update organization plan (Auto-upgrade for standard plans, God must fulfill enterprise)
+                if request.user.organization and plan_name != "enterprise":
                     services.patch_organization_plan(
                         request.user, 
                         request.user.organization.id, 
@@ -519,20 +519,21 @@ class CashfreeVerifyPaymentView(APIView):
                             "cf_status": status_to_check
                         }
                     )
-                    # Mark as SUCCESS so it cannot be reused for self-healing
-                    if txn:
-                        txn.status = "SUCCESS"
-                        txn.save(update_fields=["status"])
-                        
-                        # Mark Enterprise Request as PAID
-                        if plan_name == "enterprise":
-                            from .models import EnterpriseRequest
-                            EnterpriseRequest.objects.filter(
-                                organization=request.user.organization,
-                                status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
-                            ).update(status="PAID")
-                        
-                    return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
+
+                # Mark as SUCCESS so it cannot be reused for self-healing
+                if txn:
+                    txn.status = "SUCCESS"
+                    txn.save(update_fields=["status"])
+                    
+                # Mark Enterprise Request as PAID (if applicable)
+                if plan_name == "enterprise" and request.user.organization:
+                    from .models import EnterpriseRequest
+                    EnterpriseRequest.objects.filter(
+                        organization=request.user.organization,
+                        status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
+                    ).update(status="PAID")
+                    
+                return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
             # If not paid yet, return 200 with appropriate status instead of 400 to avoid noisy logs during self-healing
             response_status = "PENDING" if status_to_check == "ACTIVE" else "FAILED"

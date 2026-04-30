@@ -1787,6 +1787,7 @@ function GodModeDashboard() {
                           req.status === 'FULFILLED' ? 'success' : 
                           req.status === 'PAID' ? 'success' :
                           req.status === 'PENDING' ? 'warning' : 
+                          req.status === 'PAID' ? 'success' :
                           req.status === 'QUOTED' ? 'info' : 
                           req.status === 'NEGOTIATING' ? 'warning' :
                           req.status === 'PAYMENT_PENDING' ? 'info' :
@@ -1811,26 +1812,74 @@ function GodModeDashboard() {
                           </button>
                         )}
                         
-                        {/* Quote Stage */}
-                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING') && (
-                          <div className="flex gap-2 items-center">
-                            <input 
-                              type="number"
-                              placeholder="Price (INR)"
-                              className="god-mode-mini-select w-24"
-                              value={enterpriseDrafts[req.id]?.quoted_price ?? req.quoted_price ?? ''}
-                              onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], quoted_price: e.target.value } }))}
-                            />
-                            <button 
-                              className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
-                              onClick={() => updateEnterpriseRequest(req.id, { 
-                                status: req.status === 'PENDING' ? 'QUOTED' : 'NEGOTIATING', 
-                                quoted_price: enterpriseDrafts[req.id]?.quoted_price || req.quoted_price 
-                              })}
-                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                            >
-                              {req.status === 'PENDING' ? 'Send Quote' : 'Update Quote'}
-                            </button>
+                        {/* Quote & Limits Stage */}
+                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'QUOTED' || req.status === 'PAYMENT_PENDING') && (
+                          <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 mt-2">
+                            <div className="flex gap-2 items-center">
+                              <div className="flex-1">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Custom Quote (INR)</label>
+                                <input 
+                                  type="number"
+                                  placeholder="Price"
+                                  className="god-mode-mini-select w-full h-8"
+                                  value={enterpriseDrafts[req.id]?.quoted_price ?? req.quoted_price ?? ''}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], quoted_price: e.target.value } }))}
+                                />
+                              </div>
+                              <button 
+                                className="god-mode-btn god-mode-btn-primary px-3 h-8 text-[10px] self-end"
+                                onClick={() => updateEnterpriseRequest(req.id, { 
+                                  status: req.status === 'PENDING' ? 'QUOTED' : req.status, 
+                                  quoted_price: enterpriseDrafts[req.id]?.quoted_price || req.quoted_price,
+                                  max_admins: parseInt(enterpriseDrafts[req.id]?.max_admins ?? req.max_admins ?? 5),
+                                  max_teachers: parseInt(enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50),
+                                  max_students: parseInt(enterpriseDrafts[req.id]?.max_students ?? req.max_students ?? 500),
+                                  max_exams: parseInt(enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100),
+                                })}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                {req.status === 'PENDING' ? 'Send Quote' : 'Update Request'}
+                              </button>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-2 border-t border-slate-200">
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Admins</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_admins ?? req.max_admins ?? 5}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_admins: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Teachers</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_teachers: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Students</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_students ?? req.max_students ?? 500}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_students: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Exams</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_exams: e.target.value } }))}
+                                />
+                              </div>
+                            </div>
                           </div>
                         )}
 
@@ -1865,14 +1914,14 @@ function GodModeDashboard() {
                         )}
 
                         {/* Final Fulfillment */}
-                        {(req.status === 'PAID' || req.status === 'QUOTED' || req.status === 'PENDING') && (
+                        {(req.status === 'PAID') && (
                           <div className="flex gap-1">
                             <button 
                               className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
                               onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
                               disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
                             >
-                              Fulfill
+                              Fulfill & Upgrade
                             </button>
                             {req.status !== 'FULFILLED' && (
                               <button 

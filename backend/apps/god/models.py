@@ -209,6 +209,14 @@ class EnterpriseRequest(models.Model):
     contact_email = models.EmailField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
     quoted_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    
+    # Custom Limits for Enterprise
+    max_admins = models.IntegerField(default=5)
+    max_teachers = models.IntegerField(default=50)
+    max_students = models.IntegerField(default=500)
+    max_exams = models.IntegerField(default=100)
+    custom_features = models.JSONField(default=dict, blank=True)
+
     admin_notes = models.TextField(blank=True, null=True, help_text="Notes from God regarding this request")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

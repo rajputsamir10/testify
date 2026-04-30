@@ -1148,22 +1148,37 @@ def patch_enterprise_request(user, request_id, payload):
         req.quoted_price = payload["quoted_price"]
     if "admin_notes" in payload:
         req.admin_notes = payload["admin_notes"]
+        
+    # Custom Limits
+    if "max_admins" in payload: req.max_admins = payload["max_admins"]
+    if "max_teachers" in payload: req.max_teachers = payload["max_teachers"]
+    if "max_students" in payload: req.max_students = payload["max_students"]
+    if "max_exams" in payload: req.max_exams = payload["max_exams"]
+    if "custom_features" in payload: req.custom_features = payload["custom_features"]
     
     req.save()
 
     # Trigger plan upgrade if fulfilled
     if req.status == "FULFILLED" and old_status != "FULFILLED":
+        custom_limits = {
+            "max_admins": req.max_admins,
+            "max_teachers": req.max_teachers,
+            "max_students": req.max_students,
+            "max_exams": req.max_exams,
+            "features": req.custom_features
+        }
         patch_organization_plan(
             user=user, 
             organization_id=req.organization.id, 
             plan_name="enterprise",
-            message=f"Enterprise request fulfilled: {req.requirements[:100]}"
+            message=f"Enterprise request fulfilled: {req.requirements[:100]}",
+            custom_limits=custom_limits
         )
         
     return req
 
 
-def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None):
+def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None, custom_limits=None):
     # This might already exist in some form, but we'll ensure it records the plan change
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
@@ -1187,13 +1202,15 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     org.plan_expires_at = expires_at
     org.auto_downgrade = False  # Manually lock the plan when God changes it
     
-    # Snapshot current plan limits into custom_limits to ensure they persist
-    # even if God changes the global plan definition later.
-    try:
-        plan_obj = GodModePlan.objects.get(name=plan_name)
-        org.custom_limits = plan_obj.limits or {}
-    except GodModePlan.DoesNotExist:
-        pass
+    # Apply custom limits if provided (e.g. for enterprise), otherwise snapshot plan defaults
+    if custom_limits:
+        org.custom_limits = custom_limits
+    else:
+        try:
+            plan_obj = GodModePlan.objects.get(name=plan_name)
+            org.custom_limits = plan_obj.limits or {}
+        except GodModePlan.DoesNotExist:
+            org.custom_limits = {}
 
     org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade", "custom_limits"])
 

@@ -212,6 +212,35 @@ function AdminDashboard() {
     }
   }, [activeChatReq])
 
+  // Enterprise Plan Refresh Logic
+  useEffect(() => {
+    let interval;
+    const hasActiveProcess = enterpriseRequests.some(r => r.status === 'PAID' || r.status === 'FULFILLED');
+    const isNotEnterprise = plan?.plan !== 'enterprise';
+
+    if (hasActiveProcess && isNotEnterprise) {
+      interval = setInterval(async () => {
+        console.log('Polling for enterprise plan activation...');
+        const [planRes, entRes] = await Promise.all([
+          adminAPI.getOrganizationPlan(),
+          adminAPI.listEnterpriseRequests()
+        ]);
+        
+        setPlan(planRes.data);
+        setEnterpriseRequests(entRes.data);
+
+        if (planRes.data.plan === 'enterprise') {
+          toast.success('Your Enterprise Plan is now active!', { icon: '🚀' });
+          clearInterval(interval);
+        }
+      }, 5000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    }
+  }, [enterpriseRequests, plan])
+
   const handleSendMessage = async (e) => {
     e.preventDefault()
     if (!chatInput.trim() || !activeChatReq || chatLoading) return
