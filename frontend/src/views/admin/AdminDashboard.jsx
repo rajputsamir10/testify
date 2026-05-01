@@ -90,6 +90,40 @@ function AdminDashboard() {
     }
   }
 
+  const verifyPayment = async (orderId) => {
+    setIsVerifying(true)
+    try {
+      const { data } = await adminAPI.verifyPayment(orderId)
+      if (data.status === 'SUCCESS') {
+        toast.success(`Payment verified! Your ${data.plan} plan is now active.`)
+        setPayingRequestId(null)
+        setPendingOrderId(null)
+        // Refresh local data immediately
+        const [planRes, entRes] = await Promise.all([
+          adminAPI.getPlanConfig(),
+          adminAPI.getEnterpriseRequests()
+        ])
+        setPlan(planRes.data)
+        setEnterpriseRequests(entRes.data)
+        
+        // Clean URL
+        const url = new URL(window.location)
+        url.searchParams.delete('order_id')
+        window.history.replaceState({}, '', url)
+      } else if (data.status === 'FAILED') {
+        toast.error("Payment verification failed or cancelled.")
+        setPayingRequestId(null)
+        setPendingOrderId(null)
+      }
+    } catch (error) {
+      console.error('Verification error', error)
+      // On real error (like 500), we don't clear pendingOrderId 
+      // so it can retry in the loop. 
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
   useEffect(() => {
     const checkPaymentStatus = async () => {
       const urlParams = new URLSearchParams(window.location.search)
@@ -140,6 +174,18 @@ function AdminDashboard() {
   }
 
   const [payingRequestId, setPayingRequestId] = useState(null)
+  const [pendingOrderId, setPendingOrderId] = useState(null)
+
+  // Aggressive verification loop for in-flight payments
+  useEffect(() => {
+    let interval;
+    if (pendingOrderId) {
+      interval = setInterval(() => {
+        verifyPayment(pendingOrderId)
+      }, 2000) // Poll every 2 seconds while payment is pending
+    }
+    return () => clearInterval(interval)
+  }, [pendingOrderId])
 
   const handlePayCustomQuote = async (req) => {
     if (payingRequestId) return // Prevent double-initiating
@@ -154,12 +200,14 @@ function AdminDashboard() {
         window.location.origin + window.location.pathname,
         req.id // Pass the specific request ID
       )
-      const { payment_session_id } = sessionData
+      const { payment_session_id, order_id } = sessionData
+      setPendingOrderId(order_id)
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {
         toast.error("Payment SDK not loaded. Please refresh.")
         setPayingRequestId(null)
+        setPendingOrderId(null)
         setLoading(false)
         return
       }
@@ -173,7 +221,7 @@ function AdminDashboard() {
         paymentSessionId: payment_session_id,
         redirectTarget: "_modal",
         onModalClose: () => {
-          setPayingRequestId(null)
+          // Don't clear pendingOrderId here, let the loop verify it!
           setLoading(false)
         }
       });
@@ -181,7 +229,8 @@ function AdminDashboard() {
       toast.info("Opening secure payment for your Enterprise quote...")
     } catch (error) {
       toast.error(getErrorMessage(error, 'Failed to initiate payment'))
-      setPayingRequestId(null) // Release lock on error
+      setPayingRequestId(null) 
+      setPendingOrderId(null)
     } finally {
       setLoading(false)
     }
