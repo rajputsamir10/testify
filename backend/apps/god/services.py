@@ -1162,8 +1162,12 @@ def patch_enterprise_request(user, request_id, payload):
     
     req.save()
 
-    # Trigger plan upgrade if fulfilled or update limits if already fulfilled
+    # Trigger plan upgrade if fulfilled
     if req.status == "FULFILLED":
+        # Safety Check: Log a warning if God is fulfilling a non-PAID request
+        if old_status not in ["PAID", "PAYMENT_PENDING"]:
+            create_god_mode_log(user, "enterprise", "warning", f"God manually fulfilled request {request_id} without prior PAID status")
+
         custom_limits = {
             "max_admins": req.max_admins,
             "max_teachers": req.max_teachers,
@@ -1175,9 +1179,9 @@ def patch_enterprise_request(user, request_id, payload):
             user=user, 
             organization_id=req.organization.id, 
             plan_name="enterprise",
-            message=f"Enterprise plan updated: {req.requirements[:50]}...",
+            message=f"Enterprise plan fulfilled: {req.requirements[:50]}...",
             custom_limits=custom_limits,
-            custom_duration_days=req.duration_days if old_status != "FULFILLED" else None
+            custom_duration_days=req.duration_days
         )
         
     return req

@@ -471,6 +471,14 @@ class CashfreeVerifyPaymentView(APIView):
             if not order_id:
                 return Response({"error": "Order ID is required"}, status=status.HTTP_400_BAD_REQUEST)
 
+            # Performance Optimization: Check local status first
+            try:
+                txn = GodModeTransaction.objects.get(order_id=order_id)
+                if txn.status == "SUCCESS":
+                    return Response({"status": "SUCCESS", "plan": txn.plan_name}, status=status.HTTP_200_OK)
+            except GodModeTransaction.DoesNotExist:
+                txn = None
+
             cf = CashfreeService()
             order_data = cf.get_order_status(order_id)
             

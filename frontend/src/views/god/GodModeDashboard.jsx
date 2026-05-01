@@ -1959,27 +1959,27 @@ function GodModeDashboard() {
                           </div>
                         )}
 
-                        {/* Negotiation & Payment Stage */}
-                        {req.status === 'QUOTED' && (
-                          <div className="flex gap-1">
-                            <button 
-                              className="god-mode-btn god-mode-btn-primary px-2 py-1 text-[10px]"
-                              onClick={() => updateEnterpriseRequestStatus(req.id, 'PAYMENT_PENDING')}
-                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                            >
-                              Request Payment
-                            </button>
+                        {/* Negotiation Stage */}
+                        {(req.status === 'QUOTED' || req.status === 'NEGOTIATING') && (
+                          <div className="flex gap-1 mt-2">
+                             <p className="text-[9px] text-slate-400 italic">Waiting for Admin to accept quote...</p>
                           </div>
                         )}
 
                         {req.status === 'PAYMENT_PENDING' && (
-                          <button 
-                            className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
-                            onClick={() => updateEnterpriseRequestStatus(req.id, 'PAID')}
-                            disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                          >
-                            Mark as Paid
-                          </button>
+                          <div className="flex flex-col gap-2 mt-2">
+                            <div className="flex items-center gap-2 p-2 rounded-lg bg-indigo-50 border border-indigo-100">
+                              <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Admin is Paying...</p>
+                            </div>
+                            <button 
+                              className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'PAID')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Manual Mark as Paid
+                            </button>
+                          </div>
                         )}
 
                         {/* Final Fulfillment */}
