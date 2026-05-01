@@ -533,7 +533,9 @@ function AdminDashboard() {
                     'PAID',
                     'FULFILLED',
                   ].includes(req.status)
-                  const showPayButtons = !hasPendingEnterpriseOrder && payingRequestId !== req.id
+                  const allowActionButtons = !['PAID', 'FULFILLED'].includes(req.status)
+                  const showPayButtons = allowActionButtons && !hasPendingEnterpriseOrder && payingRequestId !== req.id
+                  const showCancelButton = allowActionButtons
                   return (
                   <div key={req.id} className="rounded-xl border border-slate-200 p-3 bg-white/50 backdrop-blur-sm">
                       <div className="flex justify-between items-start">
@@ -586,14 +588,16 @@ function AdminDashboard() {
                                 Accept & Pay
                               </button>
                             )}
-                            <button 
-                              onClick={() => handleCancelRequest(req.id)}
-                              className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
-                            >
-                              Cancel
-                            </button>
+                            {showCancelButton && (
+                              <button 
+                                onClick={() => handleCancelRequest(req.id)}
+                                className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
+                              >
+                                Cancel
+                              </button>
+                            )}
                           </div>
-                        ) : (
+                        ) : allowActionButtons ? (
                           <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
@@ -606,7 +610,7 @@ function AdminDashboard() {
                               Try again?
                             </button>
                           </div>
-                        )}
+                        ) : null}
                       </div>
                     )}
                   </div>
