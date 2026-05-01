@@ -251,6 +251,12 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                     </div>
                     
                     <p className="mt-4 text-slate-600 leading-relaxed font-medium">{plan.description}</p>
+                    {plan.name.toLowerCase() === 'enterprise' && (
+                      <div className="mt-2 flex items-center gap-2 text-indigo-600 bg-indigo-50/50 p-2 rounded-lg border border-indigo-100">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <span className="text-[10px] font-bold uppercase italic">Activates in 4-6 hours after payment</span>
+                      </div>
+                    )}
 
                     <div className="mt-8 flex-grow">
                       <h4 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Features</h4>

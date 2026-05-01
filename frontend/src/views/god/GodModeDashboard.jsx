@@ -311,9 +311,36 @@ function GodModeDashboard() {
     }
   }, [handleApiFailure, loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
 
+  // Silent Background Refresh (No loading UI)
+  const silentRefresh = useCallback(async () => {
+    try {
+      await Promise.all([
+        loadOverview(),
+        loadToggles(),
+        loadSettings(),
+        loadLogs(logFilters),
+        loadBugReports(),
+        loadOrganizations(),
+        loadPlanHistory(),
+        loadGodPlans(),
+        loadEnterpriseRequests(),
+      ])
+    } catch (err) {
+      console.error('Silent refresh failed', err)
+    }
+  }, [loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
+
   useEffect(() => {
     bootstrap()
   }, [bootstrap])
+
+  // Global 2-second Silent Refresh
+  useEffect(() => {
+    const interval = setInterval(() => {
+      silentRefresh()
+    }, 2000)
+    return () => clearInterval(interval)
+  }, [silentRefresh])
 
   const refreshModule = async (key, task, fallbackMessage) => {
     setBusy(key, true)
@@ -516,7 +543,7 @@ function GodModeDashboard() {
       fetchChatMessages(activeChatReq.id)
       interval = setInterval(() => {
         fetchChatMessages(activeChatReq.id)
-      }, 5000) // Poll every 5 seconds
+      }, 2000) // Poll every 2 seconds for live chat
     }
     return () => {
       if (interval) clearInterval(interval)
@@ -549,7 +576,7 @@ function GodModeDashboard() {
       } catch (err) {
         console.error('Enterprise poll failed', err)
       }
-    }, 5000) // Poll every 5 seconds (optimized)
+    }, 2000) // Poll every 2 seconds for real-time inquiries
 
     return () => clearInterval(interval)
   }, [enterpriseRequests, settingsModel.notification_sound])
@@ -1982,10 +2009,29 @@ function GodModeDashboard() {
                           </div>
                         )}
 
-                        {/* Auto-fulfilled - no actions needed */}
+                        {/* Final Fulfillment (Manual after 4-6h window) */}
                         {req.status === 'PAID' && (
-                          <div className="flex gap-1">
-                            <span className="text-[10px] font-bold text-emerald-600 italic">Processing Auto-Upgrade...</span>
+                          <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-1.5 text-emerald-600">
+                               <CheckCircle2 size={12} />
+                               <span className="text-[10px] font-bold uppercase">Payment Verified</span>
+                            </div>
+                            <div className="flex gap-1">
+                              <button 
+                                className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                                onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                Fulfill & Activate
+                              </button>
+                              <button 
+                                className="god-mode-btn px-2 py-1 text-[10px] border-rose-200 text-rose-600 hover:bg-rose-50"
+                                onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                Reject
+                              </button>
+                            </div>
                           </div>
                         )}
                         {req.status === 'FULFILLED' && (

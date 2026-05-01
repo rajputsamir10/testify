@@ -182,7 +182,7 @@ function AdminDashboard() {
     if (pendingOrderId) {
       interval = setInterval(() => {
         verifyPayment(pendingOrderId)
-      }, 2000) // Poll every 2 seconds while payment is pending
+      }, 1000) // Aggressive 1s polling for instant feedback
     }
     return () => clearInterval(interval)
   }, [pendingOrderId])
@@ -260,20 +260,41 @@ function AdminDashboard() {
     }
   }
 
+  // Global Silent Refresh for Admin Dashboard
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const { data: entData } = await adminAPI.getEnterpriseRequests();
+      setEnterpriseRequests(entData);
+      
+      // Sync active chat request status if open
+      if (activeChatReq) {
+        const updated = entData.find(r => r.id === activeChatReq.id);
+        if (updated && updated.status !== activeChatReq.status) {
+          setActiveChatReq(updated);
+        }
+      }
+
+      const { data: planData } = await adminAPI.getPlanConfig();
+      setPlan(planData);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [activeChatReq]);
+
+  // Chat Logic (Synced to 2s)
   useEffect(() => {
     let interval;
     if (activeChatReq) {
       fetchChatMessages(activeChatReq.id)
       interval = setInterval(() => {
         fetchChatMessages(activeChatReq.id)
-      }, 5000) // Poll every 5 seconds
+      }, 2000)
     }
     return () => {
       if (interval) clearInterval(interval)
     }
   }, [activeChatReq])
 
-  // Enterprise Plan Refresh Logic
+  // Enterprise Plan Refresh Logic (Synced to 2s)
   useEffect(() => {
     let interval;
     const hasActiveProcess = enterpriseRequests.some(r => r.status === 'PAID' || r.status === 'FULFILLED');
@@ -281,28 +302,19 @@ function AdminDashboard() {
 
     if (hasActiveProcess && isNotEnterprise) {
       interval = setInterval(async () => {
-        console.log('Polling for enterprise plan activation...');
         const [planRes, entRes] = await Promise.all([
-          adminAPI.getOrganizationPlan(),
-          adminAPI.listEnterpriseRequests()
+          adminAPI.getPlanConfig(),
+          adminAPI.getEnterpriseRequests()
         ]);
         
         setPlan(planRes.data);
         setEnterpriseRequests(entRes.data);
 
-        // Sync active chat request status if open
-        if (activeChatReq) {
-          const updated = entRes.data.find(r => r.id === activeChatReq.id);
-          if (updated && updated.status !== activeChatReq.status) {
-            setActiveChatReq(updated);
-          }
-        }
-
         if (planRes.data.plan === 'enterprise') {
           toast.success('Your Enterprise Plan is now active!', { icon: '🚀' });
           clearInterval(interval);
         }
-      }, 3000); // Poll every 3 seconds for fast feedback
+      }, 2000); 
     }
 
     return () => {
@@ -468,7 +480,14 @@ function AdminDashboard() {
                     {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && 
                      payingRequestId !== req.id && 
                      plan?.plan !== 'enterprise' && (
-                      <div className="mt-3 flex gap-2">
+                      <div className="mt-3">
+                        <div className="mb-2 p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2">
+                           <Clock size={12} className="text-slate-400" />
+                           <p className="text-[9px] text-slate-500 leading-tight italic">
+                             Plan activates within 4-6 hours after payment for environment setup.
+                           </p>
+                        </div>
+                        <div className="flex gap-2">
                         <button 
                           onClick={() => setActiveChatReq(req)}
                           className="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-lg transition-all"
@@ -536,7 +555,8 @@ function AdminDashboard() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                {(activeChatReq.status === 'QUOTED' || activeChatReq.status === 'PAYMENT_PENDING') && (
+                {(activeChatReq.status === 'QUOTED' || activeChatReq.status === 'PAYMENT_PENDING') && 
+                 plan?.plan !== 'enterprise' && (
                   <button 
                     onClick={() => handlePayCustomQuote(activeChatReq)}
                     className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-100"
@@ -606,8 +626,14 @@ function AdminDashboard() {
             </div>
 
             {(activeChatReq.status === 'PAID' || activeChatReq.status === 'FULFILLED') ? (
-              <div className="p-4 bg-emerald-50 text-emerald-700 text-center text-sm font-bold border-t border-emerald-100">
-                Payment Received! Your request is being processed by the God team.
+              <div className="p-4 bg-emerald-50 text-center border-t border-emerald-100">
+                <div className="flex items-center justify-center gap-2 text-emerald-700 text-sm font-bold">
+                  <CheckCircle2 size={16} /> Payment Received!
+                </div>
+                <p className="text-[10px] text-emerald-600 mt-1">
+                  Our team is now finalizing your custom environment. 
+                  Expected activation: <span className="font-bold">4-6 hours</span>.
+                </p>
               </div>
             ) : (
               <div className="p-4 border-t border-slate-100 bg-white">

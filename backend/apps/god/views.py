@@ -533,40 +533,13 @@ class CashfreeVerifyPaymentView(APIView):
                     txn.status = "SUCCESS"
                     txn.save(update_fields=["status"])
                     
-                # Mark Enterprise Request as FULFILLED and Auto-Upgrade
+                # Mark Enterprise Request as PAID (Awaiting manual setup/fulfillment)
                 if plan_name == "enterprise" and request.user.organization:
                     from .models import EnterpriseRequest
-                    ent_req = EnterpriseRequest.objects.filter(
+                    EnterpriseRequest.objects.filter(
                         organization=request.user.organization,
                         status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
-                    ).first()
-                    
-                    if ent_req:
-                        # 1. Apply the upgrade immediately
-                        custom_limits = {
-                            "max_admins": ent_req.max_admins,
-                            "max_teachers": ent_req.max_teachers,
-                            "max_students": ent_req.max_students,
-                            "max_exams": ent_req.max_exams,
-                            "features": ent_req.custom_features
-                        }
-                        services.patch_organization_plan(
-                            user=request.user, 
-                            organization_id=request.user.organization.id, 
-                            plan_name="enterprise",
-                            message=f"Auto-fulfilled Enterprise via payment {order_id}",
-                            transaction_details={
-                                "order_id": order_id,
-                                "amount": order_data.get("order_amount"),
-                                "cf_order_id": order_data.get("cf_order_id"),
-                                "cf_status": status_to_check
-                            },
-                            custom_limits=custom_limits,
-                            custom_duration_days=ent_req.duration_days
-                        )
-                        # 2. Mark as fulfilled
-                        ent_req.status = "FULFILLED"
-                        ent_req.save()
+                    ).update(status="PAID")
                     
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
