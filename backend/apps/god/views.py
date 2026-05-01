@@ -459,6 +459,12 @@ class CashfreeCreateSessionView(APIView):
             return_url=return_url
         )
         
+        # If this was an Enterprise request, update its status to PAYMENT_PENDING
+        enterprise_id = request.data.get("enterprise_id")
+        if enterprise_id:
+            from .models import EnterpriseRequest
+            EnterpriseRequest.objects.filter(id=enterprise_id).update(status="PAYMENT_PENDING")
+        
         return Response({
             "payment_session_id": session_data.get("payment_session_id"),
             "order_id": order_id

@@ -1844,14 +1844,14 @@ function GodModeDashboard() {
                         <span className={`god-mode-level-pill tone-${
                           req.status === 'FULFILLED' ? 'success' : 
                           req.status === 'PAID' ? 'success' :
-                          req.status === 'PENDING' ? 'warning' : 
-                          req.status === 'PAID' ? 'success' :
+                          req.status === 'PAYMENT_PENDING' ? 'warning' :
                           req.status === 'QUOTED' ? 'info' : 
+                          req.status === 'PENDING' ? 'warning' : 
                           req.status === 'NEGOTIATING' ? 'warning' :
-                          req.status === 'PAYMENT_PENDING' ? 'info' :
+                          req.status === 'REJECTED' ? 'error' :
                           'error'
                         }`}>
-                          {req.status}
+                          {req.status === 'PAYMENT_PENDING' ? 'PROCESSING...' : req.status}
                         </span>
                         {req.quoted_price && (
                           <div className="flex flex-col">

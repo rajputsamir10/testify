@@ -504,11 +504,13 @@ function AdminDashboard() {
                           <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Status</p>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 inline-block ${
                             req.status === 'FULFILLED' ? 'bg-emerald-100 text-emerald-700' :
+                            req.status === 'PAID' ? 'bg-indigo-100 text-indigo-700' :
+                            req.status === 'PAYMENT_PENDING' ? 'bg-amber-100 text-amber-700 animate-pulse' :
                             req.status === 'QUOTED' ? 'bg-indigo-100 text-indigo-700' :
                             req.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
-                            'bg-amber-100 text-amber-700'
+                            'bg-slate-100 text-slate-700'
                           }`}>
-                            {payingRequestId === req.id ? 'PROCESSING...' : req.status}
+                            {req.status === 'PAYMENT_PENDING' ? 'PROCESSING...' : req.status}
                           </span>
                         </div>
                         {req.quoted_price && (
