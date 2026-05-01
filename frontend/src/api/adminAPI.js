@@ -23,7 +23,7 @@ export const adminAPI = {
 
   // Payments
   getPaymentConfig: () => api.get('/god/payments/config/'),
-  createPaymentSession: (planName, returnUrl) => api.post('/god/payments/create-session/', { plan_name: planName, return_url: returnUrl }),
+  createPaymentSession: (planName, returnUrl, enterpriseId = null) => api.post('/god/payments/create-session/', { plan_name: planName, return_url: returnUrl, enterprise_id: enterpriseId }),
   verifyPayment: (orderId) => api.post('/god/payments/verify/', { order_id: orderId }),
   listTransactions: () => api.get('/god/admin/transactions/'),
   submitEnterpriseRequest: (payload) => api.post('/god/admin/enterprise-requests/', payload),

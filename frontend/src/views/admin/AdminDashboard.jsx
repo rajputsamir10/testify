@@ -49,13 +49,23 @@ function AdminDashboard() {
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const pendingOrderKey = 'pending_order'
+  const [pendingOrder, setPendingOrder] = useState(null)
 
-  const savePendingOrder = (orderId) => {
+  const isPendingOrderValid = (pending) => {
+    if (!pending?.orderId || !pending?.createdAt) return false
+    return (Date.now() - pending.createdAt) < 30 * 60 * 1000
+  }
+
+  const savePendingOrder = (orderId, meta = {}) => {
     if (!orderId) return
-    localStorage.setItem(pendingOrderKey, JSON.stringify({
+    const payload = {
       orderId,
       createdAt: Date.now(),
-    }))
+      planName: meta.planName || null,
+      requestId: meta.requestId || null,
+    }
+    localStorage.setItem(pendingOrderKey, JSON.stringify(payload))
+    setPendingOrder(payload)
   }
 
   const loadPendingOrder = () => {
@@ -72,7 +82,21 @@ function AdminDashboard() {
 
   const clearPendingOrder = () => {
     localStorage.removeItem(pendingOrderKey)
+    setPendingOrder(null)
   }
+
+  useEffect(() => {
+    const pending = loadPendingOrder()
+    if (isPendingOrderValid(pending)) {
+      setPendingOrder(pending)
+      if (pending.planName === 'enterprise' && pending.requestId) {
+        setPayingRequestId(pending.requestId)
+        setPendingOrderId(pending.orderId)
+      }
+    } else if (pending) {
+      clearPendingOrder()
+    }
+  }, [])
 
   const loadData = async () => {
     setLoading(true)
@@ -91,9 +115,8 @@ function AdminDashboard() {
 
       // Verify only user-initiated pending orders (avoid auto-upgrading on refresh)
       if (planData.plan === 'free') {
-        const pending = loadPendingOrder()
-        const isRecent = pending && (Date.now() - pending.createdAt) < 30 * 60 * 1000
-        if (pending?.orderId && isRecent) {
+        const pending = pendingOrder || loadPendingOrder()
+        if (isPendingOrderValid(pending) && pending?.orderId && pending?.planName !== 'enterprise') {
           console.log('Verifying pending order...', pending.orderId)
           try {
             const { data: vData } = await adminAPI.verifyPayment(pending.orderId)
@@ -161,7 +184,7 @@ function AdminDashboard() {
       const orderId = urlParams.get('order_id')
       
       if (orderId) {
-        savePendingOrder(orderId)
+        savePendingOrder(orderId, { planName: 'pro' })
         setLoading(true)
         const toastId = toast.loading('Verifying your upgrade...')
         try {
@@ -242,11 +265,11 @@ function AdminDashboard() {
       const { data: sessionData } = await adminAPI.createPaymentSession(
         'enterprise', 
         window.location.origin + window.location.pathname,
-        req.id // Pass the specific request ID
+        req.id
       )
       const { payment_session_id, order_id } = sessionData
       setPendingOrderId(order_id)
-      savePendingOrder(order_id)
+      savePendingOrder(order_id, { planName: 'enterprise', requestId: req.id })
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {
@@ -497,7 +520,20 @@ function AdminDashboard() {
               {enterpriseRequests.length === 0 ? (
                 <p className="text-sm text-slate-500 italic">No custom requests yet.</p>
               ) : (
-                enterpriseRequests.map((req) => (
+                enterpriseRequests.map((req) => {
+                  const hasPendingEnterpriseOrder = isPendingOrderValid(pendingOrder)
+                    && pendingOrder?.planName === 'enterprise'
+                    && pendingOrder?.requestId === req.id
+                  const showActivationNote = [
+                    'QUOTED',
+                    'PENDING',
+                    'NEGOTIATING',
+                    'PAYMENT_PENDING',
+                    'PAID',
+                    'FULFILLED',
+                  ].includes(req.status)
+                  const showPayButtons = !hasPendingEnterpriseOrder && payingRequestId !== req.id
+                  return (
                   <div key={req.id} className="rounded-xl border border-slate-200 p-3 bg-white/50 backdrop-blur-sm">
                       <div className="flex justify-between items-start">
                         <div>
@@ -524,8 +560,7 @@ function AdminDashboard() {
                           </div>
                         )}
                       </div>
-                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && 
-                     plan?.plan !== 'enterprise' && (
+                    {showActivationNote && (
                       <div className="mt-3">
                         <div className="mb-2 p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2">
                            <Clock size={12} className="text-slate-400" />
@@ -534,7 +569,7 @@ function AdminDashboard() {
                            </p>
                         </div>
 
-                        {payingRequestId !== req.id ? (
+                        {showPayButtons ? (
                           <div className="flex gap-2">
                             <button 
                               onClick={() => setActiveChatReq(req)}
@@ -574,7 +609,7 @@ function AdminDashboard() {
                       </div>
                     )}
                   </div>
-                ))
+                )})
               )}
             </div>
           </div>

@@ -21,11 +21,13 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
   const [isSubmittingRequirements, setIsSubmittingRequirements] = useState(false)
   const pendingOrderKey = 'pending_order'
 
-  const savePendingOrder = (orderId) => {
+  const savePendingOrder = (orderId, meta = {}) => {
     if (!orderId) return
     localStorage.setItem(pendingOrderKey, JSON.stringify({
       orderId,
       createdAt: Date.now(),
+      planName: meta.planName || null,
+      requestId: meta.requestId || null,
     }))
   }
 
@@ -76,7 +78,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
       const { payment_session_id, order_id } = sessionData
       
       setPaymentSessionId(payment_session_id)
-      savePendingOrder(order_id)
+      savePendingOrder(order_id, { planName: selectedPlan })
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {

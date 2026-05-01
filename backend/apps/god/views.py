@@ -404,12 +404,16 @@ class CashfreeCreateSessionView(APIView):
             
         plans = services.list_public_plans()
         # Special handling for Enterprise custom pricing
+        enterprise_id = request.data.get("enterprise_id")
         if plan_name == "enterprise":
             from .models import EnterpriseRequest
-            ent_req = EnterpriseRequest.objects.filter(
+            ent_req_query = EnterpriseRequest.objects.filter(
                 organization=request.user.organization,
                 status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
-            ).first()
+            )
+            if enterprise_id:
+                ent_req_query = ent_req_query.filter(id=enterprise_id)
+            ent_req = ent_req_query.first()
             
             if not ent_req or not ent_req.quoted_price:
                 return Response({"error": "No active quote found for Enterprise plan. Please request a quote first."}, status=status.HTTP_400_BAD_REQUEST)
@@ -445,7 +449,10 @@ class CashfreeCreateSessionView(APIView):
             amount=plan.price_inr,
             plan_name=plan_name,
             status="PENDING",
-            details={"session_created_at": str(uuid.uuid4())}
+            details={
+                "session_created_at": str(uuid.uuid4()),
+                "enterprise_id": str(ent_req.id) if plan_name == "enterprise" and ent_req else None,
+            }
         )
 
         cf = CashfreeService()
@@ -460,10 +467,9 @@ class CashfreeCreateSessionView(APIView):
         )
         
         # If this was an Enterprise request, update its status to PAYMENT_PENDING
-        enterprise_id = request.data.get("enterprise_id")
-        if enterprise_id:
-            from .models import EnterpriseRequest
-            EnterpriseRequest.objects.filter(id=enterprise_id).update(status="PAYMENT_PENDING")
+        if plan_name == "enterprise" and ent_req:
+            ent_req.status = "PAYMENT_PENDING"
+            ent_req.save(update_fields=["status"])
         
         return Response({
             "payment_session_id": session_data.get("payment_session_id"),
@@ -548,10 +554,16 @@ class CashfreeVerifyPaymentView(APIView):
                 # Mark Enterprise Request as PAID (Awaiting manual setup/fulfillment)
                 if plan_name == "enterprise" and request.user.organization:
                     from .models import EnterpriseRequest
-                    EnterpriseRequest.objects.filter(
+                    ent_req_id = None
+                    if txn and isinstance(txn.details, dict):
+                        ent_req_id = txn.details.get("enterprise_id")
+                    qs = EnterpriseRequest.objects.filter(
                         organization=request.user.organization,
                         status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
-                    ).update(status="PAID")
+                    )
+                    if ent_req_id:
+                        qs = qs.filter(id=ent_req_id)
+                    qs.update(status="PAID")
                     
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
