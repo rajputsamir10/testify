@@ -523,7 +523,6 @@ function AdminDashboard() {
                         )}
                       </div>
                     {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && 
-                     payingRequestId !== req.id && 
                      plan?.plan !== 'enterprise' && (
                       <div className="mt-3">
                         <div className="mb-2 p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2">
@@ -532,42 +531,44 @@ function AdminDashboard() {
                              Plan activates within 4-6 hours after payment for environment setup.
                            </p>
                         </div>
-                        <div className="flex gap-2">
-                        <button 
-                          onClick={() => setActiveChatReq(req)}
-                          className="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-lg transition-all"
-                        >
-                          Chat / Negotiate
-                        </button>
-                        {(req.status === 'PAYMENT_PENDING' || req.status === 'QUOTED') && (
-                          <button 
-                            onClick={() => handlePayCustomQuote(req)}
-                            className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-200"
-                          >
-                            Accept & Pay
-                          </button>
+
+                        {payingRequestId !== req.id ? (
+                          <div className="flex gap-2">
+                            <button 
+                              onClick={() => setActiveChatReq(req)}
+                              className="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-lg transition-all"
+                            >
+                              Chat / Negotiate
+                            </button>
+                            {(req.status === 'PAYMENT_PENDING' || req.status === 'QUOTED') && (
+                              <button 
+                                onClick={() => handlePayCustomQuote(req)}
+                                className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-indigo-200"
+                              >
+                                Accept & Pay
+                              </button>
+                            )}
+                            <button 
+                              onClick={() => handleCancelRequest(req.id)}
+                              className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Verifying Payment Status...</p>
+                            </div>
+                            <button 
+                              onClick={() => setPayingRequestId(null)}
+                              className="text-[9px] font-black text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+                            >
+                              Try again?
+                            </button>
+                          </div>
                         )}
-                        <button 
-                          onClick={() => handleCancelRequest(req.id)}
-                          className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                    {payingRequestId === req.id && (
-                      <div className="mt-3 p-2 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
-                          <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Verifying Payment Status...</p>
-                        </div>
-                        <button 
-                          onClick={() => setPayingRequestId(null)}
-                          className="text-[9px] font-black text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
-                        >
-                          Try again?
-                        </button>
                       </div>
                     )}
                   </div>
