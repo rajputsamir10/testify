@@ -486,22 +486,13 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
             )}
           </div>
 
-          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => void saveDraft({ silent: false })}
               className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
               disabled={saving}
             >
-              Save Draft
-            </button>
-            <button
-              type="button"
-              onClick={onPublish}
-              className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white"
-              disabled={saving}
-            >
-              Publish Exam
+              {saving ? 'Saving...' : 'Save Draft'}
             </button>
           </div>
         </div>
@@ -528,17 +519,31 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
         ))}
       </div>
 
-      <div className="pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200">
         <button
           type="button"
           onClick={() => {
             append(makeBlankQuestion())
             focusQuestion(fields.length)
           }}
-          className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
+          className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
         >
-          Add Question
+          Add Another Question
         </button>
+
+        <div className="flex items-center gap-3">
+          {lastSavedAt && (
+            <span className="text-xs text-slate-400">Auto-saved at {lastSavedAt.toLocaleTimeString()}</span>
+          )}
+          <button
+            type="button"
+            onClick={onPublish}
+            className="rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-teal-500 transition-all active:scale-95"
+            disabled={saving}
+          >
+            Final Step: Publish Exam
+          </button>
+        </div>
       </div>
     </div>
   )
