@@ -71,12 +71,16 @@ function AdminDashboard() {
         if (pendingTxn) {
           console.log('Found pending transaction, verifying...', pendingTxn.order_id)
           try {
-            await adminAPI.verifyPayment(pendingTxn.order_id)
-            // If successful, reload once more to get new plan status
-            const { data: newPlan } = await adminAPI.getOrganizationPlan()
-            setPlan(newPlan)
-            if (newPlan.plan !== 'free') {
-              toast.success(`Plan upgraded to ${newPlan.plan}!`)
+            const { data: vData } = await adminAPI.verifyPayment(pendingTxn.order_id)
+            if (vData.status === 'SUCCESS') {
+              // If successful, reload once more to get new plan status
+              const { data: newPlan } = await adminAPI.getOrganizationPlan()
+              setPlan(newPlan)
+              if (newPlan.plan !== 'free') {
+                toast.success(`Plan upgraded to ${newPlan.plan}!`)
+              }
+            } else {
+               console.log(`Self-healing: Transaction ${pendingTxn.order_id} still ${vData.status}`)
             }
           } catch (vErr) {
             console.error('Self-healing verification failed:', vErr)
@@ -133,21 +137,32 @@ function AdminDashboard() {
         setLoading(true)
         const toastId = toast.loading('Verifying your upgrade...')
         try {
-          await adminAPI.verifyPayment(orderId)
-          toast.update(toastId, { 
-            render: 'Plan upgraded successfully!', 
-            type: 'success', 
-            isLoading: false,
-            autoClose: 3000 
-          })
-          // Remove order_id from URL without reloading
-          window.history.replaceState({}, document.title, window.location.pathname)
-          
-          // Add a small delay to ensure backend has fully committed the plan change
-          // before we re-fetch the organization data.
-          setTimeout(async () => {
-            await loadData()
-          }, 1500)
+          const { data } = await adminAPI.verifyPayment(orderId)
+          if (data.status === 'SUCCESS') {
+            toast.update(toastId, { 
+              render: 'Plan upgraded successfully!', 
+              type: 'success', 
+              isLoading: false,
+              autoClose: 3000 
+            })
+            // Remove order_id from URL without reloading
+            window.history.replaceState({}, document.title, window.location.pathname)
+            
+            // Add a small delay to ensure backend has fully committed the plan change
+            setTimeout(async () => {
+              await loadData()
+            }, 1500)
+          } else {
+            toast.update(toastId, { 
+              render: `Payment ${data.status.toLowerCase()}: ${data.details || 'Awaiting confirmation'}`, 
+              type: 'info', 
+              isLoading: false,
+              autoClose: 3000 
+            })
+            // If it's still pending/active, we don't clear the URL yet 
+            // so the next refresh or the auto-verify loop can catch it.
+            loadData()
+          }
         } catch (error) {
           toast.update(toastId, { 
             render: getErrorMessage(error, 'Payment verification failed'), 
