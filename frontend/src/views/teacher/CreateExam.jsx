@@ -120,13 +120,23 @@ function CreateExam() {
         pass_marks: Number(values.pass_marks),
         duration_minutes: Number(values.duration_minutes),
       }
-      const { data } = await examAPI.createTeacherExam(payload)
+
+      let data
+      if (activeExam) {
+        const response = await examAPI.updateTeacherExam(activeExam.id, payload)
+        data = response.data
+        toast.success('Exam details updated.')
+      } else {
+        const response = await examAPI.createTeacherExam(payload)
+        data = response.data
+        toast.success('Exam created. Continue with questions below.')
+      }
+
       setActiveExam(data)
       setStep('builder')
-      toast.success('Exam created. Continue with questions below.')
       await loadData()
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Failed to create exam'))
+      toast.error(getErrorMessage(error, 'Failed to save exam details'))
     }
   }
 
@@ -285,8 +295,15 @@ function CreateExam() {
                 <span className="chip">{activeExamStatus.is_published ? 'Published' : 'Draft'}</span>
                 <button
                   type="button"
+                  onClick={() => setStep('basic')}
+                  className="rounded-xl border border-blue-300 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                >
+                  Edit details
+                </button>
+                <button
+                  type="button"
                   onClick={startNewExam}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   New exam
                 </button>
@@ -324,6 +341,28 @@ function CreateExam() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <span className="chip">{exam.is_published ? 'Published' : 'Draft'}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveExam(exam)
+                        form.reset({
+                          title: exam.title,
+                          description: exam.description,
+                          department: exam.department,
+                          course: exam.course,
+                          pass_marks: exam.pass_marks,
+                          duration_minutes: exam.duration_minutes,
+                          start_time: exam.start_time?.split('Z')[0], // Prep for datetime-local
+                          end_time: exam.end_time?.split('Z')[0],
+                          shuffle_questions: exam.shuffle_questions,
+                          allow_review: exam.allow_review,
+                        })
+                        setStep('basic')
+                      }}
+                      className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold"
+                    >
+                      Edit
+                    </button>
                     <button
                       type="button"
                       onClick={() => openBuilder(exam)}
