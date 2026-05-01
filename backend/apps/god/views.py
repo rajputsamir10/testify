@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+import logging
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -36,6 +37,8 @@ from apps.god.serializers import (
     EnterpriseRequestMessageSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
+
+logger = logging.getLogger(__name__)
 
 
 class GodBaseAPIView(APIView):
@@ -556,6 +559,13 @@ class CashfreeVerifyPaymentView(APIView):
 
         except Exception as e:
             import traceback
+            logger.exception(
+                "Cashfree verification failed",
+                extra={
+                    "order_id": request.data.get("order_id"),
+                    "user_id": getattr(request.user, "id", None),
+                },
+            )
             return Response({
                 "error": str(e),
                 "trace": traceback.format_exc()
