@@ -412,7 +412,7 @@ function AdminDashboard() {
                     Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
                   </p>
                 )}
-                {plan?.plan === 'enterprise' && (
+                {plan?.plan === 'enterprise' && !plan?.plan_expires_at && (
                   <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-tight">
                     Lifetime Tenure
                   </p>
@@ -465,7 +465,9 @@ function AdminDashboard() {
                           </div>
                         )}
                       </div>
-                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && payingRequestId !== req.id && (
+                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && 
+                     payingRequestId !== req.id && 
+                     plan?.plan !== 'enterprise' && (
                       <div className="mt-3 flex gap-2">
                         <button 
                           onClick={() => setActiveChatReq(req)}
