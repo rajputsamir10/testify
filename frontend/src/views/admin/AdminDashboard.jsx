@@ -509,7 +509,8 @@ function AdminDashboard() {
                           Cancel
                         </button>
                       </div>
-                    )}
+                    </div>
+                  )}
                     {payingRequestId === req.id && (
                       <div className="mt-3 p-2 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
