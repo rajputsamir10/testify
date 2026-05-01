@@ -330,10 +330,10 @@ function AdminDashboard() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="group relative overflow-hidden card rounded-[1.8rem] p-4 transition-all duration-500 hover:-translate-y-1">
+      <div className="grid gap-4 lg:grid-cols-3 items-start">
+        <div className="lg:col-span-1 h-fit group relative overflow-hidden card rounded-[1.8rem] p-4 transition-all duration-500 hover:-translate-y-1">
           <div className="absolute -right-6 -bottom-8 h-28 w-28 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
-          <div className="relative z-10 flex flex-col h-full">
+          <div className="relative z-10 flex flex-col">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Organization Details</h2>
               <div className="flex gap-2">
@@ -350,9 +350,9 @@ function AdminDashboard() {
               <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400">
                 <Building2 className="h-5 w-5" />
               </div>
-              <div>
-                <p className="text-sm font-bold text-slate-800">{org?.name}</p>
-                <p className="text-xs text-slate-500">{org?.email}</p>
+              <div className="overflow-hidden">
+                <p className="text-sm font-bold text-slate-800 truncate">{org?.name}</p>
+                <p className="text-xs text-slate-500 truncate">{org?.email}</p>
               </div>
             </div>
 
@@ -383,7 +383,7 @@ function AdminDashboard() {
           </div>
         </div>
 
-        <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
+        <div className="lg:col-span-2 group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
           <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-emerald-500/10 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10">
             <h2 className="text-lg font-bold text-slate-900">Enterprise Inquiries</h2>
