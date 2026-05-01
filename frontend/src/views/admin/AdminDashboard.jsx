@@ -42,6 +42,7 @@ function AdminDashboard() {
   const [org, setOrg] = useState(null)
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
+  const [isVerifying, setIsVerifying] = useState(false)
 
   // Chat State
   const [activeChatReq, setActiveChatReq] = useState(null)
