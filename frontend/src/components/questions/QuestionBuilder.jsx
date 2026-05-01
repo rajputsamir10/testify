@@ -485,7 +485,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
               <p className="mt-1 text-xs text-slate-500">Last saved: {lastSavedAt.toLocaleTimeString()}</p>
             )}
           </div>
-
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => void saveDraft({ silent: false })}

@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect, useMemo, useState } from 'react'
-import { Bell, CheckCheck } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Bell, CheckCheck, X } from 'lucide-react'
 import { notificationAPI } from '../api/notificationAPI'
 
 function NotificationBell() {
   const [open, setOpen] = useState(false)
   const [list, setList] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
+  const containerRef = useRef(null)
 
   const unreadLabel = useMemo(() => (unreadCount > 99 ? '99+' : unreadCount), [unreadCount])
 
@@ -35,6 +36,16 @@ function NotificationBell() {
   }
 
   useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  useEffect(() => {
     const initId = window.setTimeout(() => {
       void refreshUnread()
     }, 0)
@@ -60,7 +71,7 @@ function NotificationBell() {
   }, [open])
 
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -76,20 +87,29 @@ function NotificationBell() {
 
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
             <h4 className="text-sm font-bold text-slate-800">Notifications</h4>
-            <button
-              type="button"
-              onClick={markAll}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
-            >
-              <CheckCheck className="h-4 w-4" /> Mark all
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={markAll}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 hover:text-teal-700"
+              >
+                <CheckCheck className="h-3.5 w-3.5" /> Mark all
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="max-h-80 space-y-2 overflow-auto pr-1">
+          <div className="max-h-80 space-y-2 overflow-auto pr-1 mt-2">
             {list.length === 0 && (
-              <p className="rounded-xl border border-dashed border-slate-200 p-3 text-xs text-slate-500">
+              <p className="rounded-xl border border-dashed border-slate-200 p-3 text-xs text-slate-500 text-center">
                 No notifications yet.
               </p>
             )}
@@ -98,12 +118,12 @@ function NotificationBell() {
               <div
                 key={item.id}
                 className={[
-                  'rounded-xl border p-2 text-xs',
+                  'rounded-xl border p-2 text-xs transition-colors',
                   item.is_read ? 'border-slate-200 bg-white text-slate-600' : 'border-blue-200 bg-blue-50 text-slate-700',
                 ].join(' ')}
               >
-                <p className="font-semibold">{item.notif_type?.replaceAll('_', ' ') || 'Update'}</p>
-                <p className="mt-1">{item.message}</p>
+                <p className="font-bold text-slate-800">{item.notif_type?.replaceAll('_', ' ') || 'Update'}</p>
+                <p className="mt-1 leading-relaxed">{item.message}</p>
               </div>
             ))}
           </div>
