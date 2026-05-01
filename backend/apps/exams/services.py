@@ -218,6 +218,12 @@ def publish_exam(user, exam_id):
         raise ValidationError({"detail": "Cannot publish exam with 0 questions."})
 
     _recalculate_exam_total_marks(exam)
+
+    if exam.pass_marks > exam.total_marks:
+        raise ValidationError(
+            {"pass_marks": f"Pass marks ({exam.pass_marks}) cannot be more than the total marks ({exam.total_marks}) of the questions."}
+        )
+
     exam.is_published = True
     exam.save(update_fields=["is_published", "updated_at"])
     return exam
@@ -489,6 +495,9 @@ def publish_results(user, exam_id):
     exam = _base_exam_queryset(user).filter(id=exam_id).first()
     if not exam:
         raise NotFound("Exam not found.")
+
+    if timezone.now() < exam.end_time:
+        raise ValidationError({"detail": "Results can only be published after the exam has officially ended."})
 
     now = timezone.now()
     results = Result.objects.filter(exam=exam)
