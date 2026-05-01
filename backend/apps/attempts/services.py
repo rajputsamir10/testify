@@ -192,12 +192,15 @@ def start_exam(user, exam_id):
         student=user,
     )
 
-    answers = [
-        Answer(attempt=attempt, question=question)
-        for question in exam.questions.order_by("order")
-    ]
-    Answer.objects.bulk_create(answers)
-
+    with transaction.atomic():
+        # Check if answers already exist to prevent duplicates on double-click
+        if not Answer.objects.filter(attempt=attempt).exists():
+            answers = [
+                Answer(attempt=attempt, question=question)
+                for question in exam.questions.order_by("order")
+            ]
+            Answer.objects.bulk_create(answers)
+    
     return attempt
 
 
