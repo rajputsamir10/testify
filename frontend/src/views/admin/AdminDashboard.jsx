@@ -139,20 +139,27 @@ function AdminDashboard() {
     }, 1500)
   }
 
+  const [payingRequestId, setPayingRequestId] = useState(null)
+
   const handlePayCustomQuote = async (req) => {
+    if (payingRequestId) return // Prevent double-initiating
+    setPayingRequestId(req.id)
     setLoading(true)
+    
     try {
       // 1. Get payment config and session
       const { data: config } = await adminAPI.getPaymentConfig()
       const { data: sessionData } = await adminAPI.createPaymentSession(
         'enterprise', 
-        window.location.origin + window.location.pathname
+        window.location.origin + window.location.pathname,
+        req.id // Pass the specific request ID
       )
       const { payment_session_id } = sessionData
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {
         toast.error("Payment SDK not loaded. Please refresh.")
+        setPayingRequestId(null)
         setLoading(false)
         return
       }
@@ -165,11 +172,16 @@ function AdminDashboard() {
       cashfree.checkout({
         paymentSessionId: payment_session_id,
         redirectTarget: "_modal",
+        onModalClose: () => {
+          setPayingRequestId(null)
+          setLoading(false)
+        }
       });
 
       toast.info("Opening secure payment for your Enterprise quote...")
     } catch (error) {
       toast.error(getErrorMessage(error, 'Failed to initiate payment'))
+      setPayingRequestId(null) // Release lock on error
     } finally {
       setLoading(false)
     }
@@ -319,34 +331,55 @@ function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
-          <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
-          <div className="relative z-10">
-            <h2 className="text-lg font-bold text-slate-900">Organization</h2>
-            <p className="mt-2 text-sm text-slate-700">{org?.name}</p>
-            <p className="text-sm text-slate-500">{org?.email}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="chip capitalize">Plan: {plan?.plan || 'free'}</span>
-              <span className="chip">{plan?.is_active ? 'Active' : 'Suspended'}</span>
-              {plan?.plan_expires_at ? (
-                <span className="chip bg-amber-50 text-amber-700 border-amber-200">
-                  Plan Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
+        <div className="group relative overflow-hidden card rounded-[1.8rem] p-4 transition-all duration-500 hover:-translate-y-1">
+          <div className="absolute -right-6 -bottom-8 h-28 w-28 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+          <div className="relative z-10 flex flex-col h-full">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-slate-900">Organization Details</h2>
+              <div className="flex gap-2">
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-indigo-50 text-[#4a40e0] border border-indigo-100">
+                  {plan?.plan || 'free'}
                 </span>
-              ) : plan?.plan === 'enterprise' ? (
-                <span className="chip bg-indigo-50 text-indigo-700 border-indigo-200">
-                  Plan Tenure: Lifetime / Manual
+                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg ${plan?.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}>
+                  {plan?.is_active ? 'Active' : 'Suspended'}
                 </span>
-              ) : null}
+              </div>
             </div>
-            {plan?.plan !== 'enterprise' && (
-              <button
-                onClick={() => setIsUpgradeModalOpen(true)}
-                className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-xl"
-              >
-                <ArrowUpRight className="h-4 w-4" />
-                {plan?.plan === 'free' ? 'Upgrade Plan' : 'Renew / Change Plan'}
-              </button>
-            )}
+            
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400">
+                <Building2 className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-800">{org?.name}</p>
+                <p className="text-xs text-slate-500">{org?.email}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
+              <div>
+                {plan?.plan_expires_at && (
+                  <p className="text-[10px] font-bold text-amber-600 uppercase tracking-tight">
+                    Expires: {new Date(plan.plan_expires_at).toLocaleDateString('en-GB')}
+                  </p>
+                )}
+                {plan?.plan === 'enterprise' && (
+                  <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-tight">
+                    Lifetime Tenure
+                  </p>
+                )}
+              </div>
+              
+              {plan?.plan !== 'enterprise' && (
+                <button
+                  onClick={() => setIsUpgradeModalOpen(true)}
+                  className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-slate-800"
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  Upgrade
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -369,7 +402,7 @@ function AdminDashboard() {
                             req.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
                             'bg-amber-100 text-amber-700'
                           }`}>
-                            {req.status}
+                            {payingRequestId === req.id ? 'PROCESSING...' : req.status}
                           </span>
                         </div>
                         {req.quoted_price && (
@@ -383,7 +416,7 @@ function AdminDashboard() {
                           </div>
                         )}
                       </div>
-                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && (
+                    {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && payingRequestId !== req.id && (
                       <div className="mt-3 flex gap-2">
                         <button 
                           onClick={() => setActiveChatReq(req)}
@@ -404,6 +437,20 @@ function AdminDashboard() {
                           className={`py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold rounded-lg transition-all ${req.status === 'PENDING' ? 'w-full' : ''}`}
                         >
                           Cancel
+                        </button>
+                      </div>
+                    )}
+                    {payingRequestId === req.id && (
+                      <div className="mt-3 p-2 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                          <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Verifying Payment Status...</p>
+                        </div>
+                        <button 
+                          onClick={() => setPayingRequestId(null)}
+                          className="text-[9px] font-black text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+                        >
+                          Try again?
                         </button>
                       </div>
                     )}
