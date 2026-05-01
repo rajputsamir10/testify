@@ -128,18 +128,22 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         detector.onResults((results) => {
           if (!mountedRef.current) return
           const found = Array.isArray(results?.detections) && results.detections.length > 0
+          
+          console.log(`[Proctoring] AI Status: ${found ? 'FACE FOUND' : 'NO FACE'}`)
 
           if (!found) {
             noFaceCountRef.current += 1
-            // Two consecutive 5-second checks with no face = one violation.
+            console.warn(`[Proctoring] Warning ${noFaceCountRef.current}/2: Face missing from frame.`)
+            
             if (noFaceCountRef.current >= 2) {
               noFaceCountRef.current = 0
+              console.error('[Proctoring] Recording violation: no_face')
               void postViolation('no_face')
             }
-            return
+          } else {
+            // Face found, reset the consecutive "no face" counter
+            noFaceCountRef.current = 0
           }
-
-          noFaceCountRef.current = 0
         })
 
         detectorRef.current = detector

@@ -496,8 +496,16 @@ def publish_results(user, exam_id):
     if not exam:
         raise NotFound("Exam not found.")
 
-    if timezone.now() < exam.end_time:
-        raise ValidationError({"detail": "Results can only be published after the exam has officially ended."})
+    # Strict Timezone Check: Results only after Exam End Time
+    current_time = timezone.now()
+    if current_time <= exam.end_time:
+        diff = exam.end_time - current_time
+        minutes_left = int(diff.total_seconds() / 60)
+        local_time = timezone.localtime(exam.end_time)
+        formatted_time = local_time.strftime('%Y-%m-%d %I:%M %p IST')
+        raise ValidationError({
+            "detail": f"Cannot publish results yet. The exam ends at {formatted_time} (approx {minutes_left} minutes from now)."
+        })
 
     now = timezone.now()
     results = Result.objects.filter(exam=exam)
