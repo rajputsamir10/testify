@@ -76,6 +76,9 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
     }
 
     const initialize = async () => {
+      // Add a slight delay to allow the browser to release the camera from the disclaimer check
+      await new Promise(r => setTimeout(r, 500))
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true })
         if (!mountedRef.current) {
@@ -155,11 +158,19 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         intervalRef.current = window.setInterval(() => {
           void runDetection()
         }, 3000)
-      } catch {
+      } catch (err) {
         if (!mountedRef.current) return
 
+        console.error('[Proctoring] Camera Start Error:', err)
         setCameraStatus('denied')
-        void postViolation('camera_denied')
+        
+        // Only post violation if it's an actual 'NotAllowedError' or 'NotFoundError'
+        // Avoid punishing students for temporary hardware lag
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          void postViolation('camera_denied')
+        } else {
+          toast.warning('Camera initialization failed. Please refresh the page.')
+        }
       }
     }
 
