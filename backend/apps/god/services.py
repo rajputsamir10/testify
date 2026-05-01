@@ -1066,6 +1066,7 @@ def _initialize_default_plans():
             "name": "free",
             "price_inr": 0,
             "period": "Forever",
+            "period_type": "forever",
             "description": "Perfect for individual educators.",
             "features": ["Up to 5 Teachers", "Up to 50 Students", "5 Exams/Month"],
             "limits": {"max_admins": 1, "max_teachers": 5, "max_students": 50, "max_exams": 5, "anti_cheat": "basic"},
@@ -1075,6 +1076,7 @@ def _initialize_default_plans():
             "name": "pro",
             "price_inr": 12000,
             "period": "/month",
+            "period_type": "monthly",
             "description": "Professional testing suite for institutions.",
             "features": ["Up to 50 Teachers", "Up to 1000 Students", "Unlimited Exams", "AI Anti-Cheat"],
             "limits": {"max_admins": 5, "max_teachers": 50, "max_students": 1000, "max_exams": -1, "anti_cheat": "advanced", "exports": True},
@@ -1084,6 +1086,7 @@ def _initialize_default_plans():
             "name": "enterprise",
             "price_inr": 0,
             "period": "Custom Pricing",
+            "period_type": "forever", # Default is forever, but can be overridden during fulfillment
             "description": "Full-scale university solution.",
             "features": ["Unlimited Everything", "White-labeling", "Priority Support"],
             "limits": {"max_admins": -1, "max_teachers": -1, "max_students": -1, "max_exams": -1, "anti_cheat": "advanced", "exports": True, "white_label": True},
@@ -1191,13 +1194,19 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
     expires_at = org.plan_expires_at
     
     # Only calculate new expiration if plan is changing OR custom duration is forced
+    # Only calculate new expiration if plan is changing OR custom duration is forced
     if old_plan != plan_name or custom_duration_days is not None:
         try:
             plan_obj = GodModePlan.objects.get(name=plan_name)
-            if plan_obj.period_type != "forever":
-                # Use the flexible duration_days field, but override if custom_duration_days provided
-                days = custom_duration_days or plan_obj.duration_days or 30
+            # If custom duration is provided, we ALWAYS use it. 
+            # Otherwise, we check if the plan itself has a duration or isn't 'forever'.
+            if custom_duration_days is not None:
+                expires_at = timezone.now() + timedelta(days=custom_duration_days)
+            elif plan_obj.period_type != "forever":
+                days = plan_obj.duration_days or 30
                 expires_at = timezone.now() + timedelta(days=days)
+            else:
+                expires_at = None # Truly forever
         except GodModePlan.DoesNotExist:
             # Default to 30 days if plan object is missing but name is valid
             if plan_name != "free":
