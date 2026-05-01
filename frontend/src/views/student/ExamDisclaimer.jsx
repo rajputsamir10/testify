@@ -34,11 +34,38 @@ function ExamDisclaimer() {
   const params = useParams()
   const examId = params?.id
 
+  const [cameraActive, setCameraActive] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [starting, setStarting] = useState(false)
   const [exam, setExam] = useState(null)
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState(new Date())
+
+  const requestCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+      setCameraActive(true)
+      stream.getTracks().forEach((track) => track.stop())
+      toast.success('Camera access granted!')
+    } catch {
+      setCameraActive(false)
+      toast.error('Camera access denied. Please enable it in your browser settings.')
+    }
+  }
+
+  useEffect(() => {
+    const checkPermission = async () => {
+      try {
+        const result = await navigator.permissions.query({ name: 'camera' })
+        if (result.state === 'granted') {
+          setCameraActive(true)
+        }
+      } catch {
+        // Fallback
+      }
+    }
+    void checkPermission()
+  }, [])
 
   useEffect(() => {
     const loadExam = async () => {
@@ -90,7 +117,10 @@ function ExamDisclaimer() {
         throw new Error('Missing attempt id')
       }
 
-      router.replace(`/student/exams/${exam.id}/attempt?attemptId=${attemptId}`)
+      const attemptUrl = `/student/exams/${exam.id}/attempt?attemptId=${attemptId}`
+      window.open(attemptUrl, '_blank', 'noopener,noreferrer')
+      // Redirect the current tab back to the exams list to prevent multiple starts
+      router.replace('/student/exams')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to start exam'))
     } finally {
@@ -138,6 +168,25 @@ function ExamDisclaimer() {
           </div>
         )}
 
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+          <div className="flex items-center gap-3">
+            <div className={`h-3 w-3 rounded-full ${cameraActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+            <p className="text-sm font-semibold text-blue-900">
+              {cameraActive ? 'Camera Permission: Granted' : 'Camera Permission: Required'}
+            </p>
+          </div>
+          {!cameraActive && (
+            <button
+              type="button"
+              onClick={requestCamera}
+              className="mt-2 text-xs font-bold text-blue-700 underline underline-offset-2"
+            >
+              Click here to Allow Camera
+            </button>
+          )}
+          <p className="mt-1 text-xs text-blue-700">You must allow camera access to start the exam. It will be used for proctoring.</p>
+        </div>
+
         <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
@@ -151,13 +200,15 @@ function ExamDisclaimer() {
             type="button"
             onClick={onStartExam}
             className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-400"
-            disabled={!agreed || starting || isUpcoming}
+            disabled={!agreed || starting || isUpcoming || !cameraActive}
           >
             {starting
               ? 'Starting...'
               : isUpcoming
                 ? `Starts in ${formatCountdown(exam.start_time, now)}`
-                : 'Start Exam'}
+                : !cameraActive
+                  ? 'Enable Camera'
+                  : 'Start Exam'}
           </button>
         </div>
       </div>

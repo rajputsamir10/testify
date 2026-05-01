@@ -59,36 +59,51 @@ function useAnswerAutoSave(attemptId) {
   }, [attemptId, storageKey])
 
   const updateAnswer = useCallback((answerId, payload) => {
-    const nextPayload = {
-      selected_option: payload?.selected_option ?? null,
-      text_answer: payload?.text_answer ?? '',
-      code_answer: payload?.code_answer ?? '',
-    }
-
     setAnswers((prev) => {
-      const previousEntry = prev[answerId] || {}
-      const next = {
+      const currentEntry = prev[answerId] || {
+        selected_option: null,
+        text_answer: '',
+        code_answer: '',
+        execution_result: {},
+      }
+
+      // Merge the new changes with existing state for this specific answer
+      const mergedEntry = {
+        ...currentEntry,
+        ...payload,
+      }
+
+      const nextState = {
         ...prev,
-        [answerId]: {
-          ...nextPayload,
-          execution_result: previousEntry.execution_result || {},
-        },
+        [answerId]: mergedEntry,
       }
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      return next
+
+      // Local storage backup
+      localStorage.setItem(storageKey, JSON.stringify(nextState))
+
+      // Debounced server save
+      if (timersRef.current[answerId]) {
+        window.clearTimeout(timersRef.current[answerId])
+      }
+
+      timersRef.current[answerId] = window.setTimeout(async () => {
+        try {
+          // Send ONLY the necessary fields to the backend
+          const savePayload = {
+            selected_option: mergedEntry.selected_option,
+            text_answer: mergedEntry.text_answer,
+            code_answer: mergedEntry.code_answer,
+          }
+          await studentAPI.updateAnswer(answerId, savePayload)
+        } catch {
+          // We don't toast on every failure to avoid spamming the student, 
+          // but we keep the local state for a retry on next change.
+          console.error(`Auto-save failed for answer ${answerId}`)
+        }
+      }, 1000)
+
+      return nextState
     })
-
-    if (timersRef.current[answerId]) {
-      window.clearTimeout(timersRef.current[answerId])
-    }
-
-    timersRef.current[answerId] = window.setTimeout(async () => {
-      try {
-        await studentAPI.updateAnswer(answerId, nextPayload)
-      } catch {
-        toast.error('Auto-save failed for one answer.')
-      }
-    }, 800)
   }, [storageKey])
 
   return {

@@ -37,10 +37,29 @@ function ExamInterface() {
     }
 
     setRedirectScheduled(true)
+
+    // Exit full-screen mode on completion
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {})
+    }
+
     window.setTimeout(() => {
-      router.replace('/student/results')
+      router.replace('/student/exams')
     }, 3000)
   }, [redirectScheduled, router])
+
+  // Prevent closing tab
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (!redirectScheduled) {
+        e.preventDefault()
+        e.returnValue = 'Your exam is in progress. Are you sure you want to leave?'
+        return e.returnValue
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [redirectScheduled])
 
   const handleViolationAutoSubmit = useCallback((reason) => {
     if (reason === 'camera_violation') {
@@ -106,6 +125,51 @@ function ExamInterface() {
 
     void bootstrap()
   }, [attemptId, examId, hydrate, router])
+
+  // Full-Screen Enforcement
+  useEffect(() => {
+    if (loading || !attemptId) return
+
+    const enterFullScreen = async () => {
+      try {
+        const docElm = document.documentElement
+        if (docElm.requestFullscreen) {
+          await docElm.requestFullscreen()
+        } else if (docElm.mozRequestFullScreen) {
+          await docElm.mozRequestFullScreen()
+        } else if (docElm.webkitRequestFullScreen) {
+          await docElm.webkitRequestFullScreen()
+        } else if (docElm.msRequestFullscreen) {
+          await docElm.msRequestFullscreen()
+        }
+      } catch {
+        toast.info('Please enable full-screen mode for maximum exam security.')
+      }
+    }
+
+    const onFullScreenChange = () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.mozFullScreenElement && !document.msFullscreenElement) {
+        if (!redirectScheduled) {
+          toast.warning('Warning: You exited full-screen mode. This is a security violation.')
+          // This will be caught by useAntiCheat's blur/visibility detection as well, 
+          // but we add an explicit toast here for clarity.
+        }
+      }
+    }
+
+    void enterFullScreen()
+    document.addEventListener('fullscreenchange', onFullScreenChange)
+    document.addEventListener('webkitfullscreenchange', onFullScreenChange)
+    document.addEventListener('mozfullscreenchange', onFullScreenChange)
+    document.addEventListener('MSFullscreenChange', onFullScreenChange)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullScreenChange)
+      document.removeEventListener('webkitfullscreenchange', onFullScreenChange)
+      document.removeEventListener('mozfullscreenchange', onFullScreenChange)
+      document.removeEventListener('MSFullscreenChange', onFullScreenChange)
+    }
+  }, [loading, attemptId, redirectScheduled])
 
   useEffect(() => {
     if (!attemptId) {

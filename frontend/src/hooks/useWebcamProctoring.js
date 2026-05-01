@@ -150,7 +150,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
         intervalRef.current = window.setInterval(() => {
           void runDetection()
-        }, 5000)
+        }, 3000)
       } catch {
         if (!mountedRef.current) return
 
