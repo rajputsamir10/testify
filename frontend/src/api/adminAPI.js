@@ -5,7 +5,6 @@ export const adminAPI = {
   updateOrganization: (payload) => api.put('/admin/organization/', payload),
   getOrganizationStats: () => api.get('/admin/organization/stats/'),
   getOrganizationPlan: () => api.get('/admin/organization/plan/'),
-  upgradePlan: (plan) => api.post('/admin/organization/plan/upgrade/', { plan }),
 
   listUsers: () => api.get('/admin/users/'),
   createUser: (payload) => api.post('/admin/users/create/', payload),
