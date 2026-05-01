@@ -486,6 +486,9 @@ class CashfreeVerifyPaymentView(APIView):
                 return Response({"error": "Order not found in Cashfree"}, status=status.HTTP_404_NOT_FOUND)
                 
             status_to_check = order_data.get("order_status")
+            paid_statuses = {"PAID"}
+            pending_statuses = {"ACTIVE", "CREATED"}
+            failed_statuses = {"EXPIRED", "TERMINATED", "CANCELLED", "FAILED"}
             
             # Update the transaction record with latest data
             try:
@@ -493,13 +496,13 @@ class CashfreeVerifyPaymentView(APIView):
                 current_details = dict(txn.details or {})
                 current_details["verification_response"] = order_data
                 txn.details = current_details
-                if status_to_check not in ["PAID", "SUCCESS", "ACTIVE"]:
+                if status_to_check in failed_statuses:
                     txn.status = "FAILED"
                 txn.save()
             except GodModeTransaction.DoesNotExist:
                 txn = None
 
-            if status_to_check in ["PAID", "SUCCESS"]:
+            if status_to_check in paid_statuses:
                 # Look up transaction to get the plan
                 plan_name = None
                 if txn:
@@ -544,7 +547,7 @@ class CashfreeVerifyPaymentView(APIView):
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
             
             # If not paid yet, return 200 with appropriate status instead of 400 to avoid noisy logs during self-healing
-            response_status = "PENDING" if status_to_check == "ACTIVE" else "FAILED"
+            response_status = "PENDING" if status_to_check in pending_statuses else "FAILED"
             return Response({
                 "status": response_status, 
                 "details": status_to_check, 
