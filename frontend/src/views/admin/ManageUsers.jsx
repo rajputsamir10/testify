@@ -9,6 +9,7 @@ import { adminAPI } from '../../api/adminAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
 import { isPasswordStrong } from '../../utils/passwordRules'
+import { useAuth } from '../../context/AuthContext'
 import PasswordStrengthChecklist from '../../components/PasswordStrengthChecklist'
 
 const ROLE_OPTIONS = ['teacher', 'student', 'admin']
@@ -195,6 +196,9 @@ function ManageUsers() {
     }
   }
 
+  const { user: currentUser } = useAuth()
+  const adminCount = users.filter((u) => u.role === 'admin').length
+
   return (
     <div className="space-y-6">
       <div>
@@ -302,34 +306,39 @@ function ManageUsers() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
-                  <tr key={user.id} className="border-b border-slate-100">
-                    <td className="px-2 py-2">
-                      <p className="font-semibold text-slate-800">{user.full_name}</p>
-                      <p className="text-xs text-slate-500">{user.email}</p>
-                    </td>
-                    <td className="px-2 py-2 capitalize text-slate-700">{user.role}</td>
-                    <td className="px-2 py-2 text-slate-600">{user.department_name || '-'}</td>
-                    <td className="px-2 py-2">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onResetPassword(user.id)}
-                          className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold"
-                        >
-                          Reset password
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(user.id)}
-                          className="rounded-lg border border-rose-300 px-2 py-1 text-xs font-semibold text-rose-700"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {users.map((user) => {
+                  const isLastAdmin = user.role === 'admin' && adminCount <= 1 && user.id === currentUser?.id
+                  return (
+                    <tr key={user.id} className="border-b border-slate-100">
+                      <td className="px-2 py-2">
+                        <p className="font-semibold text-slate-800">{user.full_name}</p>
+                        <p className="text-xs text-slate-500">{user.email}</p>
+                      </td>
+                      <td className="px-2 py-2 capitalize text-slate-700">{user.role}</td>
+                      <td className="px-2 py-2 text-slate-600">{user.department_name || '-'}</td>
+                      <td className="px-2 py-2">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onResetPassword(user.id)}
+                            className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold"
+                          >
+                            Reset password
+                          </button>
+                          {!isLastAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => onDelete(user.id)}
+                              className="rounded-lg border border-rose-300 px-2 py-1 text-xs font-semibold text-rose-700"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
 
