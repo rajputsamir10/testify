@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { CheckCircle2, Loader2, X, Sparkles } from 'lucide-react'
+import { CheckCircle2, Loader2, X, Sparkles, Clock } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../api/adminAPI'
 import { godAPI } from '../api/godAPI'
@@ -253,8 +253,8 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                     <p className="mt-4 text-slate-600 leading-relaxed font-medium">{plan.description}</p>
                     {plan.name.toLowerCase() === 'enterprise' && (
                       <div className="mt-2 flex items-center gap-2 text-indigo-600 bg-indigo-50/50 p-2 rounded-lg border border-indigo-100">
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                        <span className="text-[10px] font-bold uppercase italic">Activates in 4-6 hours after payment</span>
+                        <Clock className="h-3.5 w-3.5" />
+                        <span className="text-[10px] font-bold uppercase italic tracking-tight">Activates within 4-6 hours after payment</span>
                       </div>
                     )}
 
