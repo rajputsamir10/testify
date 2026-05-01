@@ -559,6 +559,17 @@ def delete_org_user(current_user: CustomUser, user_id):
     if not user:
         raise NotFound("User not found.")
 
+    # Guard: An admin cannot remove themselves if they are the last admin of the organization
+    if current_user.id == user.id and user.role == 'admin' and current_user.role != 'god':
+        admin_count = CustomUser.objects.filter(
+            organization_id=user.organization_id, 
+            role='admin'
+        ).count()
+        if admin_count <= 1:
+            raise ValidationError({
+                "detail": "You cannot delete your own account because you are the only admin in this organization."
+            })
+
     user.delete()
 
 
