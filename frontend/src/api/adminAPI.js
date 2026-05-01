@@ -5,6 +5,7 @@ export const adminAPI = {
   updateOrganization: (payload) => api.put('/admin/organization/', payload),
   getOrganizationStats: () => api.get('/admin/organization/stats/'),
   getOrganizationPlan: () => api.get('/admin/organization/plan/'),
+  getPlanConfig: () => api.get('/admin/organization/plan/'),
 
   listUsers: () => api.get('/admin/users/'),
   createUser: (payload) => api.post('/admin/users/create/', payload),
@@ -27,6 +28,7 @@ export const adminAPI = {
   listTransactions: () => api.get('/god/admin/transactions/'),
   submitEnterpriseRequest: (payload) => api.post('/god/admin/enterprise-requests/', payload),
   listEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
+  getEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
   cancelEnterpriseRequest: (id) => api.patch(`/god/admin/enterprise-requests/${id}/`, { status: 'CANCELLED' }),
   listEnterpriseRequestMessages: (id) => api.get(`/god/admin/enterprise-requests/${id}/messages/`),
   sendEnterpriseRequestMessage: (id, message) => api.post(`/god/admin/enterprise-requests/${id}/messages/`, { message }),

@@ -19,6 +19,15 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
   const [contactEmail, setContactEmail] = useState('')
   const [showRequirementsForm, setShowRequirementsForm] = useState(false)
   const [isSubmittingRequirements, setIsSubmittingRequirements] = useState(false)
+  const pendingOrderKey = 'pending_order'
+
+  const savePendingOrder = (orderId) => {
+    if (!orderId) return
+    localStorage.setItem(pendingOrderKey, JSON.stringify({
+      orderId,
+      createdAt: Date.now(),
+    }))
+  }
 
   useEffect(() => {
     if (isOpen) {
@@ -64,9 +73,10 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
         selectedPlan, 
         window.location.origin + window.location.pathname
       )
-      const { payment_session_id } = sessionData
+      const { payment_session_id, order_id } = sessionData
       
       setPaymentSessionId(payment_session_id)
+      savePendingOrder(order_id)
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {

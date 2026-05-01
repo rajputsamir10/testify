@@ -48,6 +48,31 @@ function AdminDashboard() {
   const [chatMessages, setChatMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
+  const pendingOrderKey = 'pending_order'
+
+  const savePendingOrder = (orderId) => {
+    if (!orderId) return
+    localStorage.setItem(pendingOrderKey, JSON.stringify({
+      orderId,
+      createdAt: Date.now(),
+    }))
+  }
+
+  const loadPendingOrder = () => {
+    try {
+      const raw = localStorage.getItem(pendingOrderKey)
+      if (!raw) return null
+      const parsed = JSON.parse(raw)
+      if (!parsed?.orderId || !parsed?.createdAt) return null
+      return parsed
+    } catch {
+      return null
+    }
+  }
+
+  const clearPendingOrder = () => {
+    localStorage.removeItem(pendingOrderKey)
+  }
 
   const loadData = async () => {
     setLoading(true)
@@ -64,26 +89,26 @@ function AdminDashboard() {
       setOrg(orgData)
       setEnterpriseRequests(entReqs)
 
-      // Background Self-Healing: Check for any stuck pending transactions
+      // Verify only user-initiated pending orders (avoid auto-upgrading on refresh)
       if (planData.plan === 'free') {
-        const { data: txns } = await adminAPI.listTransactions()
-        const pendingTxn = txns.find(t => t.status === 'PENDING')
-        if (pendingTxn) {
-          console.log('Found pending transaction, verifying...', pendingTxn.order_id)
+        const pending = loadPendingOrder()
+        const isRecent = pending && (Date.now() - pending.createdAt) < 30 * 60 * 1000
+        if (pending?.orderId && isRecent) {
+          console.log('Verifying pending order...', pending.orderId)
           try {
-            const { data: vData } = await adminAPI.verifyPayment(pendingTxn.order_id)
+            const { data: vData } = await adminAPI.verifyPayment(pending.orderId)
             if (vData.status === 'SUCCESS') {
-              // If successful, reload once more to get new plan status
               const { data: newPlan } = await adminAPI.getOrganizationPlan()
               setPlan(newPlan)
               if (newPlan.plan !== 'free') {
                 toast.success(`Plan upgraded to ${newPlan.plan}!`)
               }
-            } else {
-               console.log(`Self-healing: Transaction ${pendingTxn.order_id} still ${vData.status}`)
+              clearPendingOrder()
+            } else if (vData.status === 'FAILED') {
+              clearPendingOrder()
             }
           } catch (vErr) {
-            console.error('Self-healing verification failed:', vErr)
+            console.error('Pending order verification failed:', vErr)
           }
         }
       }
@@ -102,6 +127,7 @@ function AdminDashboard() {
         toast.success(`Payment verified! Your ${data.plan} plan is now active.`)
         setPayingRequestId(null)
         setPendingOrderId(null)
+        clearPendingOrder()
         // Refresh local data immediately
         const [planRes, entRes] = await Promise.all([
           adminAPI.getPlanConfig(),
@@ -118,6 +144,7 @@ function AdminDashboard() {
         toast.error("Payment verification failed or cancelled.")
         setPayingRequestId(null)
         setPendingOrderId(null)
+        clearPendingOrder()
       }
     } catch (error) {
       console.error('Verification error', error)
@@ -134,6 +161,7 @@ function AdminDashboard() {
       const orderId = urlParams.get('order_id')
       
       if (orderId) {
+        savePendingOrder(orderId)
         setLoading(true)
         const toastId = toast.loading('Verifying your upgrade...')
         try {
@@ -147,6 +175,7 @@ function AdminDashboard() {
             })
             // Remove order_id from URL without reloading
             window.history.replaceState({}, document.title, window.location.pathname)
+            clearPendingOrder()
             
             // Add a small delay to ensure backend has fully committed the plan change
             setTimeout(async () => {
@@ -217,6 +246,7 @@ function AdminDashboard() {
       )
       const { payment_session_id, order_id } = sessionData
       setPendingOrderId(order_id)
+      savePendingOrder(order_id)
 
       // 2. Initialize Cashfree
       if (!window.Cashfree) {
