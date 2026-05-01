@@ -1982,25 +1982,15 @@ function GodModeDashboard() {
                           </div>
                         )}
 
-                        {/* Final Fulfillment */}
-                        {(req.status === 'PAID') && (
+                        {/* Auto-fulfilled - no actions needed */}
+                        {req.status === 'PAID' && (
                           <div className="flex gap-1">
-                            <button 
-                              className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
-                              onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
-                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                            >
-                              Fulfill & Upgrade
-                            </button>
-                            {req.status !== 'FULFILLED' && (
-                              <button 
-                                className="god-mode-btn px-2 py-1 text-[10px]"
-                                onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
-                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
-                              >
-                                Reject
-                              </button>
-                            )}
+                            <span className="text-[10px] font-bold text-emerald-600 italic">Processing Auto-Upgrade...</span>
+                          </div>
+                        )}
+                        {req.status === 'FULFILLED' && (
+                          <div className="flex gap-1">
+                            <span className="text-[10px] font-bold text-emerald-600 italic">Plan Active</span>
                           </div>
                         )}
                       </div>
