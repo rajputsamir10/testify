@@ -28,6 +28,7 @@ function ExamInterface() {
   const [runningByAnswer, setRunningByAnswer] = useState({})
   const [lockOverlayMessage, setLockOverlayMessage] = useState('')
   const [redirectScheduled, setRedirectScheduled] = useState(false)
+  const [isFullScreenActive, setIsFullScreenActive] = useState(false)
 
   const { answers, hydrate, updateAnswer } = useAnswerAutoSave(attemptId)
 
@@ -90,6 +91,37 @@ function ExamInterface() {
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
   const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
   const violationCount = Math.max(violations, cameraViolations)
+
+  useEffect(() => {
+    const checkFS = () => {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement)
+      setIsFullScreenActive(active)
+    }
+    checkFS()
+    document.addEventListener('fullscreenchange', checkFS)
+    document.addEventListener('webkitfullscreenchange', checkFS)
+    document.addEventListener('mozfullscreenchange', checkFS)
+    document.addEventListener('MSFullscreenChange', checkFS)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', checkFS)
+      document.removeEventListener('webkitfullscreenchange', checkFS)
+      document.removeEventListener('mozfullscreenchange', checkFS)
+      document.removeEventListener('MSFullscreenChange', checkFS)
+    }
+  }, [])
+
+  const handleManualFullScreen = async () => {
+    try {
+      const docElm = document.documentElement
+      if (docElm.requestFullscreen) await docElm.requestFullscreen()
+      else if (docElm.mozRequestFullScreen) await docElm.mozRequestFullScreen()
+      else if (docElm.webkitRequestFullScreen) await docElm.webkitRequestFullScreen()
+      else if (docElm.msRequestFullscreen) await docElm.msRequestFullscreen()
+    } catch {
+      toast.error('Failed to enter secure mode.')
+    }
+  }
 
   useEffect(() => {
     if (!attemptId) {
@@ -269,6 +301,49 @@ function ExamInterface() {
 
   if (loading || timer.loading) {
     return <LoadingSpinner text="Preparing exam interface" />
+  }
+
+  if (!isFullScreenActive && !redirectScheduled) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
+        <div className="max-w-md space-y-5">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-teal-500/10 text-teal-400">
+            <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold">Secure Exam Mode Required</h2>
+            <p className="text-sm text-slate-400">
+              To ensure integrity, you must be in full-screen mode. Switching tabs or exiting full-screen will be recorded as a violation.
+            </p>
+          </div>
+          <button
+            onClick={handleManualFullScreen}
+            className="w-full rounded-xl bg-teal-600 py-3 text-lg font-bold transition-all hover:bg-teal-500 hover:shadow-lg active:scale-95"
+          >
+            Enter Secure Mode & Start
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (lockOverlayMessage) {
+    return (
+      <div className="fixed inset-0 z-[101] flex flex-col items-center justify-center bg-slate-900/95 p-6 text-center text-white backdrop-blur-sm">
+        <div className="max-w-md space-y-4">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-500/20 text-rose-500">
+            <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold">Exam Locked</h2>
+          <p className="text-slate-400">{lockOverlayMessage}</p>
+          <p className="text-xs text-slate-500">Redirecting to dashboard...</p>
+        </div>
+      </div>
+    )
   }
 
   return (

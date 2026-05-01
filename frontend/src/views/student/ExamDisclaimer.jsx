@@ -117,10 +117,7 @@ function ExamDisclaimer() {
         throw new Error('Missing attempt id')
       }
 
-      const attemptUrl = `/student/exams/${exam.id}/attempt?attemptId=${attemptId}`
-      window.open(attemptUrl, '_blank', 'noopener,noreferrer')
-      // Redirect the current tab back to the exams list to prevent multiple starts
-      router.replace('/student/exams')
+      router.replace(`/student/exams/${exam.id}/attempt?attemptId=${attemptId}`)
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to start exam'))
     } finally {
