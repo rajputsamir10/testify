@@ -259,6 +259,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
   const isHydratedRef = useRef(false)
   const saveTimerRef = useRef(null)
   const questionRefs = useRef({})
+  const saveInProgressRef = useRef(false)
 
   const totalMarks = useMemo(
     () => questions.reduce((sum, question) => sum + (Number(question?.marks) || 0), 0),
@@ -308,6 +309,10 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
 
   const saveDraft = useCallback(
     async ({ silent = false, requireAllValid = false } = {}) => {
+      if (saveInProgressRef.current) {
+        return { ok: false }
+      }
+
       const snapshot = getValues('questions') || []
 
       if (snapshot.length === 0) {
@@ -318,6 +323,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
       }
 
       setSaving(true)
+      saveInProgressRef.current = true
 
       let firstError = ''
 
@@ -347,6 +353,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
       }
 
       setSaving(false)
+      saveInProgressRef.current = false
 
       if (firstError) {
         if (!silent) {
@@ -485,15 +492,10 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
               <p className="mt-1 text-xs text-slate-500">Last saved: {lastSavedAt.toLocaleTimeString()}</p>
             )}
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => void saveDraft({ silent: false })}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
-              disabled={saving}
-            >
-              {saving ? 'Saving...' : 'Save Draft'}
-            </button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">
+              {saving ? 'Auto-saving...' : 'Auto-save on'}
+            </span>
           </div>
         </div>
       </div>
