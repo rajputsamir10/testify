@@ -7,7 +7,8 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
   const [isLocked, setIsLocked] = useState(false)
   const debounceRef = useRef(null)
   const processingRef = useRef(false)
-  // Store latest values in refs so the effect never needs to re-run
+
+  // Store latest values in refs so the main effect never needs to re-run on state changes
   const isLockedRef = useRef(false)
   const onAutoSubmitRef = useRef(onAutoSubmit)
 
@@ -21,7 +22,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
     }
 
     const reportViolation = async () => {
-      // Use ref — not state — to avoid re-registering listeners
+      // Use ref — not state — to avoid re-registering listeners on every render
       if (processingRef.current || isLockedRef.current) {
         return
       }
@@ -36,7 +37,6 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
           setIsLocked(true)
           isLockedRef.current = true
 
-          // Keep endpoint behavior explicit from client side as a hard enforcement signal.
           try {
             await studentAPI.autoSubmitAttempt(attemptId)
           } catch {
@@ -68,7 +68,6 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       if (debounceRef.current) {
         window.clearTimeout(debounceRef.current)
       }
-
       debounceRef.current = window.setTimeout(() => {
         void reportViolation()
       }, 300)
@@ -84,13 +83,22 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       scheduleViolation()
     }
 
-    // Only block clipboard actions outside of text inputs/textareas so students can type freely
-    const preventClipboardOrMenu = (event) => {
-      const tag = (event.target?.tagName || '').toLowerCase()
-      if (tag === 'textarea' || tag === 'input') return
+    // RIGHT-CLICK: blocked everywhere — no exceptions
+    const blockContextMenu = (event) => {
       event.preventDefault()
     }
 
+    // COPY & CUT: blocked everywhere — students cannot copy question text
+    const blockCopyCut = (event) => {
+      event.preventDefault()
+    }
+
+    // PASTE: blocked everywhere — students must type manually, no pasting allowed
+    const blockPaste = (event) => {
+      event.preventDefault()
+    }
+
+    // KEYBOARD SHORTCUTS: block dev-tool shortcuts everywhere
     const preventRestrictedKeys = (event) => {
       const key = String(event.key || '').toLowerCase()
       const ctrlShiftI = event.ctrlKey && event.shiftKey && key === 'i'
@@ -106,19 +114,19 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('blur', onWindowBlur)
-    document.addEventListener('contextmenu', preventClipboardOrMenu)
-    document.addEventListener('copy', preventClipboardOrMenu)
-    document.addEventListener('paste', preventClipboardOrMenu)
-    document.addEventListener('cut', preventClipboardOrMenu)
+    document.addEventListener('contextmenu', blockContextMenu)
+    document.addEventListener('copy', blockCopyCut)
+    document.addEventListener('cut', blockCopyCut)
+    document.addEventListener('paste', blockPaste)
     document.addEventListener('keydown', preventRestrictedKeys)
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('blur', onWindowBlur)
-      document.removeEventListener('contextmenu', preventClipboardOrMenu)
-      document.removeEventListener('copy', preventClipboardOrMenu)
-      document.removeEventListener('paste', preventClipboardOrMenu)
-      document.removeEventListener('cut', preventClipboardOrMenu)
+      document.removeEventListener('contextmenu', blockContextMenu)
+      document.removeEventListener('copy', blockCopyCut)
+      document.removeEventListener('cut', blockCopyCut)
+      document.removeEventListener('paste', blockPaste)
       document.removeEventListener('keydown', preventRestrictedKeys)
 
       if (debounceRef.current) {
