@@ -528,7 +528,8 @@ function AdminDashboard() {
                     && req.status === 'PAYMENT_PENDING'
                   const showActivationNote = req.status === 'PAID'
                   const showActions = !['PAID', 'FULFILLED'].includes(req.status)
-                  const showPayButtons = showActions && !hasPendingEnterpriseOrder && payingRequestId !== req.id
+                  const isPaymentPending = req.status === 'PAYMENT_PENDING'
+                  const showPayButtons = showActions && !hasPendingEnterpriseOrder && (!isPaymentPending || payingRequestId !== req.id)
                   return (
                   <div key={req.id} className="rounded-xl border border-slate-200 p-3 bg-white/50 backdrop-blur-sm">
                       <div className="flex justify-between items-start">
@@ -588,7 +589,7 @@ function AdminDashboard() {
                               Cancel
                             </button>
                           </div>
-                        ) : showActions && (
+                        ) : showActions && isPaymentPending && payingRequestId === req.id && (
                           <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
