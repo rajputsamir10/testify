@@ -6,8 +6,7 @@ import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
 import { authAPI } from '../../api/authAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import ThemeToggleButton from '../../components/ThemeToggleButton'
-import { Building2 } from 'lucide-react'
+import { Building2, Pencil, UserRoundCog, Save, X } from 'lucide-react'
 import {
   AccountDetailsCard,
   AppearanceCard,
@@ -25,6 +24,8 @@ function OrganizationSettings() {
   const [loading, setLoading] = useState(true)
   const [meta, setMeta] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  const [isEditingOrg, setIsEditingOrg] = useState(false)
 
   // 2FA States
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false)
@@ -41,6 +42,13 @@ function OrganizationSettings() {
       name: '',
       email: '',
     },
+  })
+
+  const profileForm = useForm({
+    defaultValues: {
+      full_name: '',
+      email: '',
+    }
   })
 
   const passwordForm = useForm({
@@ -77,24 +85,40 @@ function OrganizationSettings() {
         name: org.name || '',
         email: org.email || '',
       })
+      profileForm.reset({
+        full_name: me.full_name || '',
+        email: me.email || '',
+      })
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load organization settings'))
     } finally {
       setLoading(false)
     }
-  }, [orgForm])
+  }, [orgForm, profileForm])
 
   useEffect(() => {
     loadData()
   }, [loadData])
 
-  const onSubmit = async (values) => {
+  const onSubmitOrg = async (values) => {
     try {
       await adminAPI.updateOrganization(values)
       toast.success('Organization updated')
+      setIsEditingOrg(false)
       await loadData()
     } catch (error) {
       toast.error(getErrorMessage(error, 'Failed to update organization'))
+    }
+  }
+
+  const onSubmitProfile = async (values) => {
+    try {
+      await authAPI.updateProfile(values)
+      toast.success('Profile updated')
+      setIsEditingProfile(false)
+      await loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to update profile'))
     }
   }
 
@@ -166,53 +190,128 @@ function OrganizationSettings() {
 
       <ProfileTwoColumnLayout>
         <AccountDetailsCard
+          headerAction={
+            <button 
+              type="button" 
+              onClick={() => setIsEditingProfile(!isEditingProfile)}
+              className="flex items-center gap-1.5 text-sm font-bold text-[#4a40e0] transition-colors hover:text-[#3d30d4]"
+            >
+              {isEditingProfile ? <><X className="h-4 w-4"/> Cancel</> : <><Pencil className="h-3.5 w-3.5"/> Edit Profile</>}
+            </button>
+          }
           footer={
             <div className="mt-8 space-y-4 border-t border-slate-200/70 pt-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-[#242f41]">
                   <Building2 className="h-4 w-4 text-[#4a40e0]" />
                   <p className="text-sm font-bold">Organization Settings</p>
+                  <button 
+                    onClick={() => setIsEditingOrg(!isEditingOrg)}
+                    className="ml-1 rounded-full p-1.5 transition-colors hover:bg-indigo-50 text-slate-400 hover:text-[#4a40e0]"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="chip">Plan: {meta?.plan || 'free'}</span>
+                  <span className="chip capitalize">Plan: {meta?.plan || 'free'}</span>
                   <span className="chip">{meta?.is_active ? 'Active' : 'Suspended'}</span>
+                  {meta?.plan_expires_at && (
+                    <span className="chip bg-amber-50 text-amber-700 border-amber-200">
+                      Expires: {new Date(meta.plan_expires_at).toLocaleDateString('en-GB')}
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <form className="grid gap-3 md:max-w-xl" onSubmit={orgForm.handleSubmit(onSubmit)}>
-                <label className="text-sm font-semibold text-slate-700">
-                  Organization name
-                  <input
-                    className="mt-1 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2.5 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
-                    {...orgForm.register('name', { required: true })}
-                  />
-                </label>
+              {isEditingOrg ? (
+                <form className="grid gap-3 md:max-w-xl" onSubmit={orgForm.handleSubmit(onSubmitOrg)}>
+                  <label className="text-sm font-semibold text-slate-700">
+                    Organization name
+                    <input
+                      className="mt-1 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2.5 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      {...orgForm.register('name', { required: true })}
+                    />
+                  </label>
 
-                <label className="text-sm font-semibold text-slate-700">
-                  Organization email
-                  <input
-                    type="email"
-                    className="mt-1 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2.5 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
-                    {...orgForm.register('email', { required: true })}
-                  />
-                </label>
+                  <label className="text-sm font-semibold text-slate-700">
+                    Organization email
+                    <input
+                      type="email"
+                      className="mt-1 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2.5 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      {...orgForm.register('email', { required: true })}
+                    />
+                  </label>
 
-                <button
-                  type="submit"
-                  className="mt-2 w-fit rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#7d7bf0] px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_22px_-14px_rgba(74,64,224,0.9)] transition-all hover:brightness-105"
-                >
-                  Save changes
-                </button>
-              </form>
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#7d7bf0] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:brightness-105"
+                    >
+                      <Save className="h-4 w-4"/> Save Organization
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingOrg(false)}
+                      className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Official Name</p>
+                    <p className="text-base font-bold text-slate-900">{orgForm.getValues('name')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Official Email</p>
+                    <p className="text-base font-bold text-slate-900">{orgForm.getValues('email')}</p>
+                  </div>
+                </div>
+              )}
             </div>
           }
         >
-          <ProfileDetailsGrid>
-            <ProfileDetailField label="Full Name" value={profile?.full_name || '-'} prominent />
-            <ProfileDetailField label="Email Address" value={profile?.email || '-'} valueClassName="leading-tight" />
-            <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
-            <ProfileDetailField label="Organization" value={orgForm.watch('name') || '-'} />
-          </ProfileDetailsGrid>
+          <form onSubmit={profileForm.handleSubmit(onSubmitProfile)}>
+            <ProfileDetailsGrid>
+              <ProfileDetailField 
+                label="Full Name" 
+                value={isEditingProfile ? (
+                  <input 
+                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2 text-sm font-bold text-[#242f41] outline-none focus:bg-white focus:ring-2 focus:ring-[#4a40e0]/20"
+                    {...profileForm.register('full_name', { required: true })}
+                  />
+                ) : (profile?.full_name || '-')} 
+                prominent 
+              />
+              <ProfileDetailField 
+                label="Email Address" 
+                value={profile?.email || '-'} 
+                valueClassName="leading-tight" 
+              />
+              <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
+              <ProfileDetailField label="Organization" value={orgForm.watch('name') || '-'} />
+            </ProfileDetailsGrid>
+            
+            {isEditingProfile && (
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 rounded-xl bg-[#4a40e0] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#3d30d4]"
+                >
+                  <Save className="h-4 w-4"/> Update Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfile(false)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </form>
         </AccountDetailsCard>
 
         <SecurityCard

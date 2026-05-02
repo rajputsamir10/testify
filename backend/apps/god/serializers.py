@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.conf import settings
 
 from apps.accounts.models import CustomUser
 from apps.god.models import (
@@ -8,6 +9,9 @@ from apps.god.models import (
     GodModePlan,
     GodModeSetting,
     GodModeTransaction,
+    EnterpriseRequest,
+    GodModePlanChange,
+    EnterpriseRequestMessage,
 )
 from apps.organizations.models import Organization
 
@@ -15,12 +19,12 @@ from apps.organizations.models import Organization
 class GodOrganizationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Organization
-        fields = ["id", "name", "slug", "email", "logo", "plan", "is_active", "created_at"]
+        fields = ["id", "name", "slug", "email", "logo", "plan", "plan_expires_at", "is_active", "custom_limits", "created_at"]
         read_only_fields = ["id", "slug", "created_at"]
 
 
 class GodUserSerializer(serializers.ModelSerializer):
-    organization_name = serializers.CharField(source="organization.name", read_only=True)
+    organization_name = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomUser
@@ -40,6 +44,9 @@ class GodUserSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["id", "created_at"]
+
+    def get_organization_name(self, obj):
+        return obj.organization.name if obj.organization else None
 
 
 class GodUserCreateSerializer(serializers.Serializer):
@@ -227,24 +234,73 @@ class GodModeSettingsPatchSerializer(serializers.Serializer):
     safe_mode_reset = serializers.BooleanField(required=False)
 
 
-class GodModePlanUpgradeSerializer(serializers.Serializer):
-    id = serializers.UUIDField(required=False)
-    organization_id = serializers.UUIDField()
-    organization_name = serializers.CharField(required=False)
-    old_plan = serializers.CharField()
-    new_plan = serializers.CharField()
-    status = serializers.CharField(required=False, default="completed")
-    created_at = serializers.DateTimeField(required=False)
+class GodModePlanUpgradeSerializer(serializers.ModelSerializer):
+    organization_name = serializers.CharField(source="organization.name", read_only=True)
+
+    class Meta:
+        model = GodModePlanChange
+        fields = ["id", "organization", "organization_name", "old_plan", "new_plan", "reason", "created_at"]
 
 
 class GodModePlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = GodModePlan
         fields = "__all__"
+
+
+class GodModeEnterpriseRequestSerializer(serializers.ModelSerializer):
+    organization_name = serializers.CharField(source="organization.name", read_only=True)
+    requested_by_email = serializers.CharField(source="requested_by.email", read_only=True)
+
+    class Meta:
+        model = EnterpriseRequest
+        fields = [
+            "id",
+            "organization",
+            "organization_name",
+            "requested_by",
+            "requested_by_email",
+            "requirements",
+            "contact_email",
+            "status",
+            "quoted_price",
+            "max_admins",
+            "max_teachers",
+            "max_students",
+            "max_exams",
+            "custom_features",
+            "duration_days",
+            "admin_notes",
+            "created_at",
+            "updated_at",
+        ]
+
+
 class GodModeTransactionSerializer(serializers.ModelSerializer):
     organization_name = serializers.CharField(source="organization.name", read_only=True)
-    user_email = serializers.CharField(source="user.email", read_only=True)
+    user_email = serializers.SerializerMethodField()
 
     class Meta:
         model = GodModeTransaction
-        fields = "__all__"
+        fields = ["id", "order_id", "organization", "organization_name", "user", "user_email", "amount", "plan_name", "status", "created_at", "details"]
+
+    def get_user_email(self, obj):
+        return obj.user.email if obj.user else None
+
+
+class EnterpriseRequestMessageSerializer(serializers.ModelSerializer):
+    sender_email = serializers.CharField(source="sender.email", read_only=True)
+    sender_role = serializers.CharField(source="sender.role", read_only=True)
+
+    class Meta:
+        model = EnterpriseRequestMessage
+        fields = [
+            "id",
+            "request",
+            "sender",
+            "sender_email",
+            "sender_role",
+            "message",
+            "created_at",
+        ]
+        read_only_fields = ["id", "sender", "request", "created_at"]

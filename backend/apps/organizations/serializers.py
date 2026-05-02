@@ -13,6 +13,7 @@ class OrganizationSerializer(serializers.ModelSerializer):
             "email",
             "logo",
             "plan",
+            "plan_expires_at",
             "is_active",
             "created_at",
         ]
@@ -22,4 +23,4 @@ class OrganizationSerializer(serializers.ModelSerializer):
 class OrganizationPlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = Organization
-        fields = ["id", "name", "plan", "is_active"]
+        fields = ["id", "name", "plan", "plan_expires_at", "is_active"]

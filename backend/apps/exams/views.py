@@ -14,7 +14,7 @@ from apps.exams.serializers import (
     TeacherProfileSerializer,
 )
 from apps.questions.serializers import QuestionSerializer
-from utils.permissions import IsTeacher
+from utils.permissions import IsTeacher, IsAdminOrTeacher
 
 
 class TeacherDepartmentsView(APIView):
@@ -57,7 +57,7 @@ class TeacherCoursesView(APIView):
 
 
 class TeacherExamListCreateView(APIView):
-    permission_classes = [IsTeacher]
+    permission_classes = [IsAdminOrTeacher]
 
     def get(self, request):
         exams = services.list_exams(request.user)
@@ -71,7 +71,7 @@ class TeacherExamListCreateView(APIView):
 
 
 class TeacherExamDetailView(APIView):
-    permission_classes = [IsTeacher]
+    permission_classes = [IsAdminOrTeacher]
 
     def put(self, request, exam_id):
         exam = services.update_exam(request.user, exam_id, request.data)

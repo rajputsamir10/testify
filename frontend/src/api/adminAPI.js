@@ -5,7 +5,7 @@ export const adminAPI = {
   updateOrganization: (payload) => api.put('/admin/organization/', payload),
   getOrganizationStats: () => api.get('/admin/organization/stats/'),
   getOrganizationPlan: () => api.get('/admin/organization/plan/'),
-  upgradePlan: (plan) => api.post('/admin/organization/plan/upgrade/', { plan }),
+  getPlanConfig: () => api.get('/admin/organization/plan/'),
 
   listUsers: () => api.get('/admin/users/'),
   createUser: (payload) => api.post('/admin/users/create/', payload),
@@ -23,7 +23,16 @@ export const adminAPI = {
 
   // Payments
   getPaymentConfig: () => api.get('/god/payments/config/'),
-  createPaymentSession: (planName, returnUrl) => api.post('/god/payments/create-session/', { plan_name: planName, return_url: returnUrl }),
+  createPaymentSession: (planName, returnUrl, enterpriseId = null) => api.post('/god/payments/create-session/', { plan_name: planName, return_url: returnUrl, enterprise_id: enterpriseId }),
   verifyPayment: (orderId) => api.post('/god/payments/verify/', { order_id: orderId }),
-  listTransactions: () => api.get('/god/organization/transactions/'),
+  listTransactions: () => api.get('/god/admin/transactions/'),
+  submitEnterpriseRequest: (payload) => api.post('/god/admin/enterprise-requests/', payload),
+  listEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
+  getEnterpriseRequests: () => api.get('/god/admin/enterprise-requests/'),
+  cancelEnterpriseRequest: (id) => api.patch(`/god/admin/enterprise-requests/${id}/`, { status: 'CANCELLED' }),
+  listEnterpriseRequestMessages: (id) => api.get(`/god/admin/enterprise-requests/${id}/messages/`),
+  sendEnterpriseRequestMessage: (id, message) => api.post(`/god/admin/enterprise-requests/${id}/messages/`, { message }),
+  
+  listExams: () => api.get('/teacher/exams/'),
+  deleteExam: (id) => api.delete(`/teacher/exams/${id}/`),
 }

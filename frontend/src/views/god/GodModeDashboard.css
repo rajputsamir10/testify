@@ -114,6 +114,41 @@ html.theme-dark .god-mode-root {
   padding: 0.2rem 0.08rem 0.6rem;
 }
 
+@media (min-width: 1025px) {
+  .god-mode-main-layout {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .god-mode-sidebar {
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .god-mode-sidebar .god-mode-nav-link {
+    width: 100%;
+    border-radius: 0.8rem;
+    padding: 0.7rem 1rem;
+    justify-content: flex-start;
+  }
+
+  .god-mode-content-area {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .god-mode-nav-strip {
+    display: none; /* Hide the horizontal strip on desktop if we use the sidebar */
+  }
+}
+
 .god-mode-nav-link {
   display: inline-flex;
   align-items: center;
@@ -131,6 +166,19 @@ html.theme-dark .god-mode-root {
 .god-mode-nav-link:hover {
   color: var(--gm-primary-strong);
   border-color: rgba(11, 135, 147, 0.45);
+}
+
+.god-mode-nav-link.active {
+  background: var(--gm-primary);
+  color: #fff;
+  border-color: var(--gm-primary-strong);
+  box-shadow: 0 4px 12px -4px var(--gm-primary);
+}
+
+html.theme-dark .god-mode-nav-link.active {
+  color: #0c1a2d;
+  background: var(--gm-primary);
+  font-weight: 800;
 }
 
 .god-mode-overview-grid {

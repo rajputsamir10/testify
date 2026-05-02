@@ -147,7 +147,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = env("TIME_ZONE", default="UTC")
+TIME_ZONE = env("TIME_ZONE", default="Asia/Kolkata")
 USE_I18N = True
 USE_TZ = True
 
@@ -161,7 +161,7 @@ STATICFILES_DIRS = []
 static_dir = BASE_DIR / "static"
 if static_dir.exists():
     STATICFILES_DIRS.append(static_dir)
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
 # Authentication
 AUTH_USER_MODEL = "accounts.CustomUser"
@@ -181,14 +181,18 @@ ONLINECOMPILER_API_URL = env("ONLINECOMPILER_API_URL", default="https://api.onli
 ONLINECOMPILER_API_KEY = env("ONLINECOMPILER_API_KEY", default="")
 
 # Gemini playground generation API
-GEMINI_API_URL = env("GEMINI_API_URL", default="https://generativelanguage.googleapis.com")
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-1.5-flash")
 
+# GitHub Models API (for GPT-4o)
+GITHUB_TOKEN = env("GITHUB_TOKEN", default="")
+GITHUB_MODELS_URL = env("GITHUB_MODELS_URL", default="https://models.inference.ai.azure.com")
+GITHUB_MODELS = env.list("GITHUB_MODELS", default=["gpt-4o", "gpt-4o-mini", "gpt-5", "grok-3", "meta-llama-3.1-70b-instruct"])
+
 # Student playground safety limits
-PLAYGROUND_DEFAULT_QUESTION_COUNT = env("PLAYGROUND_DEFAULT_QUESTION_COUNT")
-PLAYGROUND_MAX_QUESTION_COUNT = env("PLAYGROUND_MAX_QUESTION_COUNT")
-PLAYGROUND_GENERATE_TIMEOUT_SECONDS = env("PLAYGROUND_GENERATE_TIMEOUT_SECONDS")
+PLAYGROUND_DEFAULT_QUESTION_COUNT = env("PLAYGROUND_DEFAULT_QUESTION_COUNT", default=5)
+PLAYGROUND_MAX_QUESTION_COUNT = env("PLAYGROUND_MAX_QUESTION_COUNT", default=20)
+PLAYGROUND_GENERATE_TIMEOUT_SECONDS = env("PLAYGROUND_GENERATE_TIMEOUT_SECONDS", default=120)
 PLAYGROUND_STUDENT_RATE_LIMIT = env("PLAYGROUND_STUDENT_RATE_LIMIT", default="3/m")
 PLAYGROUND_IP_RATE_LIMIT = env("PLAYGROUND_IP_RATE_LIMIT", default="20/m")
 GOD_MODE_AUTHORIZED_TESTERS = env.list("GOD_MODE_AUTHORIZED_TESTERS", default=[])

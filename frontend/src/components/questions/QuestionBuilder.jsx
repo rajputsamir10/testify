@@ -259,6 +259,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
   const isHydratedRef = useRef(false)
   const saveTimerRef = useRef(null)
   const questionRefs = useRef({})
+  const saveInProgressRef = useRef(false)
 
   const totalMarks = useMemo(
     () => questions.reduce((sum, question) => sum + (Number(question?.marks) || 0), 0),
@@ -308,6 +309,10 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
 
   const saveDraft = useCallback(
     async ({ silent = false, requireAllValid = false } = {}) => {
+      if (saveInProgressRef.current) {
+        return { ok: false }
+      }
+
       const snapshot = getValues('questions') || []
 
       if (snapshot.length === 0) {
@@ -318,6 +323,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
       }
 
       setSaving(true)
+      saveInProgressRef.current = true
 
       let firstError = ''
 
@@ -347,6 +353,7 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
       }
 
       setSaving(false)
+      saveInProgressRef.current = false
 
       if (firstError) {
         if (!silent) {
@@ -485,24 +492,10 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
               <p className="mt-1 text-xs text-slate-500">Last saved: {lastSavedAt.toLocaleTimeString()}</p>
             )}
           </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => void saveDraft({ silent: false })}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
-              disabled={saving}
-            >
-              Save Draft
-            </button>
-            <button
-              type="button"
-              onClick={onPublish}
-              className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white"
-              disabled={saving}
-            >
-              Publish Exam
-            </button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">
+              {saving ? 'Auto-saving...' : 'Auto-save on'}
+            </span>
           </div>
         </div>
       </div>
@@ -528,17 +521,31 @@ function QuestionBuilder({ examId, examTitle, onPublished }) {
         ))}
       </div>
 
-      <div className="pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200">
         <button
           type="button"
           onClick={() => {
             append(makeBlankQuestion())
             focusQuestion(fields.length)
           }}
-          className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
+          className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
         >
-          Add Question
+          Add Another Question
         </button>
+
+        <div className="flex items-center gap-3">
+          {lastSavedAt && (
+            <span className="text-xs text-slate-400">Auto-saved at {lastSavedAt.toLocaleTimeString()}</span>
+          )}
+          <button
+            type="button"
+            onClick={onPublish}
+            className="rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-teal-500 transition-all active:scale-95"
+            disabled={saving}
+          >
+            Final Step: Publish Exam
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -121,42 +121,25 @@ class GodModeSetting(models.Model):
         return self.key
 
 
-class GodModePlanChange(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    organization = models.ForeignKey(
-        "organizations.Organization",
-        on_delete=models.CASCADE,
-        related_name="plan_changes",
-    )
-    old_plan = models.CharField(max_length=20)
-    new_plan = models.CharField(max_length=20)
-    changed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="god_mode_plan_changes",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
-
-
 class GodModePlan(models.Model):
     PLAN_CHOICES = [
         ("free", "Free"),
         ("pro", "Pro"),
         ("enterprise", "Enterprise"),
     ]
+    PERIOD_CHOICES = [
+        ("monthly", "Monthly"),
+        ("yearly", "Yearly"),
+        ("forever", "Forever"),
+    ]
     name = models.CharField(max_length=20, choices=PLAN_CHOICES, unique=True)
     price_inr = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     period = models.CharField(max_length=50, default="Forever")
+    period_type = models.CharField(max_length=20, choices=PERIOD_CHOICES, default="forever")
+    duration_days = models.IntegerField(default=30, help_text="Number of days the plan is valid for")
     description = models.TextField(blank=True)
     features = models.JSONField(default=list)
+    limits = models.JSONField(default=dict, help_text="Specific resource limits (e.g. max_users, max_exams)")
     is_featured = models.BooleanField(default=False)
     cta_text = models.CharField(max_length=50, default="Get Started")
     updated_at = models.DateTimeField(auto_now=True)
@@ -166,6 +149,8 @@ class GodModePlan(models.Model):
 
     def __str__(self):
         return f"{self.get_name_display()} - ₹{self.price_inr}"
+
+
 class GodModeTransaction(models.Model):
     STATUS_CHOICES = [
         ("SUCCESS", "Success"),
@@ -186,3 +171,74 @@ class GodModeTransaction(models.Model):
 
     def __str__(self):
         return f"{self.order_id} - {self.organization.name} ({self.status})"
+
+
+class GodModePlanChange(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="plan_changes")
+    old_plan = models.CharField(max_length=50)
+    new_plan = models.CharField(max_length=50)
+    reason = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "God Mode Plan Change"
+        verbose_name_plural = "God Mode Plan Changes"
+
+    def __str__(self):
+        return f"{self.organization.name}: {self.old_plan} -> {self.new_plan}"
+
+
+class EnterpriseRequest(models.Model):
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("QUOTED", "Quoted"),
+        ("NEGOTIATING", "Negotiating"),
+        ("PAYMENT_PENDING", "Payment Pending"),
+        ("PAID", "Paid"),
+        ("FULFILLED", "Fulfilled"),
+        ("REJECTED", "Rejected"),
+        ("CANCELLED", "Cancelled"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="enterprise_requests")
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="submitted_enterprise_requests")
+    requirements = models.TextField(help_text="Detailed requirements for the custom plan")
+    contact_email = models.EmailField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
+    quoted_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    
+    # Custom Limits for Enterprise
+    max_admins = models.IntegerField(default=5)
+    max_teachers = models.IntegerField(default=50)
+    max_students = models.IntegerField(default=500)
+    max_exams = models.IntegerField(default=100)
+    custom_features = models.JSONField(default=dict, blank=True)
+    duration_days = models.IntegerField(default=30, help_text="Duration of the plan in days once fulfilled")
+
+    admin_notes = models.TextField(blank=True, null=True, help_text="Notes from God regarding this request")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Enterprise Request"
+        verbose_name_plural = "Enterprise Requests"
+
+
+class EnterpriseRequestMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    request = models.ForeignKey(EnterpriseRequest, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="enterprise_messages")
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Enterprise Request Message"
+        verbose_name_plural = "Enterprise Request Messages"
+
+    def __str__(self):
+        return f"Msg by {self.sender.email} on {self.request.id}"

@@ -8,13 +8,22 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
   const debounceRef = useRef(null)
   const processingRef = useRef(false)
 
+  // Store latest values in refs so the main effect never needs to re-run on state changes
+  const isLockedRef = useRef(false)
+  const onAutoSubmitRef = useRef(onAutoSubmit)
+
+  // Keep refs in sync without causing effect re-runs
+  useEffect(() => { onAutoSubmitRef.current = onAutoSubmit }, [onAutoSubmit])
+  useEffect(() => { isLockedRef.current = isLocked }, [isLocked])
+
   useEffect(() => {
     if (!active || !attemptId) {
       return undefined
     }
 
     const reportViolation = async () => {
-      if (processingRef.current || isLocked) {
+      // Use ref — not state — to avoid re-registering listeners on every render
+      if (processingRef.current || isLockedRef.current) {
         return
       }
 
@@ -26,8 +35,8 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
         if (data?.auto_submitted) {
           setIsLocked(true)
+          isLockedRef.current = true
 
-          // Keep endpoint behavior explicit from client side as a hard enforcement signal.
           try {
             await studentAPI.autoSubmitAttempt(attemptId)
           } catch {
@@ -38,7 +47,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
             autoClose: false,
             closeOnClick: false,
           })
-          onAutoSubmit?.('tab_violation')
+          onAutoSubmitRef.current?.('tab_violation')
           return
         }
 
@@ -59,7 +68,6 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       if (debounceRef.current) {
         window.clearTimeout(debounceRef.current)
       }
-
       debounceRef.current = window.setTimeout(() => {
         void reportViolation()
       }, 300)
@@ -71,14 +79,26 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       }
     }
 
-    const onBlur = () => {
+    const onWindowBlur = () => {
       scheduleViolation()
     }
 
-    const preventClipboardOrMenu = (event) => {
+    // RIGHT-CLICK: blocked everywhere — no exceptions
+    const blockContextMenu = (event) => {
       event.preventDefault()
     }
 
+    // COPY & CUT: blocked everywhere — students cannot copy question text
+    const blockCopyCut = (event) => {
+      event.preventDefault()
+    }
+
+    // PASTE: blocked everywhere — students must type manually, no pasting allowed
+    const blockPaste = (event) => {
+      event.preventDefault()
+    }
+
+    // KEYBOARD SHORTCUTS: block dev-tool shortcuts everywhere
     const preventRestrictedKeys = (event) => {
       const key = String(event.key || '').toLowerCase()
       const ctrlShiftI = event.ctrlKey && event.shiftKey && key === 'i'
@@ -93,27 +113,28 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
     }
 
     document.addEventListener('visibilitychange', onVisibilityChange)
-    window.addEventListener('blur', onBlur)
-    document.addEventListener('contextmenu', preventClipboardOrMenu)
-    document.addEventListener('copy', preventClipboardOrMenu)
-    document.addEventListener('paste', preventClipboardOrMenu)
-    document.addEventListener('cut', preventClipboardOrMenu)
+    window.addEventListener('blur', onWindowBlur)
+    document.addEventListener('contextmenu', blockContextMenu)
+    document.addEventListener('copy', blockCopyCut)
+    document.addEventListener('cut', blockCopyCut)
+    document.addEventListener('paste', blockPaste)
     document.addEventListener('keydown', preventRestrictedKeys)
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('blur', onBlur)
-      document.removeEventListener('contextmenu', preventClipboardOrMenu)
-      document.removeEventListener('copy', preventClipboardOrMenu)
-      document.removeEventListener('paste', preventClipboardOrMenu)
-      document.removeEventListener('cut', preventClipboardOrMenu)
+      window.removeEventListener('blur', onWindowBlur)
+      document.removeEventListener('contextmenu', blockContextMenu)
+      document.removeEventListener('copy', blockCopyCut)
+      document.removeEventListener('cut', blockCopyCut)
+      document.removeEventListener('paste', blockPaste)
       document.removeEventListener('keydown', preventRestrictedKeys)
 
       if (debounceRef.current) {
         window.clearTimeout(debounceRef.current)
       }
     }
-  }, [attemptId, active, isLocked, onAutoSubmit])
+  // Only re-run if attemptId or active changes — never on state changes
+  }, [attemptId, active])
 
   return { violations, isLocked }
 }

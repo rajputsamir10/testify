@@ -14,6 +14,11 @@ function useExamTimer(attemptId, active = false, onExpired) {
   const [loading, setLoading] = useState(false)
   const expiredRef = useRef(false)
 
+  // Store onExpired in a ref so the effect never re-runs when the parent re-renders
+  // (e.g. when answers state changes on every keystroke)
+  const onExpiredRef = useRef(onExpired)
+  useEffect(() => { onExpiredRef.current = onExpired }, [onExpired])
+
   useEffect(() => {
     if (!active || !attemptId) {
       return undefined
@@ -48,7 +53,8 @@ function useExamTimer(attemptId, active = false, onExpired) {
         const next = Math.max(0, prev - 1)
         if (next <= 0 && !expiredRef.current) {
           expiredRef.current = true
-          onExpired?.()
+          // Use ref so this closure never becomes stale
+          onExpiredRef.current?.()
         }
         return next
       })
@@ -58,7 +64,8 @@ function useExamTimer(attemptId, active = false, onExpired) {
       mounted = false
       window.clearInterval(intervalId)
     }
-  }, [attemptId, active, onExpired])
+  // Only re-run if attemptId or active changes — NOT when onExpired changes
+  }, [attemptId, active])
 
   return {
     loading,

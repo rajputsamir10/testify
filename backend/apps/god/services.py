@@ -21,6 +21,9 @@ from apps.god.models import (
     GodModePlanChange,
     GodModeSetting,
     GodModeTransaction,
+    GodModeLog,
+    EnterpriseRequest,
+    EnterpriseRequestMessage,
 )
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -66,13 +69,20 @@ GOD_MODE_SETTING_DEFAULTS = {
 }
 
 
-def _require_god(user):
-    if not is_god_user(user):
-        raise PermissionDenied("Forbidden")
+def _require_god_mode_authorized(user):
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None:
+        raise PermissionDenied("You do not have access to God Mode.")
+
+
+def _require_god_mode_full_access(user):
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) != "full":
+        raise PermissionDenied("You have read-only God Mode access.")
 
 
 def get_platform_stats(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return {
         "organizations_total": Organization.objects.count(),
         "users_total": CustomUser.objects.count(),
@@ -85,17 +95,18 @@ def get_platform_stats(user):
 
 
 def list_organizations(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
+    check_all_organization_expirations()
     return Organization.objects.all().order_by("-created_at")
 
 
 def create_organization(user, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
     return Organization.objects.create(**payload)
 
 
 def get_organization(user, org_id):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     org = Organization.objects.filter(id=org_id).first()
     if not org:
         raise NotFound("Organization not found.")
@@ -104,7 +115,7 @@ def get_organization(user, org_id):
 
 def update_organization(user, org_id, payload):
     org = get_organization(user, org_id)
-    for field in ["name", "email", "logo", "plan", "is_active"]:
+    for field in ["name", "email", "logo", "plan", "is_active", "custom_limits"]:
         if field in payload:
             setattr(org, field, payload[field])
     org.save()
@@ -130,36 +141,6 @@ def delete_organization(user, org_id):
         raise ValidationError({"detail": "Failed to delete organization users."})
 
 
-def patch_organization_plan(user, org_id, plan):
-    org = get_organization(user, org_id)
-    if plan not in ["free", "pro", "enterprise"]:
-        raise ValidationError({"plan": "Invalid plan."})
-
-    old_plan = org.plan
-    if old_plan == plan:
-        return org
-
-    with transaction.atomic():
-        org.plan = plan
-        org.save(update_fields=["plan"])
-
-        GodModePlanChange.objects.create(
-            organization=org,
-            old_plan=old_plan,
-            new_plan=plan,
-            changed_by=user,
-        )
-
-    create_god_mode_log(
-        user,
-        module="organizations",
-        level="warning" if plan == "free" else "success",
-        message=f"Organization '{org.name}' plan changed: {old_plan} -> {plan}",
-        details={"org_id": str(org.id), "old_plan": old_plan, "new_plan": plan},
-    )
-    return org
-
-
 def patch_organization_suspend(user, org_id, is_active):
     org = get_organization(user, org_id)
     org.is_active = is_active
@@ -168,12 +149,12 @@ def patch_organization_suspend(user, org_id, is_active):
 
 
 def list_users(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return CustomUser.objects.select_related("organization", "department", "course").order_by("-created_at")
 
 
 def create_user(user, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
 
     role = payload["role"]
     organization = None
@@ -225,7 +206,7 @@ def create_user(user, payload):
 
 
 def get_user(user, target_user_id):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     target = CustomUser.objects.filter(id=target_user_id).first()
     if not target:
         raise NotFound("User not found.")
@@ -991,8 +972,8 @@ def simulate_notification_delivery(user, target_role="all", message=""):
 
 
 def get_plan_upgrades(user, organization_id=None, limit=100):
-    _require_god(user)
-    qs = GodModePlanChange.objects.select_related("organization", "changed_by").order_by("-created_at")
+    _require_god_mode_authorized(user)
+    qs = GodModePlanChange.objects.select_related("organization").order_by("-created_at")
     if organization_id:
         qs = qs.filter(organization_id=organization_id)
 
@@ -1010,6 +991,7 @@ def get_plan_upgrades(user, organization_id=None, limit=100):
             "organization_name": change.organization.name,
             "old_plan": change.old_plan,
             "new_plan": change.new_plan,
+            "reason": change.reason,
             "status": "completed",
             "created_at": change.created_at,
         })
@@ -1017,7 +999,7 @@ def get_plan_upgrades(user, organization_id=None, limit=100):
 
 
 def get_plan_upgrades_summary(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     total_changes = GodModePlanChange.objects.count()
     upgrades = GodModePlanChange.objects.filter(
         old_plan="free", new_plan__in=["pro", "enterprise"]
@@ -1050,7 +1032,7 @@ def list_public_plans():
 
 
 def list_god_mode_plans(user):
-    _require_god(user)
+    _require_god_mode_authorized(user)
     try:
         if not GodModePlan.objects.exists():
             _initialize_default_plans()
@@ -1060,9 +1042,9 @@ def list_god_mode_plans(user):
 
 
 def patch_god_mode_plan(user, plan_id, payload):
-    _require_god(user)
+    _require_god_mode_full_access(user)
     plan = GodModePlan.objects.get(id=plan_id)
-    allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text"]
+    allowed_fields = ["price_inr", "period", "description", "features", "is_featured", "cta_text", "limits"]
     for field in allowed_fields:
         if field in payload:
             setattr(plan, field, payload[field])
@@ -1084,56 +1066,179 @@ def _initialize_default_plans():
             "name": "free",
             "price_inr": 0,
             "period": "Forever",
+            "period_type": "forever",
             "description": "Perfect for individual educators.",
-            "features": ["5 Teachers", "100 Students", "10 Exams", "Basic Questions"],
-            "cta_text": "Start Free",
+            "features": ["Up to 5 Teachers", "Up to 50 Students", "5 Exams/Month"],
+            "limits": {"max_admins": 1, "max_teachers": 5, "max_students": 50, "max_exams": 5, "anti_cheat": "basic"},
             "is_featured": False,
         },
         {
             "name": "pro",
             "price_inr": 12000,
             "period": "/month",
-            "description": "For mid-sized testing centers.",
-            "features": ["50 Teachers", "1,000 Students", "Unlimited Exams", "AI Practice", "Analytics"],
-            "cta_text": "Upgrade Now",
+            "period_type": "monthly",
+            "description": "Professional testing suite for institutions.",
+            "features": ["Up to 50 Teachers", "Up to 1000 Students", "Unlimited Exams", "AI Anti-Cheat"],
+            "limits": {"max_admins": 5, "max_teachers": 50, "max_students": 1000, "max_exams": -1, "anti_cheat": "advanced", "exports": True},
             "is_featured": True,
         },
         {
             "name": "enterprise",
             "price_inr": 0,
             "period": "Custom Pricing",
-            "description": "For large universities.",
-            "features": ["Unlimited Users", "Unlimited Exams", "White-labeling", "Dedicated Support"],
-            "cta_text": "Contact Sales",
+            "period_type": "forever", # Default is forever, but can be overridden during fulfillment
+            "description": "Full-scale university solution.",
+            "features": ["Unlimited Everything", "White-labeling", "Priority Support"],
+            "limits": {"max_admins": -1, "max_teachers": -1, "max_students": -1, "max_exams": -1, "anti_cheat": "advanced", "exports": True, "white_label": True},
             "is_featured": False,
         },
     ]
     for item in defaults:
         GodModePlan.objects.get_or_create(name=item["name"], defaults=item)
+
+
 def list_transactions(user, organization_id=None):
+    # Admin view - only their org
     if organization_id:
-        # Admin view - only their organization
-        if not user.organization or str(user.organization.id) != str(organization_id):
-            raise PermissionDenied("You can only view your own organization's transactions.")
         return GodModeTransaction.objects.filter(organization_id=organization_id)
     
     # God view - system-wide
-    _require_god(user)
+    _require_god_mode_authorized(user)
     return GodModeTransaction.objects.all()
 
 
-def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None):
+def create_enterprise_request(user, payload):
+    if not user.organization:
+        raise ValidationError({"detail": "User must belong to an organization to request Enterprise plan."})
+    
+    return EnterpriseRequest.objects.create(
+        organization=user.organization,
+        requested_by=user,
+        requirements=payload["requirements"],
+        contact_email=payload.get("contact_email") or user.email
+    )
+
+
+def list_plan_upgrades(user):
+    _require_god_mode_authorized(user)
+    return GodModePlanChange.objects.select_related("organization").all()
+
+
+def create_god_mode_log(user, module, level, message, details=None):
+    _require_god_mode_authorized(user)
+    return GodModeLog.objects.create(
+        module=module,
+        level=level,
+        message=message,
+        details=details or {},
+        created_by=user
+    )
+
+
+def list_enterprise_requests(user):
+    _require_god_mode_authorized(user)
+    return EnterpriseRequest.objects.select_related("organization", "requested_by").all()
+
+
+def patch_enterprise_request(user, request_id, payload):
+    _require_god_mode_full_access(user)
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    old_status = req.status
+    if "status" in payload:
+        req.status = payload["status"]
+    if "quoted_price" in payload:
+        req.quoted_price = payload["quoted_price"]
+    if "admin_notes" in payload:
+        req.admin_notes = payload["admin_notes"]
+        
+    # Custom Limits
+    if "max_admins" in payload: req.max_admins = payload["max_admins"]
+    if "max_teachers" in payload: req.max_teachers = payload["max_teachers"]
+    if "max_students" in payload: req.max_students = payload["max_students"]
+    if "max_exams" in payload: req.max_exams = payload["max_exams"]
+    if "custom_features" in payload: req.custom_features = payload["custom_features"]
+    if "duration_days" in payload: req.duration_days = payload["duration_days"]
+    
+    req.save()
+
+    # Trigger plan upgrade if fulfilled
+    if req.status == "FULFILLED":
+        # Safety Check: Log a warning if God is fulfilling a non-PAID request
+        if old_status not in ["PAID", "PAYMENT_PENDING"]:
+            create_god_mode_log(user, "enterprise", "warning", f"God manually fulfilled request {request_id} without prior PAID status")
+
+        custom_limits = {
+            "max_admins": req.max_admins,
+            "max_teachers": req.max_teachers,
+            "max_students": req.max_students,
+            "max_exams": req.max_exams,
+            "features": req.custom_features
+        }
+        patch_organization_plan(
+            user=user, 
+            organization_id=req.organization.id, 
+            plan_name="enterprise",
+            message=f"Enterprise plan fulfilled: {req.requirements[:50]}...",
+            custom_limits=custom_limits,
+            custom_duration_days=req.duration_days
+        )
+        
+    return req
+
+
+def patch_organization_plan(user, organization_id, plan_name, message=None, transaction_details=None, custom_limits=None, custom_duration_days=None):
     # This might already exist in some form, but we'll ensure it records the plan change
     org = Organization.objects.get(id=organization_id)
     old_plan = org.plan
+    # Calculate expiration date
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    expires_at = org.plan_expires_at
+    
+    # Only calculate new expiration if plan is changing OR custom duration is forced
+    # Only calculate new expiration if plan is changing OR custom duration is forced
+    if old_plan != plan_name or custom_duration_days is not None:
+        try:
+            plan_obj = GodModePlan.objects.get(name=plan_name)
+            # If custom duration is provided, we ALWAYS use it. 
+            # Otherwise, we check if the plan itself has a duration or isn't 'forever'.
+            if custom_duration_days is not None:
+                expires_at = timezone.now() + timedelta(days=custom_duration_days)
+            elif plan_obj.period_type != "forever":
+                days = plan_obj.duration_days or 30
+                expires_at = timezone.now() + timedelta(days=days)
+            else:
+                expires_at = None # Truly forever
+        except GodModePlan.DoesNotExist:
+            # Default to 30 days if plan object is missing but name is valid
+            if plan_name != "free":
+                days = custom_duration_days or 30
+                expires_at = timezone.now() + timedelta(days=days)
+
     org.plan = plan_name
-    org.save()
+    org.plan_expires_at = expires_at
+    org.auto_downgrade = False  # Manually lock the plan when God changes it
+    
+    # Apply custom limits if provided (e.g. for enterprise), otherwise snapshot plan defaults
+    if custom_limits:
+        org.custom_limits = custom_limits
+    else:
+        try:
+            plan_obj = GodModePlan.objects.get(name=plan_name)
+            org.custom_limits = plan_obj.limits or {}
+        except GodModePlan.DoesNotExist:
+            org.custom_limits = {}
+
+    org.save(update_fields=["plan", "plan_expires_at", "auto_downgrade", "custom_limits"])
 
     # Record in history
     GodModePlanChange.objects.create(
         organization=org,
         old_plan=old_plan,
-        new_plan=plan_name
+        new_plan=plan_name,
+        reason=message or "Plan updated via God Mode/Service"
     )
 
     # Record log
@@ -1158,3 +1263,61 @@ def patch_organization_plan(user, organization_id, plan_name, message=None, tran
                 "details": transaction_details
             }
         )
+def check_all_organization_expirations():
+    """
+    Scans all organizations and downgrades those with expired plans.
+    """
+    from django.utils import timezone
+    from apps.organizations.models import Organization
+    
+    expired_orgs = Organization.objects.filter(
+        auto_downgrade=True,
+        plan_expires_at__isnull=False,
+        plan_expires_at__lt=timezone.now()
+    ).exclude(plan="free")
+    
+    count = expired_orgs.count()
+    if count > 0:
+        for org in expired_orgs:
+            old_plan = org.plan
+            org.plan = "free"
+            org.plan_expires_at = None
+            org.save(update_fields=["plan", "plan_expires_at"])
+            
+            # Log the automatic downgrade
+            GodModePlanChange.objects.create(
+                organization=org,
+                old_plan=old_plan,
+                new_plan="free",
+                reason="Automatic expiration sweep"
+            )
+    return count
+
+
+def get_enterprise_request_messages(user, request_id):
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    # Ensure admin user can only see their own organization's request
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None and user.role != "god":
+        if req.organization != user.organization:
+            raise PermissionDenied("You do not have access to this request.")
+            
+    return EnterpriseRequestMessage.objects.filter(request=req).select_related("sender")
+
+
+def send_enterprise_request_message(user, request_id, message):
+    req = EnterpriseRequest.objects.get(id=request_id)
+    
+    # Check permissions
+    from utils.permissions import get_god_mode_access_mode
+    if get_god_mode_access_mode(user) is None and user.role != "god":
+        if req.organization != user.organization:
+            raise PermissionDenied("You do not have access to this request.")
+            
+    msg = EnterpriseRequestMessage.objects.create(
+        request=req,
+        sender=user,
+        message=message
+    )
+    return msg

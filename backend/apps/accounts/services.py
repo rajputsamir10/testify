@@ -17,7 +17,7 @@ from apps.departments.models import Course, Department
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
 from utils.email_utils import send_platform_email, send_platform_email_async
-from utils.plan_limits import ensure_user_limit
+from utils.plan_limits import ensure_user_role_limit
 from utils.token_utils import CustomTokenObtainPairSerializer
 
 logger = logging.getLogger(__name__)
@@ -514,9 +514,9 @@ def create_org_user(current_user: CustomUser, payload: dict) -> CustomUser:
     if not email:
         raise ValidationError({"email": "email is required."})
 
-    if role in ["teacher", "student"] and current_user.role != "god":
-        current_count = CustomUser.objects.filter(organization=organization, role=role).count()
-        ensure_user_limit(organization, role, current_count)
+    if current_user.role != "god":
+        from utils.plan_limits import ensure_user_role_limit
+        ensure_user_role_limit(organization, role)
 
     department = None
     course = None
@@ -558,6 +558,17 @@ def delete_org_user(current_user: CustomUser, user_id):
     user = qs.filter(id=user_id).first()
     if not user:
         raise NotFound("User not found.")
+
+    # Guard: An admin cannot remove themselves if they are the last admin of the organization
+    if current_user.id == user.id and user.role == 'admin' and current_user.role != 'god':
+        admin_count = CustomUser.objects.filter(
+            organization_id=user.organization_id, 
+            role='admin'
+        ).count()
+        if admin_count <= 1:
+            raise ValidationError({
+                "detail": "You cannot delete your own account because you are the only admin in this organization."
+            })
 
     user.delete()
 

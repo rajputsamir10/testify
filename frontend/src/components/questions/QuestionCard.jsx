@@ -81,63 +81,75 @@ function QuestionCard({
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <textarea
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm md:col-span-2"
-          rows={3}
-          placeholder="Title"
-          {...questionTextRegister}
-          ref={(element) => {
-            questionTextRegister.ref(element)
-            registerQuestionRef(index, element)
-          }}
-        />
+        <div className="flex flex-col gap-1 md:col-span-2">
+          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Question Text / Title</label>
+          <textarea
+            className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            rows={3}
+            placeholder="e.g. Write a function to reverse a string"
+            {...questionTextRegister}
+            ref={(element) => {
+              questionTextRegister.ref(element)
+              registerQuestionRef(index, element)
+            }}
+          />
+        </div>
 
-        <select
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
-          {...register(`${base}.question_type`, {
-            onBlur: () => onFieldBlur?.(index),
-            onChange: (event) => {
-              const nextType = event.target.value
-              if (nextType === 'subjective' || nextType === 'coding' || nextType === 'dsa') {
-                setValue(`${base}.negative_marks`, 0, { shouldDirty: true })
-              }
-              if (nextType === 'dsa' && getValues(`${base}.coding_language`) === 'html') {
-                setValue(`${base}.coding_language`, 'python', { shouldDirty: true })
-              }
-              if (!getValues(`${base}.coding_language`)) {
-                setValue(`${base}.coding_language`, 'python', { shouldDirty: true })
-              }
-            },
-          })}
-        >
-          <option value="mcq">MCQ</option>
-          <option value="subjective">Subjective</option>
-          <option value="coding">Coding Question</option>
-          <option value="dsa">DSA Question</option>
-        </select>
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Question Type</label>
+          <select
+            className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            {...register(`${base}.question_type`, {
+              onBlur: () => onFieldBlur?.(index),
+              onChange: (event) => {
+                const nextType = event.target.value
+                if (nextType === 'subjective' || nextType === 'coding' || nextType === 'dsa') {
+                  setValue(`${base}.negative_marks`, 0, { shouldDirty: true })
+                }
+                if (nextType === 'dsa' && getValues(`${base}.coding_language`) === 'html') {
+                  setValue(`${base}.coding_language`, 'python', { shouldDirty: true })
+                }
+                if (!getValues(`${base}.coding_language`)) {
+                  setValue(`${base}.coding_language`, 'python', { shouldDirty: true })
+                }
+              },
+            })}
+          >
+            <option value="mcq">MCQ</option>
+            <option value="subjective">Subjective</option>
+            <option value="coding">Coding Question</option>
+            <option value="dsa">DSA Question</option>
+          </select>
+        </div>
 
-        <input
-          type="number"
-          step="0.01"
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
-          placeholder="Marks"
-          {...register(`${base}.marks`, {
-            valueAsNumber: true,
-            onBlur: () => onFieldBlur?.(index),
-          })}
-        />
-
-        {questionType === 'mcq' && (
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Marks</label>
           <input
             type="number"
             step="0.01"
             className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            placeholder="Negative marks"
-            {...register(`${base}.negative_marks`, {
+            placeholder="Marks for this question"
+            {...register(`${base}.marks`, {
               valueAsNumber: true,
               onBlur: () => onFieldBlur?.(index),
             })}
           />
+        </div>
+
+        {questionType === 'mcq' && (
+          <div className="flex flex-col gap-1 md:col-span-2">
+            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Negative Marks (Optional)</label>
+            <input
+              type="number"
+              step="0.01"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              placeholder="Marks to deduct for wrong answer"
+              {...register(`${base}.negative_marks`, {
+                valueAsNumber: true,
+                onBlur: () => onFieldBlur?.(index),
+              })}
+            />
+          </div>
         )}
       </div>
 

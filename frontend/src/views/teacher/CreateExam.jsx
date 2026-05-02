@@ -120,13 +120,23 @@ function CreateExam() {
         pass_marks: Number(values.pass_marks),
         duration_minutes: Number(values.duration_minutes),
       }
-      const { data } = await examAPI.createTeacherExam(payload)
+
+      let data
+      if (activeExam) {
+        const response = await examAPI.updateTeacherExam(activeExam.id, payload)
+        data = response.data
+        toast.success('Exam details updated.')
+      } else {
+        const response = await examAPI.createTeacherExam(payload)
+        data = response.data
+        toast.success('Exam created. Continue with questions below.')
+      }
+
       setActiveExam(data)
       setStep('builder')
-      toast.success('Exam created. Continue with questions below.')
       await loadData()
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Failed to create exam'))
+      toast.error(getErrorMessage(error, 'Failed to save exam details'))
     }
   }
 
@@ -196,39 +206,70 @@ function CreateExam() {
         <div className="card p-4">
           <h2 className="text-lg font-bold text-slate-900">Step 1: Create exam</h2>
           <form className="mt-3 grid gap-3 md:grid-cols-2" onSubmit={form.handleSubmit(onCreateAndContinue)}>
-            <input className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="Exam title" {...form.register('title', { required: true })} />
-            <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('department', { required: true })}>
-              <option value="">Select department</option>
-              {departments.map((dept) => (
-                <option key={dept.id} value={dept.id}>
-                  {dept.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Exam Title</label>
+              <input className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="e.g. Midterm Python Exam" {...form.register('title', { required: true })} />
+            </div>
 
-            <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('course')}>
-              <option value="">All courses in department</option>
-              {filteredCourses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Department</label>
+              <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('department', { required: true })}>
+                <option value="">Select department</option>
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.id}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <textarea className="rounded-xl border border-slate-200 px-3 py-2 text-sm md:col-span-2" rows={3} placeholder="Description" {...form.register('description')} />
-            <input type="number" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="Pass marks" {...form.register('pass_marks', { required: true })} />
-            <input type="number" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="Duration in minutes" {...form.register('duration_minutes', { required: true })} />
-            <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('start_time', { required: true })} />
-            <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('end_time', { required: true })} />
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Course (Optional)</label>
+              <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('course')}>
+                <option value="">All courses in department</option>
+                {filteredCourses.map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <input type="checkbox" {...form.register('shuffle_questions')} /> Shuffle questions
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <input type="checkbox" {...form.register('allow_review')} /> Allow review
-            </label>
+            <div className="flex flex-col gap-1 md:col-span-2">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+              <textarea className="rounded-xl border border-slate-200 px-3 py-2 text-sm" rows={3} placeholder="Instructions for students" {...form.register('description')} />
+            </div>
 
-            <button type="submit" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white md:w-fit">
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pass Marks</label>
+              <input type="number" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="Min marks to pass" {...form.register('pass_marks', { required: true })} />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Duration (Mins)</label>
+              <input type="number" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" placeholder="Time limit" {...form.register('duration_minutes', { required: true })} />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Start Time</label>
+              <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('start_time', { required: true })} />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Time</label>
+              <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('end_time', { required: true })} />
+            </div>
+
+            <div className="flex flex-wrap gap-4 md:col-span-2 mt-1">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <input type="checkbox" {...form.register('shuffle_questions')} /> Shuffle questions
+              </label>
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <input type="checkbox" {...form.register('allow_review')} /> Allow review
+              </label>
+            </div>
+
+            <button type="submit" className="rounded-xl bg-slate-900 px-6 py-2 text-sm font-bold text-white md:w-fit mt-2">
               Create & Continue
             </button>
           </form>
@@ -254,8 +295,15 @@ function CreateExam() {
                 <span className="chip">{activeExamStatus.is_published ? 'Published' : 'Draft'}</span>
                 <button
                   type="button"
+                  onClick={() => setStep('basic')}
+                  className="rounded-xl border border-blue-300 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                >
+                  Edit details
+                </button>
+                <button
+                  type="button"
                   onClick={startNewExam}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   New exam
                 </button>
@@ -293,6 +341,28 @@ function CreateExam() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <span className="chip">{exam.is_published ? 'Published' : 'Draft'}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveExam(exam)
+                        form.reset({
+                          title: exam.title,
+                          description: exam.description,
+                          department: exam.department,
+                          course: exam.course,
+                          pass_marks: exam.pass_marks,
+                          duration_minutes: exam.duration_minutes,
+                          start_time: exam.start_time?.split('Z')[0], // Prep for datetime-local
+                          end_time: exam.end_time?.split('Z')[0],
+                          shuffle_questions: exam.shuffle_questions,
+                          allow_review: exam.allow_review,
+                        })
+                        setStep('basic')
+                      }}
+                      className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold"
+                    >
+                      Edit
+                    </button>
                     <button
                       type="button"
                       onClick={() => openBuilder(exam)}

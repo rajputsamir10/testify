@@ -1,14 +1,14 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 echo "🚀 Starting TESTIFY Backend..."
 
-# Retry database connection 6 times (30 seconds total)
+# Retry database connection
 echo "⏳ Waiting for database connection..."
-MAX_RETRIES=6
+MAX_RETRIES=10
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'testify_backend.settings'); import django; django.setup(); from django.db import connection; connection.ensure_connection()" 2>/dev/null; then
+    if timeout 10 python manage.py check >/dev/null 2>&1; then
         echo "✅ Database is ready!"
         break
     fi
@@ -17,28 +17,22 @@ while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
         echo "⚠️  Database not ready (attempt $RETRY_COUNT/$MAX_RETRIES), waiting 5 seconds..."
         sleep 5
     else
-        echo "❌ Database connection failed after 30 seconds"
-        exit 1
+        echo "❌ Database connection check timed out — starting server anyway"
+        break
     fi
 done
 
 echo "🔄 Running database migrations..."
-python manage.py migrate --noinput || {
-    echo "❌ Migrations failed!"
-    exit 1
-}
+python manage.py migrate --noinput || echo "⚠️ Migrations skipped or failed"
 
 echo "📦 Collecting static files..."
-python manage.py collectstatic --noinput || {
-    echo "⚠️  Static file collection failed, but continuing..."
-}
+python manage.py collectstatic --noinput || echo "⚠️ Static collection skipped"
 
 echo "✨ Starting Gunicorn server..."
 gunicorn testify_backend.wsgi:application \
     --bind 0.0.0.0:${PORT:-8000} \
-    --workers 1 \
-    --worker-class sync \
+    --workers 2 \
     --timeout 120 \
     --access-logfile - \
-    --error-logfile - \
-    --log-level info
+    --error-logfile -
+

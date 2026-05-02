@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'react-toastify'
 import useAntiCheat from '../../hooks/useAntiCheat'
@@ -28,8 +28,13 @@ function ExamInterface() {
   const [runningByAnswer, setRunningByAnswer] = useState({})
   const [lockOverlayMessage, setLockOverlayMessage] = useState('')
   const [redirectScheduled, setRedirectScheduled] = useState(false)
+  const [isSubmittingExam, setIsSubmittingExam] = useState(false)
+  const [isFullScreenActive, setIsFullScreenActive] = useState(false)
+  const [debugError, setDebugError] = useState('')
+  const [debugInfo, setDebugInfo] = useState({ mounts: 0 })
+  const mountCountRef = useRef(0)
 
-  const { answers, hydrate, updateAnswer } = useAnswerAutoSave(attemptId)
+  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId, setDebugError)
 
   const redirectToResults = useCallback(() => {
     if (redirectScheduled) {
@@ -37,10 +42,29 @@ function ExamInterface() {
     }
 
     setRedirectScheduled(true)
+
+    // Exit full-screen mode on completion
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {})
+    }
+
     window.setTimeout(() => {
-      router.replace('/student/results')
+      router.replace('/student/exams')
     }, 3000)
   }, [redirectScheduled, router])
+
+  // Prevent closing tab
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (!redirectScheduled) {
+        e.preventDefault()
+        e.returnValue = 'Your exam is in progress. Are you sure you want to leave?'
+        return e.returnValue
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [redirectScheduled])
 
   const handleViolationAutoSubmit = useCallback((reason) => {
     if (reason === 'camera_violation') {
@@ -48,8 +72,11 @@ function ExamInterface() {
     } else {
       setLockOverlayMessage('Exam auto-submitted due to repeated tab switching.')
     }
-    redirectToResults()
-  }, [redirectToResults])
+    toast.info('Saving your answers...', { autoClose: 1500 })
+    void flushAll().finally(() => {
+      redirectToResults()
+    })
+  }, [flushAll, redirectToResults])
 
   const handleTimerAutoSubmit = useCallback(async () => {
     if (!attemptId) {
@@ -59,18 +86,60 @@ function ExamInterface() {
     setLockOverlayMessage('Exam auto-submitted because time is over.')
 
     try {
+      toast.info('Saving your answers...', { autoClose: 1500 })
+      await flushAll()
       await studentAPI.autoSubmitAttempt(attemptId)
       toast.error('Exam auto-submitted because time is up.')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Auto-submit failed'))
     }
     redirectToResults()
-  }, [attemptId, redirectToResults])
+  }, [attemptId, flushAll, redirectToResults])
 
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
-  const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
-  const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
+  useEffect(() => {
+    mountCountRef.current += 1
+    setDebugInfo((prev) => ({ ...prev, mounts: mountCountRef.current }))
+  }, [])
+
+  useEffect(() => {
+    setDebugInfo((prev) => ({ ...prev, loading, timerLoading: timer.loading }))
+  }, [loading, timer.loading])
+  const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
+  const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
   const violationCount = Math.max(violations, cameraViolations)
+
+  useEffect(() => {
+    const checkFS = () => {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement)
+      setIsFullScreenActive(active)
+    }
+    checkFS()
+    document.addEventListener('fullscreenchange', checkFS)
+    document.addEventListener('webkitfullscreenchange', checkFS)
+    document.addEventListener('mozfullscreenchange', checkFS)
+    document.addEventListener('MSFullscreenChange', checkFS)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', checkFS)
+      document.removeEventListener('webkitfullscreenchange', checkFS)
+      document.removeEventListener('mozfullscreenchange', checkFS)
+      document.removeEventListener('MSFullscreenChange', checkFS)
+    }
+  }, [])
+
+  const handleManualFullScreen = async () => {
+    try {
+      const docElm = document.documentElement
+      if (docElm.requestFullscreen) await docElm.requestFullscreen()
+      else if (docElm.mozRequestFullScreen) await docElm.mozRequestFullScreen()
+      else if (docElm.webkitRequestFullScreen) await docElm.webkitRequestFullScreen()
+      else if (docElm.msRequestFullscreen) await docElm.msRequestFullscreen()
+    } catch {
+      toast.error('Failed to enter secure mode.')
+    }
+  }
 
   useEffect(() => {
     if (!attemptId) {
@@ -106,6 +175,51 @@ function ExamInterface() {
 
     void bootstrap()
   }, [attemptId, examId, hydrate, router])
+
+  // Full-Screen Enforcement
+  useEffect(() => {
+    if (loading || !attemptId) return
+
+    const enterFullScreen = async () => {
+      try {
+        const docElm = document.documentElement
+        if (docElm.requestFullscreen) {
+          await docElm.requestFullscreen()
+        } else if (docElm.mozRequestFullScreen) {
+          await docElm.mozRequestFullScreen()
+        } else if (docElm.webkitRequestFullScreen) {
+          await docElm.webkitRequestFullScreen()
+        } else if (docElm.msRequestFullscreen) {
+          await docElm.msRequestFullscreen()
+        }
+      } catch {
+        toast.info('Please enable full-screen mode for maximum exam security.')
+      }
+    }
+
+    const onFullScreenChange = () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.mozFullScreenElement && !document.msFullscreenElement) {
+        if (!redirectScheduled) {
+          toast.warning('Warning: You exited full-screen mode. This is a security violation.')
+          // This will be caught by useAntiCheat's blur/visibility detection as well, 
+          // but we add an explicit toast here for clarity.
+        }
+      }
+    }
+
+    void enterFullScreen()
+    document.addEventListener('fullscreenchange', onFullScreenChange)
+    document.addEventListener('webkitfullscreenchange', onFullScreenChange)
+    document.addEventListener('mozfullscreenchange', onFullScreenChange)
+    document.addEventListener('MSFullscreenChange', onFullScreenChange)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullScreenChange)
+      document.removeEventListener('webkitfullscreenchange', onFullScreenChange)
+      document.removeEventListener('mozfullscreenchange', onFullScreenChange)
+      document.removeEventListener('MSFullscreenChange', onFullScreenChange)
+    }
+  }, [loading, attemptId, redirectScheduled])
 
   useEffect(() => {
     if (!attemptId) {
@@ -163,11 +277,15 @@ function ExamInterface() {
     }
 
     try {
+      setIsSubmittingExam(true)
+      await flushAll()
       await studentAPI.submitAttempt(attemptId)
       toast.success('Exam submitted successfully')
+      setRedirectScheduled(true)
       router.replace('/student/results')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to submit exam'))
+      setIsSubmittingExam(false)
     }
   }
 
@@ -203,12 +321,80 @@ function ExamInterface() {
     }
   }
 
-  if (loading || timer.loading) {
+  if ((loading && answerRows.length === 0) || timer.loading) {
     return <LoadingSpinner text="Preparing exam interface" />
+  }
+
+  if (!isFullScreenActive && !redirectScheduled) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
+        <div className="max-w-md space-y-5">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-teal-500/10 text-teal-400">
+            <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold">Secure Exam Mode Required</h2>
+            <p className="text-sm text-slate-400">
+              To ensure integrity, you must be in full-screen mode. Switching tabs or exiting full-screen will be recorded as a violation.
+            </p>
+          </div>
+          <button
+            onClick={handleManualFullScreen}
+            className="w-full rounded-xl bg-teal-600 py-3 text-lg font-bold transition-all hover:bg-teal-500 hover:shadow-lg active:scale-95"
+          >
+            Enter Secure Mode & Start
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (lockOverlayMessage) {
+    return (
+      <div className="fixed inset-0 z-[101] flex flex-col items-center justify-center bg-slate-900/95 p-6 text-center text-white backdrop-blur-sm">
+        <div className="max-w-md space-y-4">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-500/20 text-rose-500">
+            <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold">Exam Locked</h2>
+          <p className="text-slate-400">{lockOverlayMessage}</p>
+          <p className="text-xs text-slate-500">Redirecting to dashboard...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="relative space-y-4">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] text-amber-900">
+        <div className="font-bold">Debug</div>
+        <div>Mounts: {debugInfo.mounts}</div>
+        <div>Loading: {String(loading)}</div>
+        <div>Timer loading: {String(timer.loading)}</div>
+        <div>Attempt: {attemptId || 'none'}</div>
+        {debugError ? <div>Error: {debugError}</div> : null}
+      </div>
+      {debugError && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-bold">Debug</p>
+              <p>{debugError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDebugError('')}
+              className="rounded-lg border border-amber-300 px-2 py-0.5 text-[10px] font-semibold text-amber-900"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       <div className="fixed right-5 top-20 z-30 flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
         <span className={`h-2.5 w-2.5 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
         <span className="text-xs font-semibold text-slate-700">{cameraStatus === 'active' ? 'Camera active' : 'Camera off'}</span>

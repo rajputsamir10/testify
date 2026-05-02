@@ -21,10 +21,13 @@ function toStateFromServer(answerList) {
   return state
 }
 
-function useAnswerAutoSave(attemptId) {
+function useAnswerAutoSave(attemptId, onError) {
   const [answers, setAnswers] = useState({})
   const timersRef = useRef({})
   const storageKey = useMemo(() => `attempt_${attemptId}_answers`, [attemptId])
+  // Keep a ref in sync so flushAll is always stable (doesn't depend on answers state)
+  const answersRef = useRef({})
+  useEffect(() => { answersRef.current = answers }, [answers])
 
   useEffect(() => {
     return () => {
@@ -42,7 +45,11 @@ function useAnswerAutoSave(attemptId) {
       const { data } = await studentAPI.getAttemptAnswers(attemptId)
       const fromServer = toStateFromServer(data)
       setAnswers(fromServer)
-      localStorage.setItem(storageKey, JSON.stringify(fromServer))
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(fromServer))
+      } catch {
+        // Ignore storage errors (quota/private mode)
+      }
       return data
     } catch {
       const local = localStorage.getItem(storageKey)
@@ -59,42 +66,95 @@ function useAnswerAutoSave(attemptId) {
   }, [attemptId, storageKey])
 
   const updateAnswer = useCallback((answerId, payload) => {
-    const nextPayload = {
-      selected_option: payload?.selected_option ?? null,
-      text_answer: payload?.text_answer ?? '',
-      code_answer: payload?.code_answer ?? '',
-    }
-
     setAnswers((prev) => {
-      const previousEntry = prev[answerId] || {}
-      const next = {
-        ...prev,
-        [answerId]: {
-          ...nextPayload,
-          execution_result: previousEntry.execution_result || {},
-        },
+      const currentEntry = prev[answerId] || {
+        selected_option: null,
+        text_answer: '',
+        code_answer: '',
+        execution_result: {},
       }
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      return next
-    })
 
-    if (timersRef.current[answerId]) {
-      window.clearTimeout(timersRef.current[answerId])
+      // Merge the new changes with existing state for this specific answer
+      const mergedEntry = {
+        ...currentEntry,
+        ...payload,
+      }
+
+      const nextState = {
+        ...prev,
+        [answerId]: mergedEntry,
+      }
+
+      // Local storage backup
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextState))
+      } catch {
+        // Ignore storage errors (quota/private mode)
+      }
+
+      // Debounced server save
+      if (timersRef.current[answerId]) {
+        window.clearTimeout(timersRef.current[answerId])
+      }
+
+      timersRef.current[answerId] = window.setTimeout(async () => {
+        try {
+          // Send ONLY the necessary fields to the backend
+          const savePayload = {
+            selected_option: mergedEntry.selected_option,
+            text_answer: mergedEntry.text_answer,
+            code_answer: mergedEntry.code_answer,
+          }
+          await studentAPI.updateAnswer(answerId, savePayload)
+        } catch (error) {
+          // We don't toast on every failure to avoid spamming the student, 
+          // but we keep the local state for a retry on next change.
+          console.error(`Auto-save failed for answer ${answerId}`)
+          if (typeof onError === 'function') {
+            const message = error?.response?.data?.detail || error?.message || 'Auto-save failed'
+            onError(message)
+          }
+        }
+      }, 1000)
+
+      return nextState
+    })
+  }, [storageKey, onError])
+
+  const flushAll = useCallback(async () => {
+    // Read from ref — stable regardless of how many times answers state updates
+    const entries = Object.entries(answersRef.current)
+    if (entries.length === 0) {
+      return
     }
 
-    timersRef.current[answerId] = window.setTimeout(async () => {
-      try {
-        await studentAPI.updateAnswer(answerId, nextPayload)
-      } catch {
-        toast.error('Auto-save failed for one answer.')
+    await Promise.all(entries.map(async ([answerId, entry]) => {
+      if (!entry) {
+        return
       }
-    }, 800)
-  }, [storageKey])
+
+      const hasSelection = entry.selected_option !== null && entry.selected_option !== undefined
+      const hasText = Boolean(String(entry.text_answer || '').trim())
+      const hasCode = Boolean(String(entry.code_answer || '').trim())
+
+      if (!hasSelection && !hasText && !hasCode) {
+        return
+      }
+
+      const savePayload = {
+        selected_option: entry.selected_option,
+        text_answer: entry.text_answer,
+        code_answer: entry.code_answer,
+      }
+      await studentAPI.updateAnswer(answerId, savePayload)
+    }))
+  }, []) // stable — reads via ref, no state deps needed
 
   return {
     answers,
     hydrate,
     updateAnswer,
+    flushAll,
   }
 }
 

@@ -22,12 +22,12 @@ function ProtectedRoute({ role, roles, children }) {
     }
 
     if (!isAuthenticated) {
-      router.replace(`/login/${fallbackRole}`)
+      router.replace(`/${fallbackRole}-login`)
       return
     }
 
     if (allowedRoles && !allowedRoles.includes(user?.role)) {
-      router.replace(`/login/${user?.role || 'admin'}`)
+      router.replace(`/${user?.role || 'admin'}-login`)
     }
   }, [allowedRoles, fallbackRole, isAuthenticated, loading, router, user?.role])
 

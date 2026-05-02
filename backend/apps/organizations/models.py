@@ -17,7 +17,10 @@ class Organization(models.Model):
     email = models.EmailField(unique=True)
     logo = models.ImageField(upload_to="org_logos/", null=True, blank=True)
     plan = models.CharField(max_length=20, choices=PLAN_CHOICES, default="free")
+    plan_expires_at = models.DateTimeField(null=True, blank=True)
+    auto_downgrade = models.BooleanField(default=True, help_text="If False, the plan won't be auto-downgraded by the sweep")
     is_active = models.BooleanField(default=True)
+    custom_limits = models.JSONField(default=dict, blank=True, help_text="Organization-specific limit overrides set by God users.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

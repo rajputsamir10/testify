@@ -1,11 +1,14 @@
 from django.http import HttpResponse
+import logging
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import permissions
+from rest_framework.exceptions import PermissionDenied
 from django.conf import settings
 import uuid
 from apps.god.cashfree_service import CashfreeService
+from apps.god.models import GodModeTransaction, GodModePlan, EnterpriseRequest
 
 from apps.god import services
 from apps.god.serializers import (
@@ -30,42 +33,35 @@ from apps.god.serializers import (
     GodUserSerializer,
     GodModePlanSerializer,
     GodModeTransactionSerializer,
+    GodModeEnterpriseRequestSerializer,
+    EnterpriseRequestMessageSerializer,
 )
 from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
+logger = logging.getLogger(__name__)
+
 
 class GodBaseAPIView(APIView):
-    permission_classes = [IsGod]
-
-    @staticmethod
-    def _forbid_non_god(request):
-        if not is_god_user(request.user):
-            return Response({"detail": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
-        return None
+    permission_classes = [IsGodModeAuthorized]
 
 
 class GodStatsView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        # Perform global expiration sweep
+        services.check_all_organization_expirations()
         return Response(services.get_platform_stats(request.user), status=status.HTTP_200_OK)
 
 
 class GodOrganizationListCreateView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         orgs = services.list_organizations(request.user)
         return Response(GodOrganizationSerializer(orgs, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         serializer = GodOrganizationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         org = services.create_organization(request.user, serializer.validated_data)
@@ -75,23 +71,18 @@ class GodOrganizationListCreateView(GodBaseAPIView):
 class GodOrganizationDetailView(GodBaseAPIView):
 
     def get(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         org = services.get_organization(request.user, org_id)
         return Response(GodOrganizationSerializer(org).data, status=status.HTTP_200_OK)
 
     def put(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         org = services.update_organization(request.user, org_id, request.data)
         return Response(GodOrganizationSerializer(org).data, status=status.HTTP_200_OK)
 
     def delete(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         services.delete_organization(request.user, org_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -99,9 +90,8 @@ class GodOrganizationDetailView(GodBaseAPIView):
 class GodOrganizationPlanPatchView(GodBaseAPIView):
 
     def patch(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         plan = request.data.get("plan")
         if not plan:
             return Response({"detail": "plan is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -112,9 +102,8 @@ class GodOrganizationPlanPatchView(GodBaseAPIView):
 class GodOrganizationSuspendPatchView(GodBaseAPIView):
 
     def patch(self, request, org_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         is_active = request.data.get("is_active")
         if is_active is None:
             return Response({"detail": "is_active is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -125,16 +114,12 @@ class GodOrganizationSuspendPatchView(GodBaseAPIView):
 class GodUserListCreateView(GodBaseAPIView):
 
     def get(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         users = services.list_users(request.user)
         return Response(GodUserSerializer(users, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         serializer = GodUserCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = services.create_user(request.user, serializer.validated_data)
@@ -144,23 +129,18 @@ class GodUserListCreateView(GodBaseAPIView):
 class GodUserDetailView(GodBaseAPIView):
 
     def get(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
         user = services.get_user(request.user, user_id)
         return Response(GodUserSerializer(user).data, status=status.HTTP_200_OK)
 
     def put(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         user = services.update_user(request.user, user_id, request.data)
         return Response(GodUserSerializer(user).data, status=status.HTTP_200_OK)
 
     def delete(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         services.delete_user(request.user, user_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -168,9 +148,8 @@ class GodUserDetailView(GodBaseAPIView):
 class GodUserResetPasswordView(GodBaseAPIView):
 
     def patch(self, request, user_id):
-        forbidden = self._forbid_non_god(request)
-        if forbidden:
-            return forbidden
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
         new_password = request.data.get("new_password")
         if not new_password:
             return Response({"detail": "new_password is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -424,7 +403,30 @@ class CashfreeCreateSessionView(APIView):
             return Response({"error": "Invalid plan"}, status=status.HTTP_400_BAD_REQUEST)
             
         plans = services.list_public_plans()
-        plan = next((p for p in plans if p.name.lower() == plan_name), None)
+        # Special handling for Enterprise custom pricing
+        enterprise_id = request.data.get("enterprise_id")
+        if plan_name == "enterprise":
+            from .models import EnterpriseRequest
+            ent_req_query = EnterpriseRequest.objects.filter(
+                organization=request.user.organization,
+                status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
+            )
+            if enterprise_id:
+                ent_req_query = ent_req_query.filter(id=enterprise_id)
+            ent_req = ent_req_query.first()
+            
+            if not ent_req or not ent_req.quoted_price:
+                return Response({"error": "No active quote found for Enterprise plan. Please request a quote first."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Create a mock plan object for the rest of the flow
+            class MockPlan:
+                def __init__(self, name, price):
+                    self.name = name
+                    self.price_inr = price
+            plan = MockPlan("enterprise", ent_req.quoted_price)
+        else:
+            plan = next((p for p in plans if p.name.lower() == plan_name), None)
+
         if not plan or plan.price_inr <= 0:
              return Response({"error": "Plan not available for payment"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -439,6 +441,20 @@ class CashfreeCreateSessionView(APIView):
         elif "{order_id}" not in return_url:
             return_url = f"{return_url}?order_id={{order_id}}"
 
+        # Record pending transaction
+        GodModeTransaction.objects.create(
+            order_id=order_id,
+            organization=user.organization,
+            user=user,
+            amount=plan.price_inr,
+            plan_name=plan_name,
+            status="PENDING",
+            details={
+                "session_created_at": str(uuid.uuid4()),
+                "enterprise_id": str(ent_req.id) if plan_name == "enterprise" and ent_req else None,
+            }
+        )
+
         cf = CashfreeService()
         session_data = cf.create_order(
             order_id=order_id,
@@ -450,6 +466,11 @@ class CashfreeCreateSessionView(APIView):
             return_url=return_url
         )
         
+        # If this was an Enterprise request, update its status to PAYMENT_PENDING
+        if plan_name == "enterprise" and ent_req:
+            ent_req.status = "PAYMENT_PENDING"
+            ent_req.save(update_fields=["status"])
+        
         return Response({
             "payment_session_id": session_data.get("payment_session_id"),
             "order_id": order_id
@@ -460,34 +481,133 @@ class CashfreeVerifyPaymentView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        order_id = request.data.get("order_id")
-        cf = CashfreeService()
-        order_data = cf.get_order_status(order_id)
-        
-        if not order_data:
-            return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            order_id = request.data.get("order_id")
+            if not order_id:
+                return Response({"error": "Order ID is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Performance Optimization: Check local status first
+            try:
+                txn = GodModeTransaction.objects.get(order_id=order_id)
+                if txn.status == "SUCCESS":
+                    return Response({"status": "SUCCESS", "plan": txn.plan_name}, status=status.HTTP_200_OK)
+            except GodModeTransaction.DoesNotExist:
+                txn = None
+
+            cf = CashfreeService()
+            order_data = cf.get_order_status(order_id)
             
-        if order_data.get("order_status") == "PAID":
-            # Extract plan from order note or metadata
-            plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+            if not order_data:
+                return Response({"error": "Order not found in Cashfree"}, status=status.HTTP_404_NOT_FOUND)
+                
+            status_to_check = order_data.get("order_status")
+            paid_statuses = {"PAID"}
+            pending_statuses = {"ACTIVE", "CREATED"}
+            failed_statuses = {"EXPIRED", "TERMINATED", "CANCELLED", "FAILED"}
             
-            # Update organization plan
-            if request.user.organization:
-                services.patch_organization_plan(
-                    request.user, 
-                    request.user.organization.id, 
-                    plan_name,
-                    message=f"Cashfree Payment {order_id}",
-                    transaction_details={
-                        "order_id": order_id,
-                        "amount": order_data.get("order_amount"),
-                        "cf_order_id": order_data.get("cf_order_id"),
-                        "payment_session_id": order_data.get("payment_session_id")
-                    }
-                )
+            # Update the transaction record with latest data
+            try:
+                txn = GodModeTransaction.objects.get(order_id=order_id)
+                current_details = dict(txn.details or {})
+                current_details["verification_response"] = order_data
+                txn.details = current_details
+                if status_to_check in failed_statuses:
+                    txn.status = "FAILED"
+                txn.save()
+            except GodModeTransaction.DoesNotExist:
+                txn = None
+
+            if status_to_check in paid_statuses:
+                # Look up transaction to get the plan
+                plan_name = None
+                if txn:
+                    plan_name = txn.plan_name
+                
+                if not plan_name:
+                    # Fallback to note parsing if transaction record is missing or plan is null
+                    plan_name = order_data.get("order_note", "").replace("Upgrade to ", "").replace(" plan", "").lower()
+                
+                if not plan_name or plan_name == "":
+                    plan_name = "pro" # Safe default if all else fails
+
+                # Update organization plan (Auto-upgrade for standard plans, God must fulfill enterprise)
+                if request.user.organization and plan_name != "enterprise":
+                    services.patch_organization_plan(
+                        request.user, 
+                        request.user.organization.id, 
+                        plan_name,
+                        message=f"Cashfree Payment {order_id}",
+                        transaction_details={
+                            "order_id": order_id,
+                            "amount": order_data.get("order_amount"),
+                            "cf_order_id": order_data.get("cf_order_id"),
+                            "payment_session_id": order_data.get("payment_session_id"),
+                            "cf_status": status_to_check
+                        }
+                    )
+
+                # Mark as SUCCESS so it cannot be reused for self-healing
+                if txn:
+                    txn.status = "SUCCESS"
+                    txn.save(update_fields=["status"])
+                    
+                # Mark Enterprise Request as PAID (Awaiting manual setup/fulfillment)
+                if plan_name == "enterprise" and request.user.organization:
+                    from .models import EnterpriseRequest
+                    ent_req_id = None
+                    if txn and isinstance(txn.details, dict):
+                        ent_req_id = txn.details.get("enterprise_id")
+                    qs = EnterpriseRequest.objects.filter(
+                        organization=request.user.organization,
+                        status__in=["QUOTED", "NEGOTIATING", "PAYMENT_PENDING"]
+                    )
+                    if ent_req_id:
+                        qs = qs.filter(id=ent_req_id)
+                    qs.update(status="PAID")
+                    
                 return Response({"status": "SUCCESS", "plan": plan_name}, status=status.HTTP_200_OK)
+            
+            # If not paid yet, return 200 with appropriate status instead of 400 to avoid noisy logs during self-healing
+            response_status = "PENDING" if status_to_check in pending_statuses else "FAILED"
+            return Response({
+                "status": response_status, 
+                "details": status_to_check, 
+                "order_id": order_id
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            import traceback
+            logger.exception(
+                "Cashfree verification failed",
+                extra={
+                    "order_id": request.data.get("order_id"),
+                    "user_id": getattr(request.user, "id", None),
+                },
+            )
+            return Response({
+                "error": str(e),
+                "trace": traceback.format_exc()
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class GodModePlanUpgradesListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        upgrades = services.list_plan_upgrades(request.user)
+        serializer = GodModePlanUpgradeSerializer(upgrades, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GodModePlanUpgradesSummaryView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        from django.db.models import Count
+        from .models import GodModePlanChange
         
-        return Response({"status": "FAILED", "details": order_data.get("order_status")}, status=status.HTTP_400_BAD_REQUEST)
+        summary = GodModePlanChange.objects.values("new_plan").annotate(total=Count("id")).order_by("-total")
+        return Response(list(summary), status=status.HTTP_200_OK)
+
+
 class GodModeTransactionListView(APIView):
     permission_classes = [IsGodModeAuthorized]
 
@@ -506,3 +626,85 @@ class AdminTransactionListView(APIView):
         transactions = services.list_transactions(request.user, organization_id=request.user.organization.id)
         serializer = GodModeTransactionSerializer(transactions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class AdminEnterpriseRequestCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if not request.user.organization:
+            return Response({"error": "No organization associated."}, status=status.HTTP_400_BAD_REQUEST)
+        
+        from .models import EnterpriseRequest
+        reqs = EnterpriseRequest.objects.filter(organization=request.user.organization)
+        serializer = GodModeEnterpriseRequestSerializer(reqs, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        if request.user.role != "admin":
+            return Response({"error": "Only admins can request enterprise plans."}, status=status.HTTP_403_FORBIDDEN)
+            
+        req = services.create_enterprise_request(request.user, request.data)
+        serializer = GodModeEnterpriseRequestSerializer(req)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def patch(self, request, request_id):
+        from .models import EnterpriseRequest
+        try:
+            req = EnterpriseRequest.objects.get(id=request_id, organization=request.user.organization)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Admin can only cancel
+        if request.data.get("status") == "CANCELLED":
+            req.status = "CANCELLED"
+            req.save()
+            serializer = GodModeEnterpriseRequestSerializer(req)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        
+        return Response({"error": "Invalid action. Admin can only cancel requests."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GodModeEnterpriseRequestListView(APIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def get(self, request):
+        requests = services.list_enterprise_requests(request.user)
+        serializer = GodModeEnterpriseRequestSerializer(requests, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request, request_id):
+        self.permission_classes = [IsGodModeFullAccess]
+        self.check_permissions(request)
+        req = services.patch_enterprise_request(request.user, request_id, request.data)
+        serializer = GodModeEnterpriseRequestSerializer(req)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class EnterpriseRequestMessageView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, request_id):
+        try:
+            messages = services.get_enterprise_request_messages(request.user, request_id)
+            serializer = EnterpriseRequestMessageSerializer(messages, many=True)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except PermissionDenied as e:
+            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    def post(self, request, request_id):
+        message_text = request.data.get("message")
+        if not message_text or not message_text.strip():
+            return Response({"error": "Message is required."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            msg = services.send_enterprise_request_message(request.user, request_id, message_text)
+            serializer = EnterpriseRequestMessageSerializer(msg)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except PermissionDenied as e:
+            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+        except EnterpriseRequest.DoesNotExist:
+            return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+

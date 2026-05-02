@@ -1,4 +1,5 @@
 import logging
+logger = logging.getLogger(__name__)
 import hashlib
 import json
 import re
@@ -14,7 +15,12 @@ from django.db.models import Avg
 from django.db import transaction
 from django.http import HttpResponse
 from django.utils import timezone
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Alignment, PatternFill
+    OPENPYXL_AVAILABLE = True
+except ImportError:
+    OPENPYXL_AVAILABLE = False
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfdoc
 from reportlab.pdfgen import canvas
@@ -131,6 +137,8 @@ def list_available_exams(user):
             department_id=user.department_id,
             is_published=True,
             end_time__gte=now,
+            # JOINING DATE FILTER: Only see exams scheduled after enrollment
+            start_time__gte=user.created_at,
         )
         .filter(course_filter)
         .exclude(id__in=submitted_exam_ids)
@@ -153,6 +161,8 @@ def start_exam(user, exam_id):
         organization_id=user.organization_id,
         department_id=user.department_id,
         is_published=True,
+        # JOINING DATE FILTER: Only allow exams scheduled after enrollment
+        start_time__gte=user.created_at,
     ).filter(course_filter).first()
     if not exam:
         raise NotFound("Exam not found or not available.")
@@ -182,12 +192,15 @@ def start_exam(user, exam_id):
         student=user,
     )
 
-    answers = [
-        Answer(attempt=attempt, question=question)
-        for question in exam.questions.order_by("order")
-    ]
-    Answer.objects.bulk_create(answers)
-
+    with transaction.atomic():
+        # Check if answers already exist to prevent duplicates on double-click
+        if not Answer.objects.filter(attempt=attempt).exists():
+            answers = [
+                Answer(attempt=attempt, question=question)
+                for question in exam.questions.order_by("order")
+            ]
+            Answer.objects.bulk_create(answers)
+    
     return attempt
 
 
@@ -1066,64 +1079,99 @@ def _generate_questions_with_gemini(user, topic, difficulty, question_count, que
                 json=payload,
                 timeout=timeout_seconds,
             )
-        except requests.RequestException as exc:
-            raise ValidationError(
-                {"detail": "Gemini request failed. Please try again shortly."}
-            ) from exc
-
-        if response.status_code >= 400:
-            attempt_errors.append(f"{model_name}:{response.status_code}")
-            if response.status_code in (404, 429, 503):
+            
+            if response.status_code >= 400:
+                logger.warning(f"Gemini model {model_name} failed with status {response.status_code}")
                 continue
 
-            raise ValidationError(
-                {
-                    "detail": (
-                        "Gemini request failed with status "
-                        f"{response.status_code}. Check API key, model, and quota limits."
-                    )
-                }
-            )
-
-        try:
             response_data = response.json()
-        except ValueError:
-            attempt_errors.append(f"{model_name}:invalid_json")
-            continue
+            candidates = response_data.get("candidates") or []
+            if not candidates:
+                continue
 
-        candidates = response_data.get("candidates") or []
-        if not candidates:
-            attempt_errors.append(f"{model_name}:no_candidates")
-            continue
-
-        parts = (candidates[0].get("content") or {}).get("parts") or []
-        generated_text = "".join(
-            str(part.get("text", "")) for part in parts if isinstance(part, dict)
-        )
-
-        try:
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            generated_text = "".join(str(part.get("text", "")) for part in parts if isinstance(part, dict))
+            
             parsed = _extract_json_payload(generated_text)
             raw_questions = parsed.get("questions") if isinstance(parsed, dict) else None
             questions = _normalize_playground_questions(raw_questions, question_count)
-        except ValidationError:
-            attempt_errors.append(f"{model_name}:invalid_payload")
+            
+            return model_name, questions
+        except Exception as e:
+            logger.warning(f"Gemini model {model_name} error: {str(e)}")
             continue
 
-        return model_name, questions
+    return None
 
-    error_suffix = ""
-    if attempt_errors:
-        error_suffix = f" Tried models ({', '.join(attempt_errors[:4])})."
 
-    raise ValidationError(
-        {
-            "detail": (
-                "Gemini request failed for all candidate models. "
-                "Check model availability and quota limits."
-                f"{error_suffix}"
-            )
-        }
+def _generate_questions_with_github_models(user, topic, difficulty, question_count, question_type="mixed"):
+    api_key = getattr(settings, "GITHUB_TOKEN", "").strip()
+    if not api_key:
+        return None
+
+    base_url = getattr(settings, "GITHUB_MODELS_URL", "https://models.inference.ai.azure.com").rstrip("/")
+    timeout_seconds = int(getattr(settings, "PLAYGROUND_GENERATE_TIMEOUT_SECONDS", 25))
+
+    normalized_type = str(question_type or "mixed").strip().lower()
+    force_single_type = normalized_type in PLAYGROUND_REQUIRED_TYPES
+
+    type_instruction = (
+        (
+            f"Generate {question_count} questions and every question MUST use question_type '{normalized_type}'. "
+        )
+        if force_single_type
+        else (
+            f"Generate {question_count} questions. Include a mix of types (mcq, subjective, coding, dsa). "
+        )
     )
+
+    prompt = (
+        "Return ONLY valid JSON with this exact top-level structure: "
+        '{"questions":[...]}.'
+        " Allowed question_type values: mcq, subjective, coding, dsa. "
+        "Do not include markdown. "
+        f"{type_instruction}"
+        f"Topic: {topic}. Difficulty: {difficulty}. "
+        f"Context: {user.department.name} department, {user.course.name} course."
+    )
+
+    model_candidates = getattr(settings, "GITHUB_MODELS", ["gpt-4o", "gpt-4o-mini"])
+    
+    for model_name in model_candidates:
+        payload = {
+            "model": model_name,
+            "messages": [
+                {"role": "system", "content": "You are a professional exam generator that outputs JSON."},
+                {"role": "user", "content": prompt}
+            ],
+            "temperature": 0.7,
+            "response_format": {"type": "json_object"}
+        }
+
+        endpoint = f"{base_url}/chat/completions"
+        try:
+            response = requests.post(
+                endpoint,
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json=payload,
+                timeout=timeout_seconds,
+            )
+            
+            if response.status_code >= 400:
+                logger.warning(f"GitHub Model {model_name} failed with status {response.status_code}")
+                continue
+
+            response_data = response.json()
+            generated_text = response_data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            parsed = json.loads(generated_text)
+            questions = _normalize_playground_questions(parsed.get("questions"), question_count)
+            
+            return f"{model_name} (github)", questions
+        except Exception as e:
+            logger.warning(f"GitHub Model {model_name} error: {str(e)}")
+            continue
+            
+    return None
 
 
 def generate_playground_session(user, topic, difficulty, question_count, question_type="mixed"):
@@ -1137,13 +1185,37 @@ def generate_playground_session(user, topic, difficulty, question_count, questio
     if question_count > max_questions:
         raise ValidationError({"detail": f"Maximum allowed question_count is {max_questions}."})
 
-    model_name, generated_questions = _generate_questions_with_gemini(
-        user,
-        topic=topic,
-        difficulty=difficulty,
-        question_count=question_count,
-        question_type=normalized_type,
+    # Try GitHub Models (OpenAI) first, then fall back to Gemini
+    result = _generate_questions_with_github_models(
+        user, topic, difficulty, question_count, normalized_type
     )
+    if not result:
+        result = _generate_questions_with_gemini(
+            user, topic, difficulty, question_count, normalized_type
+        )
+
+    if result:
+        model_name, generated_questions = result
+    else:
+        # EMERGENCY FALLBACK: All AI providers failed, generate local generic questions
+        logger.error(f"CRITICAL: All AI providers (GitHub & Gemini) exhausted for topic: {topic}. Using local fallback.")
+        model_name = "local_emergency_fallback"
+        generated_questions = []
+        
+        # Determine question types to include
+        if normalized_type == "mixed":
+            types = ["mcq", "subjective", "coding", "dsa"]
+        else:
+            types = [normalized_type]
+            
+        for i in range(question_count):
+            q_type = types[i % len(types)]
+            generated_questions.append(_build_fallback_playground_question(q_type, topic))
+
+    # Safety check in case something went wrong in fallback
+    if not generated_questions:
+        raise ValidationError({"detail": "Unable to generate practice questions right now. Please try a different topic."})
+
     generated_questions = _ensure_playground_type_coverage(
         generated_questions,
         question_count,

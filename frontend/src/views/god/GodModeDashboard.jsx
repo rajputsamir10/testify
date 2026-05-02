@@ -20,7 +20,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
-import { createElement, useCallback, useEffect, useMemo, useState } from 'react'
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { godAPI } from '../../api/godAPI'
@@ -43,6 +43,7 @@ const SECTION_LINKS = [
   { id: 'logs', label: 'Activity Logs', icon: FileText },
   { id: 'stress', label: 'Stress Testing', icon: Gauge },
   { id: 'bugs', label: 'Bug Reporter', icon: Bug },
+  { id: 'enterprise', label: 'Enterprise Inquiries', icon: Send },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'notifications', label: 'Notifications', icon: Bell },
 ]
@@ -96,7 +97,7 @@ function formatDate(dateLike) {
   if (!dateLike) return 'N/A'
   const date = new Date(dateLike)
   if (Number.isNaN(date.getTime())) return 'N/A'
-  return date.toLocaleString()
+  return date.toLocaleDateString('en-GB')
 }
 
 function levelTone(level) {
@@ -145,6 +146,7 @@ function GodModeDashboard() {
 
   const [bootLoading, setBootLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
+  const [activeTab, setActiveTab] = useState('overview')
   const [moduleBusy, setModuleBusy] = useState({})
 
   const [overview, setOverview] = useState(null)
@@ -163,6 +165,15 @@ function GodModeDashboard() {
   const [planSummary, setPlanSummary] = useState(null)
   const [plans, setPlans] = useState([])
   const [planDrafts, setPlanDrafts] = useState({})
+  const [enterpriseRequests, setEnterpriseRequests] = useState([])
+  const [enterpriseDrafts, setEnterpriseDrafts] = useState({})
+  
+  // Chat State
+  const [activeChatReq, setActiveChatReq] = useState(null)
+  const [chatMessages, setChatMessages] = useState([])
+  const [chatInput, setChatInput] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
+  const paidToastSeenRef = useRef(new Set())
 
   const [settingsRows, setSettingsRows] = useState([])
   const [settingsModel, setSettingsModel] = useState(DEFAULT_SETTINGS)
@@ -271,6 +282,11 @@ function GodModeDashboard() {
     setPlans(Array.isArray(data) ? data : [])
   }, [])
 
+  const loadEnterpriseRequests = useCallback(async () => {
+    const { data } = await godAPI.listEnterpriseRequests()
+    setEnterpriseRequests(Array.isArray(data) ? data : [])
+  }, [])
+
   const bootstrap = useCallback(async () => {
     setBootLoading(true)
     setForbidden(false)
@@ -284,6 +300,7 @@ function GodModeDashboard() {
         loadOrganizations(),
         loadPlanHistory(),
         loadGodPlans(),
+        loadEnterpriseRequests(),
       ])
     } catch (error) {
       const denied = handleApiFailure(error, 'Unable to initialize God Mode dashboard')
@@ -295,9 +312,36 @@ function GodModeDashboard() {
     }
   }, [handleApiFailure, loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
 
+  // Silent Background Refresh (No loading UI)
+  const silentRefresh = useCallback(async () => {
+    try {
+      await Promise.all([
+        loadOverview(),
+        loadToggles(),
+        loadSettings(),
+        loadLogs(logFilters),
+        loadBugReports(),
+        loadOrganizations(),
+        loadPlanHistory(),
+        loadGodPlans(),
+        loadEnterpriseRequests(),
+      ])
+    } catch (err) {
+      console.error('Silent refresh failed', err)
+    }
+  }, [loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
+
   useEffect(() => {
     bootstrap()
   }, [bootstrap])
+
+  // Global 2-second Silent Refresh
+  useEffect(() => {
+    const interval = setInterval(() => {
+      silentRefresh()
+    }, 2000)
+    return () => clearInterval(interval)
+  }, [silentRefresh])
 
   const refreshModule = async (key, task, fallbackMessage) => {
     setBusy(key, true)
@@ -484,6 +528,76 @@ function GodModeDashboard() {
     )
   }
 
+  // Chat Logic
+  const fetchChatMessages = async (reqId) => {
+    try {
+      const { data } = await godAPI.listEnterpriseRequestMessages(reqId)
+      setChatMessages(data)
+    } catch (err) {
+      console.error('Failed to fetch messages', err)
+    }
+  }
+
+  useEffect(() => {
+    let interval;
+    if (activeChatReq) {
+      fetchChatMessages(activeChatReq.id)
+      interval = setInterval(() => {
+        fetchChatMessages(activeChatReq.id)
+      }, 2000) // Poll every 2 seconds for live chat
+    }
+    return () => {
+      if (interval) clearInterval(interval)
+    }
+  }, [activeChatReq, fetchChatMessages])
+
+  // Enterprise Auto-Refresh & Notifications
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const { data } = await godAPI.listEnterpriseRequests()
+        
+        // Check for new PAID requests to notify
+        data.forEach((newReq) => {
+          if (newReq.status !== 'PAID') return
+          if (paidToastSeenRef.current.has(newReq.id)) return
+          paidToastSeenRef.current.add(newReq.id)
+          toast.success(`Payment Received from ${newReq.organization_name}!`, {
+            duration: 10000,
+            icon: '💰',
+          })
+          // Optional: Play sound if configured
+          if (settingsModel.notification_sound) {
+            const audio = new Audio('/notification.mp3')
+            audio.play().catch(() => {})
+          }
+        })
+
+        setEnterpriseRequests(Array.isArray(data) ? data : [])
+      } catch (err) {
+        console.error('Enterprise poll failed', err)
+      }
+    }, 2000) // Poll every 2 seconds for real-time inquiries
+
+    return () => clearInterval(interval)
+  }, [enterpriseRequests, settingsModel.notification_sound])
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault()
+    if (!chatInput.trim() || !activeChatReq || chatLoading || !assertWritable()) return
+    
+    setChatLoading(true)
+    try {
+      await godAPI.sendEnterpriseRequestMessage(activeChatReq.id, chatInput.trim())
+      setChatInput('')
+      await fetchChatMessages(activeChatReq.id)
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to send message'))
+    } finally {
+      setChatLoading(false)
+    }
+  }
+
   const createBugReport = async () => {
     await refreshModule(
       'bugsCreate',
@@ -622,6 +736,23 @@ function GodModeDashboard() {
     }))
   }
 
+  const updateEnterpriseRequest = async (requestId, patch) => {
+    if (!assertWritable()) return
+    await refreshModule(
+      `enterprise-${requestId}`,
+      async () => {
+        await godAPI.patchEnterpriseRequest(requestId, patch)
+        toast.success(`Enterprise request updated`)
+        await loadEnterpriseRequests()
+      },
+      'Failed to update enterprise request'
+    )
+  }
+
+  const updateEnterpriseRequestStatus = async (requestId, status, notes = '') => {
+    await updateEnterpriseRequest(requestId, { status, admin_notes: notes })
+  }
+
   if (bootLoading) {
     return <LoadingSpinner text="Bootstrapping God Mode dashboard" />
   }
@@ -670,34 +801,77 @@ function GodModeDashboard() {
       </header>
 
       <nav className="god-mode-nav-strip" aria-label="God Mode Sections">
-        {SECTION_LINKS.map((item) => {
-          return (
-            <a key={item.id} href={`#${item.id}`} className="god-mode-nav-link">
-              {createElement(item.icon, { size: 14 })}
-              <span>{item.label}</span>
-            </a>
-          )
-        })}
+        {SECTION_LINKS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`god-mode-nav-link ${activeTab === item.id ? 'active' : ''}`}
+            onClick={() => setActiveTab(item.id)}
+          >
+            {createElement(item.icon, { size: 14 })}
+            <span>{item.label}</span>
+          </button>
+        ))}
       </nav>
 
-      <section id="overview" className="god-mode-overview-grid">
-        <MetricCard label="Organizations" value={overview?.platform?.organizations_total ?? 0} />
-        <MetricCard label="Users" value={overview?.platform?.users_total ?? 0} hint="Across all roles" />
-        <MetricCard label="Active Exams" value={overview?.live_exam_status?.active_exams ?? 0} />
-        <MetricCard label="Ongoing Attempts" value={overview?.live_exam_status?.ongoing_attempts ?? 0} />
-        <MetricCard label="Suspicious Attempts" value={overview?.live_exam_status?.suspicious_attempts ?? 0} />
-        <MetricCard label="Open Bugs" value={overview?.health?.open_bug_reports ?? 0} />
-      </section>
+      <div className="god-mode-main-layout">
+        <aside className="god-mode-sidebar">
+          {SECTION_LINKS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`god-mode-nav-link ${activeTab === item.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(item.id)}
+            >
+              {createElement(item.icon, { size: 14 })}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </aside>
 
-      {!canWrite ? (
-        <section className="god-mode-access-note">
-          Read-only mode is active for this account. Monitoring and reporting are enabled, but simulation controls and
-          configuration updates are locked.
-        </section>
-      ) : null}
+        <main className="god-mode-content-area">
+          {activeTab === 'overview' && (
+            <section id="overview" className="god-mode-overview-grid">
+              <MetricCard label="Organizations" value={overview?.platform?.organizations_total ?? 0} />
+              <MetricCard label="Users" value={overview?.platform?.users_total ?? 0} hint="Across all roles" />
+              <MetricCard label="Active Exams" value={overview?.live_exam_status?.active_exams ?? 0} />
+              <MetricCard label="Ongoing Attempts" value={overview?.live_exam_status?.ongoing_attempts ?? 0} />
+              <MetricCard label="Suspicious Attempts" value={overview?.live_exam_status?.suspicious_attempts ?? 0} />
+              <MetricCard label="Open Bugs" value={overview?.health?.open_bug_reports ?? 0} />
+            </section>
+          )}
 
-      <div className="god-mode-section-grid">
-        <SectionPanel id="organizations" title="Organization Management" subtitle="Manage institutions and override plans" icon={Users}>
+          {activeTab === 'overview' && overview?.recent_logs && (
+            <section className="god-mode-footer-strip" style={{ marginTop: '1rem' }}>
+              <div>
+                <p className="god-mode-footer-title">Recent System Activity</p>
+                <p className="god-mode-muted">Latest events from the platform overview.</p>
+              </div>
+              <div className="god-mode-inline-log-list">
+                {(overview?.recent_logs || []).map((entry) => (
+                  <article key={entry.id} className="god-mode-inline-log-item">
+                    <div className="god-mode-inline-log-head">
+                      <span className={`god-mode-level-pill tone-${levelTone(entry.level)}`}>{entry.level}</span>
+                      <span>{formatDate(entry.created_at)}</span>
+                    </div>
+                    <p>{entry.message}</p>
+                    <p className="god-mode-muted-small">{entry.module} • {entry.created_by__email || 'system'}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!canWrite ? (
+            <section className="god-mode-access-note">
+              Read-only mode is active for this account. Monitoring and reporting are enabled, but simulation controls and
+              configuration updates are locked.
+            </section>
+          ) : null}
+
+          <div className="god-mode-section-grid">
+        {activeTab === 'organizations' && (
+          <SectionPanel id="organizations" title="Organization Management" subtitle="Manage institutions and override plans" icon={Users}>
           <div className="god-mode-table-wrap">
             <table>
               <thead>
@@ -705,6 +879,7 @@ function GodModeDashboard() {
                   <th>Name</th>
                   <th>Email</th>
                   <th>Current Plan</th>
+                  <th>Expiry</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -719,6 +894,7 @@ function GodModeDashboard() {
                         {org.plan}
                       </span>
                     </td>
+                    <td className="text-sm font-medium">{org.plan_expires_at ? formatDate(org.plan_expires_at) : 'Forever'}</td>
                     <td>{org.is_active ? 'Active' : 'Suspended'}</td>
                     <td>
                       <div className="god-mode-table-actions">
@@ -739,9 +915,11 @@ function GodModeDashboard() {
               </tbody>
             </table>
           </div>
-        </SectionPanel>
+          </SectionPanel>
+        )}
 
-        <SectionPanel id="plan-history" title="Plan Change History" subtitle="Track all plan overrides and upgrades" icon={Activity}>
+        {activeTab === 'plan-history' && (
+          <SectionPanel id="plan-history" title="Plan Change History" subtitle="Track all plan overrides and upgrades" icon={Activity}>
           {planSummary && (
             <div className="god-mode-kpi-strip">
               <span>Total Changes: {planSummary.total_changes}</span>
@@ -756,6 +934,7 @@ function GodModeDashboard() {
                 <tr>
                   <th>Organization</th>
                   <th>Change</th>
+                  <th>Reason</th>
                   <th>Time</th>
                 </tr>
               </thead>
@@ -768,6 +947,7 @@ function GodModeDashboard() {
                       <ArrowUpRight size={12} className="mx-2 inline text-slate-400" />
                       <span className="font-bold">{change.new_plan}</span>
                     </td>
+                    <td className="text-xs italic text-slate-500">{change.reason || '-'}</td>
                     <td>{formatDate(change.created_at)}</td>
                   </tr>
                 ))}
@@ -775,8 +955,10 @@ function GodModeDashboard() {
             </table>
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="plan-settings" title="Public Plan Pricing" subtitle="Manage plans shown on landing page (INR)" icon={Settings}>
+        {activeTab === 'plan-settings' && (
+          <SectionPanel id="plan-settings" title="Plan Pricing Configuration" subtitle="Define base pricing, features, and limits" icon={Settings}>
           <div className="god-mode-plan-pricing-grid">
             {plans.map((plan) => (
               <article key={plan.id} className="god-mode-plan-config-card">
@@ -796,13 +978,132 @@ function GodModeDashboard() {
                     />
                   </label>
                   <label>
-                    Period
+                    Duration (Days)
                     <input
-                      type="text"
-                      value={planDrafts[plan.id]?.period ?? plan.period}
-                      onChange={(e) => updatePlanDraft(plan.id, { period: e.target.value })}
+                      type="number"
+                      value={planDrafts[plan.id]?.duration_days ?? plan.duration_days}
+                      onChange={(e) => updatePlanDraft(plan.id, { duration_days: e.target.value })}
                     />
                   </label>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Enforced Limits</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(plan.limits || {}).map(([key, val]) => (
+                      <div key={key} className="flex justify-between text-xs border-b border-slate-100 pb-1">
+                        <span className="text-slate-400 capitalize">{key.replace('_', ' ')}</span>
+                        <span className="font-semibold">{val === -1 ? 'Unlimited' : String(val)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-4 space-y-4">
+                  <label className="block">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Features (One per line)</span>
+                    <textarea
+                      className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs font-medium bg-slate-50/50"
+                      rows={4}
+                      value={planDrafts[plan.id]?.features?.join('\n') ?? plan.features?.join('\n')}
+                      onChange={(e) => updatePlanDraft(plan.id, { features: e.target.value.split('\n') })}
+                    />
+                  </label>
+                  
+                  <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Usage & Feature Limits</p>
+                    
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-3 gap-3">
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Teachers</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_teachers ?? plan.limits?.max_teachers ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_teachers: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Students</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_students ?? plan.limits?.max_students ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_students: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-slate-600">Max Admins</span>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                            value={planDrafts[plan.id]?.limits?.max_admins ?? plan.limits?.max_admins ?? -1}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_admins: Number(e.target.value) } 
+                            })}
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block">
+                        <span className="text-[11px] font-semibold text-slate-600">Max Exams/Mo</span>
+                        <input
+                          type="number"
+                          className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                          value={planDrafts[plan.id]?.limits?.max_exams ?? plan.limits?.max_exams ?? -1}
+                          onChange={(e) => updatePlanDraft(plan.id, { 
+                            limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), max_exams: Number(e.target.value) } 
+                          })}
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="text-[11px] font-semibold text-slate-600">Anti-Cheat Level</span>
+                        <select
+                          className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                          value={planDrafts[plan.id]?.limits?.anti_cheat ?? plan.limits?.anti_cheat ?? 'basic'}
+                          onChange={(e) => updatePlanDraft(plan.id, { 
+                            limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), anti_cheat: e.target.value } 
+                          })}
+                        >
+                          <option value="none">None</option>
+                          <option value="basic">Basic Proctoring</option>
+                          <option value="advanced">Advanced AI proctoring</option>
+                        </select>
+                      </label>
+
+                      <div className="flex flex-wrap gap-4 pt-1">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="rounded text-[#4a40e0]"
+                            checked={planDrafts[plan.id]?.limits?.exports ?? plan.limits?.exports ?? false}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), exports: e.target.checked } 
+                            })}
+                          />
+                          <span className="text-[11px] font-medium text-slate-600">Enable Excel Export</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="rounded text-[#4a40e0]"
+                            checked={planDrafts[plan.id]?.limits?.white_label ?? plan.limits?.white_label ?? false}
+                            onChange={(e) => updatePlanDraft(plan.id, { 
+                              limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), white_label: e.target.checked } 
+                            })}
+                          />
+                          <span className="text-[11px] font-medium text-slate-600">Custom Branding</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="god-mode-form-grid god-mode-form-grid-2 mt-4">
                   <label className="god-mode-col-span-2">
                     CTA Text
                     <input
@@ -834,8 +1135,10 @@ function GodModeDashboard() {
             ))}
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="exam-sim" title="Exam Simulation Module" subtitle="Run controlled exam lifecycle actions" icon={PlayCircle}>
+        {activeTab === 'exam-sim' && (
+          <SectionPanel id="exam-sim" title="Exam Flow Simulator" subtitle="Trigger lifecycle events and student answers" icon={PlayCircle}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Action
@@ -902,8 +1205,10 @@ function GodModeDashboard() {
             </div>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="anti-cheat" title="Anti-Cheat Tester" subtitle="Trigger virtual anti-cheat signals" icon={AlertTriangle}>
+        {activeTab === 'anti-cheat' && (
+          <SectionPanel id="anti-cheat" title="Anti-Cheat Simulation" subtitle="Simulate student infractions and violations" icon={AlertTriangle}>
           <div className="god-mode-form-grid">
             <label>
               Trigger
@@ -936,8 +1241,10 @@ function GodModeDashboard() {
             </div>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="role-tester" title="Role Access Simulator" subtitle="Preview feature visibility by role" icon={Users}>
+        {activeTab === 'role-tester' && (
+          <SectionPanel id="role-tester" title="Role Access Simulator" subtitle="Preview feature visibility by role" icon={Users}>
           <div className="god-mode-form-grid">
             <label>
               Role
@@ -977,12 +1284,14 @@ function GodModeDashboard() {
             </div>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="api-monitor"
-          title="API Endpoint Monitor"
-          subtitle="Run endpoint health probes with timing"
-          icon={Activity}
+        {activeTab === 'api-monitor' && (
+          <SectionPanel
+            id="api-monitor"
+            title="API Endpoint Monitor"
+            subtitle="Run endpoint health probes with timing"
+            icon={Activity}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.apiMonitor)} onClick={() => runApiMonitor(false)}>
@@ -1038,12 +1347,14 @@ function GodModeDashboard() {
             </>
           )}
         </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="db-inspector"
-          title="Database Inspector"
-          subtitle="Inspect core table volumes and backup metadata"
-          icon={Database}
+        {activeTab === 'db-inspector' && (
+          <SectionPanel
+            id="db-inspector"
+            title="Database Inspector"
+            subtitle="Inspect core table volumes and backup metadata"
+            icon={Database}
           actions={(
             <button
               type="button"
@@ -1086,8 +1397,10 @@ function GodModeDashboard() {
             </>
           )}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="toggles" title="Feature Toggles" subtitle="Runtime switches for testing and failure simulation" icon={ToggleLeft}>
+        {activeTab === 'toggles' && (
+          <SectionPanel id="toggles" title="Feature Toggles" subtitle="Runtime switches for testing and failure simulation" icon={ToggleLeft}>
           <div className="god-mode-toggle-stack">
             {toggles.map((toggle) => (
               <article key={toggle.id} className="god-mode-toggle-card">
@@ -1108,12 +1421,14 @@ function GodModeDashboard() {
             ))}
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="logs"
-          title="Activity Logs"
-          subtitle="Browse, filter, export, and create event logs"
-          icon={FileText}
+        {activeTab === 'logs' && (
+          <SectionPanel
+            id="logs"
+            title="Activity Logs"
+            subtitle="Browse, filter, export, and create event logs"
+            icon={FileText}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.logsExport)} onClick={exportLogsCsv}>
@@ -1231,8 +1546,10 @@ function GodModeDashboard() {
             </table>
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="stress" title="Stress Testing Simulator" subtitle="Synthetic load simulation and stability verdict" icon={Gauge}>
+        {activeTab === 'stress' && (
+          <SectionPanel id="stress" title="Stress Testing Simulator" subtitle="Synthetic load simulation and stability verdict" icon={Gauge}>
           <div className="god-mode-form-grid">
             <label>
               Scenario
@@ -1273,8 +1590,10 @@ function GodModeDashboard() {
             </>
           ) : null}
         </SectionPanel>
+        )}
 
-        <SectionPanel id="bugs" title="Bug Reporting System" subtitle="Log defects and track progress through resolution" icon={Bug}>
+        {activeTab === 'bugs' && (
+          <SectionPanel id="bugs" title="Bug Reporting System" subtitle="Log defects and track progress through resolution" icon={Bug}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Title
@@ -1372,12 +1691,14 @@ function GodModeDashboard() {
             })}
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel
-          id="settings"
-          title="God Mode Settings"
-          subtitle="Theme, refresh interval, retention policy, and safe reset"
-          icon={Settings}
+        {activeTab === 'settings' && (
+          <SectionPanel
+            id="settings"
+            title="God Mode Settings"
+            subtitle="Theme, refresh interval, retention policy, and safe reset"
+            icon={Settings}
           actions={(
             <>
               <button type="button" className="god-mode-btn" disabled={Boolean(moduleBusy.safeReset) || !canWrite} onClick={safeModeReset}>
@@ -1454,8 +1775,10 @@ function GodModeDashboard() {
             </table>
           </div>
         </SectionPanel>
+        )}
 
-        <SectionPanel id="notifications" title="Notification Simulator" subtitle="Fire controlled delivery tests by role" icon={Bell}>
+        {activeTab === 'notifications' && (
+          <SectionPanel id="notifications" title="Notification Simulator" subtitle="Fire controlled delivery tests by role" icon={Bell}>
           <div className="god-mode-form-grid god-mode-form-grid-2">
             <label>
               Target Role
@@ -1476,7 +1799,6 @@ function GodModeDashboard() {
                 rows="3"
                 value={notificationForm.message}
                 onChange={(event) => setNotificationForm((prev) => ({ ...prev, message: event.target.value }))}
-                placeholder="Leave blank to use default simulation message"
               />
             </label>
           </div>
@@ -1484,48 +1806,258 @@ function GodModeDashboard() {
             <button
               type="button"
               className="god-mode-btn god-mode-btn-primary"
-              disabled={Boolean(moduleBusy.notifications) || !canWrite}
+              disabled={Boolean(moduleBusy.notifications) || !notificationForm.message.trim() || !canWrite}
               onClick={runNotificationSimulation}
             >
-              <Bell size={14} /> Trigger Notification Test
+              <Send size={14} /> Send Simulation
             </button>
           </div>
-
           {notificationResult ? (
             <div className="god-mode-result-card">
-              <p className="god-mode-result-title">Delivery Report</p>
-              <p>
-                Target: <strong>{notificationResult.target_role}</strong> | Delivered:{' '}
-                <strong>{notificationResult.delivered_count}</strong>
-              </p>
-              {notificationResult.sample_recipients?.length ? (
-                <p>Sample recipients: {notificationResult.sample_recipients.join(', ')}</p>
-              ) : (
-                <p>No recipients found for this role filter.</p>
-              )}
+              <p className="god-mode-result-title">Simulation Summary</p>
+              <p>Sent to {notificationResult.sent_count} active users.</p>
             </div>
           ) : null}
         </SectionPanel>
+        )}
+
+        {activeTab === 'enterprise' && (
+          <SectionPanel id="enterprise" title="Enterprise Custom Requests" subtitle="Review and fulfill custom requirements from large organizations" icon={Send}>
+          <div className="god-mode-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Organization</th>
+                  <th>Requirements</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {enterpriseRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="font-bold">{req.organization_name || req.organization}</td>
+                    <td className="max-w-md whitespace-pre-wrap text-xs">{req.requirements}</td>
+                    <td>{req.contact_email}</td>
+                    <td>
+                      <div className="flex flex-col gap-1">
+                        <span className={`god-mode-level-pill tone-${
+                          req.status === 'FULFILLED' ? 'success' : 
+                          req.status === 'PAID' ? 'success' :
+                          req.status === 'PAYMENT_PENDING' ? 'warning' :
+                          req.status === 'QUOTED' ? 'info' : 
+                          req.status === 'PENDING' ? 'warning' : 
+                          req.status === 'NEGOTIATING' ? 'warning' :
+                          req.status === 'REJECTED' ? 'error' :
+                          'error'
+                        }`}>
+                          {req.status === 'PAYMENT_PENDING' ? 'PROCESSING...' : req.status}
+                        </span>
+                        {req.quoted_price && (
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-bold text-slate-700 font-mono">₹{req.quoted_price}</span>
+                            <span className="text-[9px] font-bold text-indigo-500 uppercase">{req.duration_days || 30} Days Tenure</span>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="god-mode-table-actions flex-col items-start gap-2">
+                        {/* Chat / Negotiate Button */}
+                        {(req.status === 'QUOTED' || req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'PAYMENT_PENDING') && (
+                          <button 
+                            className="god-mode-btn bg-slate-800 text-white hover:bg-slate-900 px-2 py-1 text-[10px] w-full flex justify-center"
+                            onClick={() => setActiveChatReq(req)}
+                          >
+                            Chat / Negotiate
+                          </button>
+                        )}
+                        
+                        {/* Quote & Limits Stage (Always visible for God to manage) */}
+                        {(req.status === 'PENDING' || req.status === 'NEGOTIATING' || req.status === 'QUOTED' || req.status === 'PAYMENT_PENDING' || req.status === 'PAID' || req.status === 'FULFILLED') && (
+                          <div className="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 mt-2">
+                            <div className="flex gap-2 items-center">
+                              <div className="flex-1">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Custom Quote (INR)</label>
+                                <input 
+                                  type="number"
+                                  placeholder="Price"
+                                  className="god-mode-mini-select w-full h-8"
+                                  value={enterpriseDrafts[req.id]?.quoted_price ?? req.quoted_price ?? ''}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], quoted_price: e.target.value } }))}
+                                />
+                              </div>
+                              <button 
+                                className="god-mode-btn god-mode-btn-primary px-3 h-8 text-[10px] self-end"
+                                onClick={() => updateEnterpriseRequest(req.id, { 
+                                  status: (req.status === 'PENDING' || req.status === 'NEGOTIATING') ? 'QUOTED' : req.status, 
+                                  quoted_price: enterpriseDrafts[req.id]?.quoted_price || req.quoted_price,
+                                  max_admins: parseInt(enterpriseDrafts[req.id]?.max_admins ?? req.max_admins ?? 5),
+                                  max_teachers: parseInt(enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50),
+                                  max_students: parseInt(enterpriseDrafts[req.id]?.max_students ?? req.max_students ?? 500),
+                                  max_exams: parseInt(enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100),
+                                  duration_days: parseInt(enterpriseDrafts[req.id]?.duration_days ?? req.duration_days ?? 30),
+                                  custom_features: enterpriseDrafts[req.id]?.custom_features || req.custom_features || {}
+                                })}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                {req.status === 'PENDING' ? 'Send Quote' : 'Update Request'}
+                              </button>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-2 border-t border-slate-200">
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Admins</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_admins ?? req.max_admins ?? 5}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_admins: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Teachers</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_teachers ?? req.max_teachers ?? 50}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_teachers: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Students</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_students ?? req.max_students ?? 500}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_students: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Max Exams</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.max_exams ?? req.max_exams ?? 100}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], max_exams: e.target.value } }))}
+                                />
+                              </div>
+                              <div className="flex flex-col">
+                                <label className="text-[9px] text-slate-500 uppercase font-bold">Duration (Days)</label>
+                                <input 
+                                  type="number"
+                                  className="god-mode-mini-select w-full h-7 text-[10px]"
+                                  value={enterpriseDrafts[req.id]?.duration_days ?? req.duration_days ?? 30}
+                                  onChange={(e) => setEnterpriseDrafts(prev => ({ ...prev, [req.id]: { ...prev[req.id], duration_days: e.target.value } }))}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-slate-200">
+                              <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Advanced Features</label>
+                              <div className="grid grid-cols-2 gap-2">
+                                {[
+                                  { id: 'white_label', label: 'White Label' },
+                                  { id: 'api_access', label: 'API Access' },
+                                  { id: 'priority_support', label: 'Priority Support' },
+                                  { id: 'adv_anticheat', label: 'Advanced Anti-Cheat' }
+                                ].map(feat => (
+                                  <label key={feat.id} className="flex items-center gap-2 cursor-pointer group">
+                                    <input 
+                                      type="checkbox"
+                                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3 h-3"
+                                      checked={enterpriseDrafts[req.id]?.custom_features?.[feat.id] ?? req.custom_features?.[feat.id] ?? false}
+                                      onChange={(e) => setEnterpriseDrafts(prev => ({ 
+                                        ...prev, 
+                                        [req.id]: { 
+                                          ...prev[req.id], 
+                                          custom_features: { 
+                                            ...(prev[req.id]?.custom_features || req.custom_features || {}),
+                                            [feat.id]: e.target.checked 
+                                          } 
+                                        } 
+                                      }))}
+                                    />
+                                    <span className="text-[10px] text-slate-600 group-hover:text-slate-900 transition-colors">{feat.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Negotiation Stage */}
+                        {(req.status === 'QUOTED' || req.status === 'NEGOTIATING') && (
+                          <div className="flex gap-1 mt-2">
+                             <p className="text-[9px] text-slate-400 italic">Waiting for Admin to accept quote...</p>
+                          </div>
+                        )}
+
+                        {req.status === 'PAYMENT_PENDING' && (
+                          <div className="flex flex-col gap-2 mt-2">
+                            <div className="flex items-center gap-2 p-2 rounded-lg bg-indigo-50 border border-indigo-100">
+                              <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+                              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Admin is Paying...</p>
+                            </div>
+                            <button 
+                              className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                              onClick={() => updateEnterpriseRequestStatus(req.id, 'PAID')}
+                              disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                            >
+                              Manual Mark as Paid
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Final Fulfillment (Manual after 4-6h window) */}
+                        {req.status === 'PAID' && (
+                          <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-1.5 text-emerald-600">
+                               <CheckCircle2 size={12} />
+                               <span className="text-[10px] font-bold uppercase">Payment Verified</span>
+                            </div>
+                            <div className="flex gap-1">
+                              <button 
+                                className="god-mode-btn god-mode-btn-primary bg-emerald-600 px-2 py-1 text-[10px]"
+                                onClick={() => updateEnterpriseRequestStatus(req.id, 'FULFILLED')}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                Fulfill & Activate
+                              </button>
+                              <button 
+                                className="god-mode-btn px-2 py-1 text-[10px] border-rose-200 text-rose-600 hover:bg-rose-50"
+                                onClick={() => updateEnterpriseRequestStatus(req.id, 'REJECTED')}
+                                disabled={Boolean(moduleBusy[`enterprise-${req.id}`]) || !canWrite}
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {req.status === 'FULFILLED' && (
+                          <div className="flex gap-1">
+                            <span className="text-[10px] font-bold text-emerald-600 italic">Plan Active</span>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {enterpriseRequests.length === 0 && (
+                  <tr>
+                    <td colSpan="5" className="text-center py-8 text-slate-400 italic">No enterprise requests found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </SectionPanel>
+        )}
+          </div>
+        </main>
       </div>
 
-      <section className="god-mode-footer-strip">
-        <div>
-          <p className="god-mode-footer-title">Recent Overview Logs</p>
-          <p className="god-mode-muted">Quick pulse of dashboard events, sorted by latest first.</p>
-        </div>
-        <div className="god-mode-inline-log-list">
-          {(overview?.recent_logs || []).map((entry) => (
-            <article key={entry.id} className="god-mode-inline-log-item">
-              <div className="god-mode-inline-log-head">
-                <span className={`god-mode-level-pill tone-${levelTone(entry.level)}`}>{entry.level}</span>
-                <span>{formatDate(entry.created_at)}</span>
-              </div>
-              <p>{entry.message}</p>
-              <p className="god-mode-muted-small">{entry.module} • {entry.created_by__email || 'system'}</p>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <section className="god-mode-status-bar">
         <div>
@@ -1537,6 +2069,76 @@ function GodModeDashboard() {
           <span>Normal admin/teacher/student accounts are denied unless allowlisted</span>
         </div>
       </section>
+
+      {/* Chat Modal */}
+      {activeChatReq && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col h-[500px] overflow-hidden border border-slate-200">
+            <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+              <div>
+                <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                  Live Negotiation with {activeChatReq.organization_name || activeChatReq.organization}
+                </h3>
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  Status: <span className="font-bold text-slate-700">{activeChatReq.status}</span>
+                  {activeChatReq.quoted_price && <span className="ml-2">| Quote: <span className="font-bold text-slate-900">₹{activeChatReq.quoted_price}</span></span>}
+                </p>
+              </div>
+              <button 
+                onClick={() => {
+                  setActiveChatReq(null)
+                  setChatMessages([])
+                }} 
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 transition-colors text-xs"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/30">
+              {chatMessages.length === 0 && (
+                <div className="text-center mt-10">
+                  <p className="text-sm text-slate-400">No messages yet.</p>
+                  <p className="text-[10px] text-slate-400 mt-1">Send a message to start negotiating with the organization admin.</p>
+                </div>
+              )}
+              {chatMessages.map((msg) => {
+                const isGod = msg.sender_role === 'god';
+                return (
+                  <div key={msg.id} className={`flex ${isGod ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${isGod ? 'bg-slate-800 text-white rounded-tr-sm shadow-md shadow-slate-200' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
+                      <p className={`text-[9px] font-bold tracking-wider mb-1 ${isGod ? 'text-slate-300' : 'text-slate-400'}`}>
+                        {isGod ? 'YOU (GOD)' : 'ADMIN'} • {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                      <p className="whitespace-pre-wrap leading-relaxed text-xs">{msg.message}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="p-3 border-t border-slate-100 bg-white">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <input 
+                  type="text" 
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Type your message..."
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-500 focus:bg-white transition-colors"
+                />
+                <button 
+                  type="submit" 
+                  disabled={chatLoading || !chatInput.trim()}
+                  className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md shadow-slate-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -123,8 +123,7 @@ def create_exam(user, payload):
             raise ValidationError({"course": "Invalid course for selected department."})
 
     if user.role != "god":
-        exam_count = Exam.objects.filter(organization=organization).count()
-        ensure_exam_limit(organization, exam_count)
+        ensure_exam_limit(organization)
 
     if payload["start_time"] >= payload["end_time"]:
         raise ValidationError({"end_time": "end_time must be after start_time."})
@@ -219,6 +218,12 @@ def publish_exam(user, exam_id):
         raise ValidationError({"detail": "Cannot publish exam with 0 questions."})
 
     _recalculate_exam_total_marks(exam)
+
+    if exam.pass_marks > exam.total_marks:
+        raise ValidationError(
+            {"pass_marks": f"Pass marks ({exam.pass_marks}) cannot be more than the total marks ({exam.total_marks}) of the questions."}
+        )
+
     exam.is_published = True
     exam.save(update_fields=["is_published", "updated_at"])
     return exam
@@ -490,6 +495,23 @@ def publish_results(user, exam_id):
     exam = _base_exam_queryset(user).filter(id=exam_id).first()
     if not exam:
         raise NotFound("Exam not found.")
+
+    # Strict Timezone Check: Results only after Exam End Time
+    current_time = timezone.now()
+    if current_time <= exam.end_time:
+        diff = exam.end_time - current_time
+        minutes_left = int(diff.total_seconds() / 60)
+        # Explicitly convert to IST regardless of server timezone setting
+        try:
+            from zoneinfo import ZoneInfo
+        except ImportError:
+            from backports.zoneinfo import ZoneInfo
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        ist_end_time = exam.end_time.astimezone(ist_tz)
+        formatted_time = ist_end_time.strftime('%Y-%m-%d %I:%M %p IST')
+        raise ValidationError({
+            "detail": f"Cannot publish results yet. The exam ends at {formatted_time} (approx {minutes_left} minutes from now)."
+        })
 
     now = timezone.now()
     results = Result.objects.filter(exam=exam)

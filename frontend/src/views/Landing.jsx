@@ -108,7 +108,7 @@ function Landing() {
 
     // If user is authenticated but not admin, show error
     if (user?.role !== 'admin') {
-      router.push(`/login/${user?.role || 'admin'}`)
+      router.push(`/${user?.role || 'admin'}-login`)
       return
     }
 

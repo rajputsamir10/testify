@@ -1,10 +1,10 @@
 "use client"
-
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { authAPI } from '../../api/authAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
+import { Pencil, Save, X } from 'lucide-react'
 import {
   AccountDetailsCard,
   AppearanceCard,
@@ -21,6 +21,7 @@ import Modal from '../../components/Modal'
 function Profile() {
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState(null)
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
   
   // 2FA States
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false)
@@ -32,7 +33,13 @@ function Profile() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [isDisabling, setIsDisabling] = useState(false)
 
-  const form = useForm({
+  const profileForm = useForm({
+    defaultValues: {
+      full_name: '',
+    }
+  })
+
+  const passwordForm = useForm({
     defaultValues: {
       old_password: '',
       new_password: '',
@@ -40,7 +47,7 @@ function Profile() {
   })
 
   // ... (rest of password strength logic remains same)
-  const newPasswordValue = form.watch('new_password') || ''
+  const newPasswordValue = passwordForm.watch('new_password') || ''
   const strengthScore = [
     newPasswordValue.length >= 8,
     /[A-Z]/.test(newPasswordValue) && /[a-z]/.test(newPasswordValue),
@@ -48,21 +55,35 @@ function Profile() {
   ].filter(Boolean).length
   const strengthLabel = ['Weak', 'Medium', 'Strong'][Math.max(0, strengthScore - 1)] || 'Weak'
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const { data } = await authAPI.me()
       setProfile(data)
+      profileForm.reset({
+        full_name: data.full_name || '',
+      })
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load profile'))
     } finally {
       setLoading(false)
     }
-  }
+  }, [profileForm])
 
   useEffect(() => {
     loadData()
-  }, [])
+  }, [loadData])
+
+  const onSubmitProfile = async (values) => {
+    try {
+      await authAPI.updateProfile(values)
+      toast.success('Profile updated successfully')
+      setIsEditingProfile(false)
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to update profile'))
+    }
+  }
 
   const onTwoFactorToggle = async () => {
     if (profile?.two_factor_enabled) {
@@ -115,7 +136,7 @@ function Profile() {
     try {
       await authAPI.changePassword(values)
       toast.success('Password changed successfully')
-      form.reset({ old_password: '', new_password: '' })
+      passwordForm.reset({ old_password: '', new_password: '' })
     } catch (error) {
       toast.error(getErrorMessage(error, 'Password change failed'))
     }
@@ -136,20 +157,59 @@ function Profile() {
       />
 
       <ProfileTwoColumnLayout>
-        <AccountDetailsCard>
-          <ProfileDetailsGrid>
-            <ProfileDetailField label="Full Name" value={profile?.full_name || '-'} prominent />
-            <ProfileDetailField label="Email Address" value={profile?.email || '-'} valueClassName="leading-tight" />
-            <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
-            <ProfileDetailField label="Department" value={profile?.department_name || '-'} />
-            <ProfileDetailField label="Major / Course" value={profile?.course_name || '-'} />
-            <ProfileDetailField label="Roll Number" value={profile?.roll_number || '-'} valueClassName="leading-tight" />
-            <ProfileDetailField label="Batch Year" value={profile?.batch_year || '-'} valueClassName="leading-tight" />
-          </ProfileDetailsGrid>
+        <AccountDetailsCard
+          headerAction={
+            <button 
+              type="button" 
+              onClick={() => setIsEditingProfile(!isEditingProfile)}
+              className="flex items-center gap-1.5 text-sm font-bold text-[#4a40e0] transition-colors hover:text-[#3d30d4]"
+            >
+              {isEditingProfile ? <><X className="h-4 w-4"/> Cancel</> : <><Pencil className="h-3.5 w-3.5"/> Edit Profile</>}
+            </button>
+          }
+        >
+          <form onSubmit={profileForm.handleSubmit(onSubmitProfile)}>
+            <ProfileDetailsGrid>
+              <ProfileDetailField 
+                label="Full Name" 
+                value={isEditingProfile ? (
+                  <input 
+                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2 text-sm font-bold text-[#242f41] outline-none focus:bg-white focus:ring-2 focus:ring-[#4a40e0]/20"
+                    {...profileForm.register('full_name', { required: true })}
+                  />
+                ) : (profile?.full_name || '-')} 
+                prominent 
+              />
+              <ProfileDetailField label="Email Address" value={profile?.email || '-'} valueClassName="leading-tight" />
+              <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
+              <ProfileDetailField label="Department" value={profile?.department_name || '-'} />
+              <ProfileDetailField label="Major / Course" value={profile?.course_name || '-'} />
+              <ProfileDetailField label="Roll Number" value={profile?.roll_number || '-'} valueClassName="leading-tight" />
+              <ProfileDetailField label="Batch Year" value={profile?.batch_year || '-'} valueClassName="leading-tight" />
+            </ProfileDetailsGrid>
+
+            {isEditingProfile && (
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 rounded-xl bg-[#4a40e0] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#3d30d4]"
+                >
+                  <Save className="h-4 w-4"/> Update Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfile(false)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </form>
         </AccountDetailsCard>
 
         <SecurityCard
-          form={form}
+          form={passwordForm}
           onSubmit={onChangePassword}
           strengthScore={strengthScore}
           strengthLabel={strengthLabel}
