@@ -92,6 +92,7 @@ class StudentAnswerSerializer(serializers.ModelSerializer):
     coding_language = serializers.CharField(source="question.coding_language", read_only=True, allow_null=True)
     time_limit_seconds = serializers.IntegerField(source="question.time_limit_seconds", read_only=True)
     memory_limit_mb = serializers.IntegerField(source="question.memory_limit_mb", read_only=True)
+    selected_option_text = serializers.CharField(source="selected_option.option_text", read_only=True, allow_null=True)
 
     class Meta:
         model = Answer
@@ -111,6 +112,7 @@ class StudentAnswerSerializer(serializers.ModelSerializer):
             "time_limit_seconds",
             "memory_limit_mb",
             "selected_option",
+            "selected_option_text",
             "text_answer",
             "code_answer",
             "execution_result",

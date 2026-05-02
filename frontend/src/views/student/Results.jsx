@@ -137,7 +137,9 @@ function Results() {
             {(selectedReview.answers || []).map((answer) => (
               <div key={answer.id} className="rounded-xl border border-slate-200 p-3">
                 <p className="font-semibold text-slate-800">{answer.question_text}</p>
-                <p className="mt-1 text-sm text-slate-700">{answer.text_answer || answer.selected_option || 'No answer'}</p>
+                <p className="mt-1 text-sm text-slate-700">
+                  {answer.text_answer || answer.selected_option_text || answer.code_answer || 'No answer'}
+                </p>
                 <p className="mt-1 text-xs text-slate-500">Awarded: {answer.marks_awarded}</p>
               </div>
             ))}
