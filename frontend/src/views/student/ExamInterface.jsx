@@ -28,6 +28,7 @@ function ExamInterface() {
   const [runningByAnswer, setRunningByAnswer] = useState({})
   const [lockOverlayMessage, setLockOverlayMessage] = useState('')
   const [redirectScheduled, setRedirectScheduled] = useState(false)
+  const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
 
   const { answers, hydrate, updateAnswer } = useAnswerAutoSave(attemptId)
@@ -88,8 +89,9 @@ function ExamInterface() {
   }, [attemptId, redirectToResults])
 
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
-  const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
-  const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, Boolean(attemptId))
+  const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
+  const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
   const violationCount = Math.max(violations, cameraViolations)
 
   useEffect(() => {
@@ -259,11 +261,14 @@ function ExamInterface() {
     }
 
     try {
+      setIsSubmittingExam(true)
       await studentAPI.submitAttempt(attemptId)
       toast.success('Exam submitted successfully')
+      setRedirectScheduled(true)
       router.replace('/student/results')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to submit exam'))
+      setIsSubmittingExam(false)
     }
   }
 

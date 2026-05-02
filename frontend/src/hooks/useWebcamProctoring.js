@@ -113,10 +113,13 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
         if (!mountedRef.current) return
 
+        setCameraStatus('active')
+
         const FaceDetectionCtor = window.FaceDetection
 
         if (!FaceDetectionCtor) {
-          throw new Error('MediaPipe FaceDetection not available. Check CDN script tags.')
+          console.warn('[Proctoring] FaceDetection not available, skipping detection setup.')
+          return
         }
 
         const detector = new FaceDetectionCtor({
@@ -152,8 +155,6 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         detectorRef.current = detector
 
         if (!mountedRef.current) return
-
-        setCameraStatus('active')
 
         intervalRef.current = window.setInterval(() => {
           void runDetection()
