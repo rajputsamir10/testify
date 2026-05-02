@@ -527,7 +527,7 @@ function AdminDashboard() {
                     && pendingOrder?.requestId === req.id
                     && req.status === 'PAYMENT_PENDING'
                   const showActivationNote = req.status === 'PAID'
-                  const showActions = !['PAID', 'FULFILLED'].includes(req.status)
+                  const showActions = !['PAID', 'FULFILLED', 'CANCELLED', 'REJECTED'].includes(req.status)
                   const isPaymentPending = req.status === 'PAYMENT_PENDING'
                   const showPayButtons = showActions && !hasPendingEnterpriseOrder && (!isPaymentPending || payingRequestId !== req.id)
                   return (
