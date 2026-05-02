@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'react-toastify'
 import useAntiCheat from '../../hooks/useAntiCheat'
@@ -31,6 +31,8 @@ function ExamInterface() {
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
   const [debugError, setDebugError] = useState('')
+  const [debugInfo, setDebugInfo] = useState({ mounts: 0 })
+  const mountCountRef = useRef(0)
 
   const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId, setDebugError)
 
@@ -95,6 +97,14 @@ function ExamInterface() {
   }, [attemptId, flushAll, redirectToResults])
 
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
+  useEffect(() => {
+    mountCountRef.current += 1
+    setDebugInfo((prev) => ({ ...prev, mounts: mountCountRef.current }))
+  }, [])
+
+  useEffect(() => {
+    setDebugInfo((prev) => ({ ...prev, loading, timerLoading: timer.loading }))
+  }, [loading, timer.loading])
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
   const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
@@ -311,7 +321,7 @@ function ExamInterface() {
     }
   }
 
-  if (loading || timer.loading) {
+  if ((loading && answerRows.length === 0) || timer.loading) {
     return <LoadingSpinner text="Preparing exam interface" />
   }
 
@@ -360,6 +370,14 @@ function ExamInterface() {
 
   return (
     <div className="relative space-y-4">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] text-amber-900">
+        <div className="font-bold">Debug</div>
+        <div>Mounts: {debugInfo.mounts}</div>
+        <div>Loading: {String(loading)}</div>
+        <div>Timer loading: {String(timer.loading)}</div>
+        <div>Attempt: {attemptId || 'none'}</div>
+        {debugError ? <div>Error: {debugError}</div> : null}
+      </div>
       {debugError && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           <div className="flex items-start justify-between gap-3">
