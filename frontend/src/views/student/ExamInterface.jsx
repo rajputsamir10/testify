@@ -31,7 +31,7 @@ function ExamInterface() {
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
 
-  const { answers, hydrate, updateAnswer } = useAnswerAutoSave(attemptId)
+  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
 
   const redirectToResults = useCallback(() => {
     if (redirectScheduled) {
@@ -69,8 +69,11 @@ function ExamInterface() {
     } else {
       setLockOverlayMessage('Exam auto-submitted due to repeated tab switching.')
     }
-    redirectToResults()
-  }, [redirectToResults])
+    toast.info('Saving your answers...', { autoClose: 1500 })
+    void flushAll().finally(() => {
+      redirectToResults()
+    })
+  }, [flushAll, redirectToResults])
 
   const handleTimerAutoSubmit = useCallback(async () => {
     if (!attemptId) {
@@ -80,13 +83,15 @@ function ExamInterface() {
     setLockOverlayMessage('Exam auto-submitted because time is over.')
 
     try {
+      toast.info('Saving your answers...', { autoClose: 1500 })
+      await flushAll()
       await studentAPI.autoSubmitAttempt(attemptId)
       toast.error('Exam auto-submitted because time is up.')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Auto-submit failed'))
     }
     redirectToResults()
-  }, [attemptId, redirectToResults])
+  }, [attemptId, flushAll, redirectToResults])
 
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
@@ -262,6 +267,7 @@ function ExamInterface() {
 
     try {
       setIsSubmittingExam(true)
+      await flushAll()
       await studentAPI.submitAttempt(attemptId)
       toast.success('Exam submitted successfully')
       setRedirectScheduled(true)

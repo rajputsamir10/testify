@@ -106,10 +106,39 @@ function useAnswerAutoSave(attemptId) {
     })
   }, [storageKey])
 
+  const flushAll = useCallback(async () => {
+    const entries = Object.entries(answers)
+    if (entries.length === 0) {
+      return
+    }
+
+    await Promise.all(entries.map(async ([answerId, entry]) => {
+      if (!entry) {
+        return
+      }
+
+      const hasSelection = entry.selected_option !== null && entry.selected_option !== undefined
+      const hasText = Boolean(String(entry.text_answer || '').trim())
+      const hasCode = Boolean(String(entry.code_answer || '').trim())
+
+      if (!hasSelection && !hasText && !hasCode) {
+        return
+      }
+
+      const savePayload = {
+        selected_option: entry.selected_option,
+        text_answer: entry.text_answer,
+        code_answer: entry.code_answer,
+      }
+      await studentAPI.updateAnswer(answerId, savePayload)
+    }))
+  }, [answers])
+
   return {
     answers,
     hydrate,
     updateAnswer,
+    flushAll,
   }
 }
 
