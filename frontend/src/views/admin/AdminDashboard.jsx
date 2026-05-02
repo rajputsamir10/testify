@@ -565,7 +565,11 @@ function AdminDashboard() {
                              Plan activates within 4-6 hours after payment for environment setup.
                            </p>
                         </div>
+                      </div>
+                    )}
 
+                    {showActions && (
+                      <div className="mt-3">
                         {showPayButtons ? (
                           <div className="flex gap-2">
                             <button 
@@ -589,7 +593,7 @@ function AdminDashboard() {
                               Cancel
                             </button>
                           </div>
-                        ) : showActions && isPaymentPending && payingRequestId === req.id && (
+                        ) : isPaymentPending && payingRequestId === req.id && (
                           <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
