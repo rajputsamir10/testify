@@ -525,6 +525,7 @@ function AdminDashboard() {
                   const hasPendingEnterpriseOrder = isPendingOrderValid(pendingOrder)
                     && pendingOrder?.planName === 'enterprise'
                     && pendingOrder?.requestId === req.id
+                    && req.status === 'PAYMENT_PENDING'
                   const showActivationNote = req.status === 'PAID'
                   const showActions = !['PAID', 'FULFILLED'].includes(req.status)
                   const showPayButtons = showActions && !hasPendingEnterpriseOrder && payingRequestId !== req.id
