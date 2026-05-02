@@ -501,8 +501,14 @@ def publish_results(user, exam_id):
     if current_time <= exam.end_time:
         diff = exam.end_time - current_time
         minutes_left = int(diff.total_seconds() / 60)
-        local_time = timezone.localtime(exam.end_time)
-        formatted_time = local_time.strftime('%Y-%m-%d %I:%M %p IST')
+        # Explicitly convert to IST regardless of server timezone setting
+        try:
+            from zoneinfo import ZoneInfo
+        except ImportError:
+            from backports.zoneinfo import ZoneInfo
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        ist_end_time = exam.end_time.astimezone(ist_tz)
+        formatted_time = ist_end_time.strftime('%Y-%m-%d %I:%M %p IST')
         raise ValidationError({
             "detail": f"Cannot publish results yet. The exam ends at {formatted_time} (approx {minutes_left} minutes from now)."
         })
