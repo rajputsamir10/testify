@@ -1,6 +1,6 @@
 "use client"
 
-import { createElement, useEffect, useState } from 'react'
+import { createElement, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight, Clock } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -43,6 +43,7 @@ function AdminDashboard() {
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
+  const enterpriseToastShownRef = useRef(false)
 
   // Chat State
   const [activeChatReq, setActiveChatReq] = useState(null)
@@ -113,6 +114,9 @@ function AdminDashboard() {
       setPlan(planData)
       setOrg(orgData)
       setEnterpriseRequests(entReqs)
+      if (planData.plan === 'enterprise') {
+        enterpriseToastShownRef.current = true
+      }
 
       // Verify only user-initiated pending orders (avoid auto-upgrading on refresh)
       if (planData.plan === 'free') {
@@ -331,6 +335,9 @@ function AdminDashboard() {
 
   // Global Silent Refresh for Admin Dashboard
   useEffect(() => {
+    if (plan?.plan === 'enterprise') {
+      enterpriseToastShownRef.current = true
+    }
     const interval = setInterval(async () => {
       const { data: entData } = await adminAPI.getEnterpriseRequests();
       setEnterpriseRequests(entData);
@@ -380,8 +387,11 @@ function AdminDashboard() {
         setEnterpriseRequests(entRes.data);
 
         if (planRes.data.plan === 'enterprise') {
-          toast.success('Your Enterprise Plan is now active!', { icon: '🚀' });
-          clearInterval(interval);
+          if (!enterpriseToastShownRef.current) {
+            toast.success('Your Enterprise Plan is now active!', { icon: '🚀' })
+            enterpriseToastShownRef.current = true
+          }
+          clearInterval(interval)
         }
       }, 2000); 
     }

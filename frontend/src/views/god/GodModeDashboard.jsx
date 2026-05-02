@@ -20,7 +20,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
-import { createElement, useCallback, useEffect, useMemo, useState } from 'react'
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { godAPI } from '../../api/godAPI'
@@ -173,6 +173,7 @@ function GodModeDashboard() {
   const [chatMessages, setChatMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
+  const paidToastSeenRef = useRef(new Set())
 
   const [settingsRows, setSettingsRows] = useState([])
   const [settingsModel, setSettingsModel] = useState(DEFAULT_SETTINGS)
@@ -557,20 +558,20 @@ function GodModeDashboard() {
         const { data } = await godAPI.listEnterpriseRequests()
         
         // Check for new PAID requests to notify
-        data.forEach(newReq => {
-          const oldReq = enterpriseRequests.find(r => r.id === newReq.id);
-          if (oldReq && oldReq.status !== 'PAID' && newReq.status === 'PAID') {
-            toast.success(`Payment Received from ${newReq.organization_name}!`, {
-              duration: 10000,
-              icon: '💰'
-            });
-            // Optional: Play sound if configured
-            if (settingsModel.notification_sound) {
-              const audio = new Audio('/notification.mp3');
-              audio.play().catch(() => {});
-            }
+        data.forEach((newReq) => {
+          if (newReq.status !== 'PAID') return
+          if (paidToastSeenRef.current.has(newReq.id)) return
+          paidToastSeenRef.current.add(newReq.id)
+          toast.success(`Payment Received from ${newReq.organization_name}!`, {
+            duration: 10000,
+            icon: '💰',
+          })
+          // Optional: Play sound if configured
+          if (settingsModel.notification_sound) {
+            const audio = new Audio('/notification.mp3')
+            audio.play().catch(() => {})
           }
-        });
+        })
 
         setEnterpriseRequests(Array.isArray(data) ? data : [])
       } catch (err) {
