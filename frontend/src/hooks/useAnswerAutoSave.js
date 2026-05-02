@@ -21,7 +21,7 @@ function toStateFromServer(answerList) {
   return state
 }
 
-function useAnswerAutoSave(attemptId) {
+function useAnswerAutoSave(attemptId, onError) {
   const [answers, setAnswers] = useState({})
   const timersRef = useRef({})
   const storageKey = useMemo(() => `attempt_${attemptId}_answers`, [attemptId])
@@ -42,7 +42,11 @@ function useAnswerAutoSave(attemptId) {
       const { data } = await studentAPI.getAttemptAnswers(attemptId)
       const fromServer = toStateFromServer(data)
       setAnswers(fromServer)
-      localStorage.setItem(storageKey, JSON.stringify(fromServer))
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(fromServer))
+      } catch {
+        // Ignore storage errors (quota/private mode)
+      }
       return data
     } catch {
       const local = localStorage.getItem(storageKey)
@@ -79,7 +83,11 @@ function useAnswerAutoSave(attemptId) {
       }
 
       // Local storage backup
-      localStorage.setItem(storageKey, JSON.stringify(nextState))
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextState))
+      } catch {
+        // Ignore storage errors (quota/private mode)
+      }
 
       // Debounced server save
       if (timersRef.current[answerId]) {
@@ -95,16 +103,20 @@ function useAnswerAutoSave(attemptId) {
             code_answer: mergedEntry.code_answer,
           }
           await studentAPI.updateAnswer(answerId, savePayload)
-        } catch {
+        } catch (error) {
           // We don't toast on every failure to avoid spamming the student, 
           // but we keep the local state for a retry on next change.
           console.error(`Auto-save failed for answer ${answerId}`)
+          if (typeof onError === 'function') {
+            const message = error?.response?.data?.detail || error?.message || 'Auto-save failed'
+            onError(message)
+          }
         }
       }, 1000)
 
       return nextState
     })
-  }, [storageKey])
+  }, [storageKey, onError])
 
   const flushAll = useCallback(async () => {
     const entries = Object.entries(answers)

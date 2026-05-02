@@ -30,8 +30,9 @@ function ExamInterface() {
   const [redirectScheduled, setRedirectScheduled] = useState(false)
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
+  const [debugError, setDebugError] = useState('')
 
-  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
+  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId, setDebugError)
 
   const redirectToResults = useCallback(() => {
     if (redirectScheduled) {
@@ -359,6 +360,23 @@ function ExamInterface() {
 
   return (
     <div className="relative space-y-4">
+      {debugError && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-bold">Debug</p>
+              <p>{debugError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDebugError('')}
+              className="rounded-lg border border-amber-300 px-2 py-0.5 text-[10px] font-semibold text-amber-900"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       <div className="fixed right-5 top-20 z-30 flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
         <span className={`h-2.5 w-2.5 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
         <span className="text-xs font-semibold text-slate-700">{cameraStatus === 'active' ? 'Camera active' : 'Camera off'}</span>
