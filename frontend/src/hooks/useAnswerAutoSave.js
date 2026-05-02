@@ -25,6 +25,9 @@ function useAnswerAutoSave(attemptId, onError) {
   const [answers, setAnswers] = useState({})
   const timersRef = useRef({})
   const storageKey = useMemo(() => `attempt_${attemptId}_answers`, [attemptId])
+  // Keep a ref in sync so flushAll is always stable (doesn't depend on answers state)
+  const answersRef = useRef({})
+  useEffect(() => { answersRef.current = answers }, [answers])
 
   useEffect(() => {
     return () => {
@@ -119,7 +122,8 @@ function useAnswerAutoSave(attemptId, onError) {
   }, [storageKey, onError])
 
   const flushAll = useCallback(async () => {
-    const entries = Object.entries(answers)
+    // Read from ref — stable regardless of how many times answers state updates
+    const entries = Object.entries(answersRef.current)
     if (entries.length === 0) {
       return
     }
@@ -144,7 +148,7 @@ function useAnswerAutoSave(attemptId, onError) {
       }
       await studentAPI.updateAnswer(answerId, savePayload)
     }))
-  }, [answers])
+  }, []) // stable — reads via ref, no state deps needed
 
   return {
     answers,
