@@ -7,6 +7,13 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
   const [isLocked, setIsLocked] = useState(false)
   const debounceRef = useRef(null)
   const processingRef = useRef(false)
+  // Store latest values in refs so the effect never needs to re-run
+  const isLockedRef = useRef(false)
+  const onAutoSubmitRef = useRef(onAutoSubmit)
+
+  // Keep refs in sync without causing effect re-runs
+  useEffect(() => { onAutoSubmitRef.current = onAutoSubmit }, [onAutoSubmit])
+  useEffect(() => { isLockedRef.current = isLocked }, [isLocked])
 
   useEffect(() => {
     if (!active || !attemptId) {
@@ -14,7 +21,8 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
     }
 
     const reportViolation = async () => {
-      if (processingRef.current || isLocked) {
+      // Use ref — not state — to avoid re-registering listeners
+      if (processingRef.current || isLockedRef.current) {
         return
       }
 
@@ -26,6 +34,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
         if (data?.auto_submitted) {
           setIsLocked(true)
+          isLockedRef.current = true
 
           // Keep endpoint behavior explicit from client side as a hard enforcement signal.
           try {
@@ -38,7 +47,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
             autoClose: false,
             closeOnClick: false,
           })
-          onAutoSubmit?.('tab_violation')
+          onAutoSubmitRef.current?.('tab_violation')
           return
         }
 
@@ -71,11 +80,14 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       }
     }
 
-    const onBlur = () => {
+    const onWindowBlur = () => {
       scheduleViolation()
     }
 
+    // Only block clipboard actions outside of text inputs/textareas so students can type freely
     const preventClipboardOrMenu = (event) => {
+      const tag = (event.target?.tagName || '').toLowerCase()
+      if (tag === 'textarea' || tag === 'input') return
       event.preventDefault()
     }
 
@@ -93,7 +105,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
     }
 
     document.addEventListener('visibilitychange', onVisibilityChange)
-    window.addEventListener('blur', onBlur)
+    window.addEventListener('blur', onWindowBlur)
     document.addEventListener('contextmenu', preventClipboardOrMenu)
     document.addEventListener('copy', preventClipboardOrMenu)
     document.addEventListener('paste', preventClipboardOrMenu)
@@ -102,7 +114,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('blur', onWindowBlur)
       document.removeEventListener('contextmenu', preventClipboardOrMenu)
       document.removeEventListener('copy', preventClipboardOrMenu)
       document.removeEventListener('paste', preventClipboardOrMenu)
@@ -113,7 +125,8 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
         window.clearTimeout(debounceRef.current)
       }
     }
-  }, [attemptId, active, isLocked, onAutoSubmit])
+  // Only re-run if attemptId or active changes — never on state changes
+  }, [attemptId, active])
 
   return { violations, isLocked }
 }
