@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { studentAPI } from '../api/studentAPI'
 
+function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  const touchPoints = navigator.maxTouchPoints || 0
+  return /android|iphone|ipad|ipod|mobile/i.test(ua) || touchPoints > 1
+}
+
 /**
  * Samples a video frame onto a canvas and returns the average pixel brightness (0-255).
  * If the student is absent/blocked, brightness drops significantly.
@@ -68,6 +75,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const baselineBrightnessRef = useRef(null)
   const useNativeDetectorRef = useRef(false)
   const useMediaPipeRef = useRef(false)
+  const pauseUntilRef = useRef(0)
 
   useEffect(() => { onAutoSubmitRef.current = onAutoSubmit }, [onAutoSubmit])
 
@@ -124,6 +132,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
      */
     const runDetection = async () => {
       if (isDetectingRef.current) return
+      if (pauseUntilRef.current && Date.now() < pauseUntilRef.current) return
       const video = videoRef.current
       if (!video || video.readyState < 2) return
 
@@ -139,7 +148,14 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         // Strategy 2: MediaPipe if native not available
         if (faceFound === null && useMediaPipeRef.current && detectorRef.current) {
           // MediaPipe is async via onResults callback, handled separately
-          await detectorRef.current.send({ image: video })
+          try {
+            await detectorRef.current.send({ image: video })
+          } catch (error) {
+            if (isMobileDevice()) {
+              pauseUntilRef.current = Date.now() + 30000
+              toast.warning('Camera sync paused due to low memory.', { autoClose: 4000 })
+            }
+          }
           isDetectingRef.current = false
           return // Result handled in onResults callback
         }
@@ -187,7 +203,11 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       await new Promise(r => setTimeout(r, 500))
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+        const isMobile = isMobileDevice()
+        const videoConstraints = isMobile
+          ? { width: 320, height: 240, facingMode: 'user' }
+          : true
+        const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints })
         if (!mountedRef.current) {
           stream.getTracks().forEach(t => t.stop())
           return
@@ -236,17 +256,25 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
           detector.setOptions({ modelSelection: 0, minDetectionConfidence: 0.5 })
           detector.onResults((results) => {
             if (!mountedRef.current) return
-            const found = Array.isArray(results?.detections) && results.detections.length > 0
-            if (!found) {
-              noFaceCountRef.current += 1
-              if (noFaceCountRef.current >= 2) {
+            try {
+              const found = Array.isArray(results?.detections) && results.detections.length > 0
+              if (!found) {
+                noFaceCountRef.current += 1
+                if (noFaceCountRef.current >= 2) {
+                  noFaceCountRef.current = 0
+                  void postViolation('no_face')
+                }
+              } else {
                 noFaceCountRef.current = 0
-                void postViolation('no_face')
               }
-            } else {
-              noFaceCountRef.current = 0
+            } catch (error) {
+              if (isMobileDevice()) {
+                pauseUntilRef.current = Date.now() + 30000
+                toast.warning('Camera sync paused due to low memory.', { autoClose: 4000 })
+              }
+            } finally {
+              isDetectingRef.current = false
             }
-            isDetectingRef.current = false
           })
           detectorRef.current = detector
         } else {
@@ -260,10 +288,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
           }, 1000)
         }
 
-        // Run detection every 4 seconds (2 misses = 8s before violation — less aggressive)
+        const detectionIntervalMs = isMobile ? 15000 : 4000
         intervalRef.current = window.setInterval(() => {
           void runDetection()
-        }, 4000)
+        }, detectionIntervalMs)
 
       } catch (err) {
         if (!mountedRef.current) return

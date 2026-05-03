@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { studentAPI } from '../api/studentAPI'
 
+function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  const touchPoints = navigator.maxTouchPoints || 0
+  return /android|iphone|ipad|ipod|mobile/i.test(ua) || touchPoints > 1
+}
+
 function useAntiCheat(attemptId, onAutoSubmit, active = true) {
   const [violations, setViolations] = useState(0)
   const [isLocked, setIsLocked] = useState(false)
   const debounceRef = useRef(null)
   const processingRef = useRef(false)
+  const mobileGraceRef = useRef(null)
+  const mobileViolationCountRef = useRef(0)
 
   // Store latest values in refs so the main effect never needs to re-run on state changes
   const isLockedRef = useRef(false)
@@ -21,7 +30,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       return undefined
     }
 
-    const reportViolation = async () => {
+    const reportViolation = async ({ forceSubmit = false } = {}) => {
       // Use ref — not state — to avoid re-registering listeners on every render
       if (processingRef.current || isLockedRef.current) {
         return
@@ -33,14 +42,16 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
         const violationCount = Number(data?.violation_count || 0)
         setViolations(violationCount)
 
-        if (data?.auto_submitted) {
+        if (data?.auto_submitted || forceSubmit) {
           setIsLocked(true)
           isLockedRef.current = true
 
-          try {
-            await studentAPI.autoSubmitAttempt(attemptId)
-          } catch {
-            // Backend may already have submitted from violation logic.
+          if (forceSubmit && !data?.auto_submitted) {
+            try {
+              await studentAPI.autoSubmitAttempt(attemptId)
+            } catch {
+              // Backend may already have submitted from violation logic.
+            }
           }
 
           toast.error('Exam auto-submitted due to repeated tab switching.', {
@@ -51,7 +62,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
           return
         }
 
-        if (violationCount === 1) {
+        if (violationCount === 1 && !forceSubmit) {
           toast.warning('Warning: Leaving the exam tab is not allowed. Next violation will auto-submit.', {
             autoClose: false,
             closeOnClick: false,
@@ -73,13 +84,50 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       }, 300)
     }
 
+    const scheduleMobileViolation = () => {
+      if (mobileGraceRef.current) {
+        return
+      }
+      mobileGraceRef.current = window.setTimeout(() => {
+        mobileGraceRef.current = null
+        mobileViolationCountRef.current += 1
+        setViolations(mobileViolationCountRef.current)
+
+        const count = mobileViolationCountRef.current
+        const limit = 4
+        if (count < limit) {
+          toast.warning(`Stay on the exam screen. Warning ${count}/${limit - 1}.`, {
+            autoClose: 6000,
+          })
+          return
+        }
+
+        void reportViolation({ forceSubmit: true })
+      }, 5000)
+    }
+
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
+        if (isMobileDevice()) {
+          scheduleMobileViolation()
+          return
+        }
         scheduleViolation()
+      }
+
+      if (document.visibilityState === 'visible' && mobileGraceRef.current) {
+        window.clearTimeout(mobileGraceRef.current)
+        mobileGraceRef.current = null
+        toast.warning('Stay on the exam screen. Next violation will be counted.', {
+          autoClose: 6000,
+        })
       }
     }
 
     const onWindowBlur = () => {
+      if (isMobileDevice()) {
+        return
+      }
       scheduleViolation()
     }
 
@@ -131,6 +179,9 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
       if (debounceRef.current) {
         window.clearTimeout(debounceRef.current)
+      }
+      if (mobileGraceRef.current) {
+        window.clearTimeout(mobileGraceRef.current)
       }
     }
   // Only re-run if attemptId or active changes — never on state changes

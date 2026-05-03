@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'react-toastify'
 import useAntiCheat from '../../hooks/useAntiCheat'
@@ -12,6 +12,20 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import CodeEditor from '../../components/CodeEditor'
 import { getErrorMessage } from '../../utils/errors'
 import { getLanguageLabel } from '../../utils/codeTemplates'
+
+function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  const touchPoints = navigator.maxTouchPoints || 0
+  return /android|iphone|ipad|ipod|mobile/i.test(ua) || touchPoints > 1
+}
+
+function isFullscreenSupported() {
+  if (typeof document === 'undefined') return false
+  const doc = document
+  const elm = doc.documentElement
+  return Boolean(doc.fullscreenEnabled && elm && elm.requestFullscreen)
+}
 
 function ExamInterface() {
   const router = useRouter()
@@ -30,11 +44,10 @@ function ExamInterface() {
   const [redirectScheduled, setRedirectScheduled] = useState(false)
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
-  const [debugError, setDebugError] = useState('')
-  const [debugInfo, setDebugInfo] = useState({ mounts: 0 })
-  const mountCountRef = useRef(0)
+  const [isMobile] = useState(() => isMobileDevice())
+  const [fullscreenSupported] = useState(() => isFullscreenSupported())
 
-  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId, setDebugError)
+  const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
 
   const redirectToResults = useCallback(() => {
     if (redirectScheduled) {
@@ -97,20 +110,16 @@ function ExamInterface() {
   }, [attemptId, flushAll, redirectToResults])
 
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
-  useEffect(() => {
-    mountCountRef.current += 1
-    setDebugInfo((prev) => ({ ...prev, mounts: mountCountRef.current }))
-  }, [])
-
-  useEffect(() => {
-    setDebugInfo((prev) => ({ ...prev, loading, timerLoading: timer.loading }))
-  }, [loading, timer.loading])
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
   const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
   const violationCount = Math.max(violations, cameraViolations)
 
   useEffect(() => {
+    if (!fullscreenSupported) {
+      setIsFullScreenActive(true)
+      return
+    }
     const checkFS = () => {
       const active = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement)
       setIsFullScreenActive(active)
@@ -127,7 +136,7 @@ function ExamInterface() {
       document.removeEventListener('mozfullscreenchange', checkFS)
       document.removeEventListener('MSFullscreenChange', checkFS)
     }
-  }, [])
+  }, [fullscreenSupported])
 
   const handleManualFullScreen = async () => {
     try {
@@ -178,7 +187,7 @@ function ExamInterface() {
 
   // Full-Screen Enforcement
   useEffect(() => {
-    if (loading || !attemptId) return
+    if (loading || !attemptId || !fullscreenSupported) return
 
     const enterFullScreen = async () => {
       try {
@@ -219,7 +228,7 @@ function ExamInterface() {
       document.removeEventListener('mozfullscreenchange', onFullScreenChange)
       document.removeEventListener('MSFullscreenChange', onFullScreenChange)
     }
-  }, [loading, attemptId, redirectScheduled])
+  }, [loading, attemptId, redirectScheduled, fullscreenSupported])
 
   useEffect(() => {
     if (!attemptId) {
@@ -325,7 +334,7 @@ function ExamInterface() {
     return <LoadingSpinner text="Preparing exam interface" />
   }
 
-  if (!isFullScreenActive && !redirectScheduled) {
+  if (!isFullScreenActive && !redirectScheduled && fullscreenSupported) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
         <div className="max-w-md space-y-5">
@@ -368,31 +377,25 @@ function ExamInterface() {
     )
   }
 
+  const containerStyle = (!fullscreenSupported && isMobile)
+    ? {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100dvh',
+        zIndex: 9999,
+        overflow: 'hidden',
+        background: '#f8fafc',
+      }
+    : undefined
+
   return (
-    <div className="relative space-y-4">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] text-amber-900">
-        <div className="font-bold">Debug</div>
-        <div>Mounts: {debugInfo.mounts}</div>
-        <div>Loading: {String(loading)}</div>
-        <div>Timer loading: {String(timer.loading)}</div>
-        <div>Attempt: {attemptId || 'none'}</div>
-        {debugError ? <div>Error: {debugError}</div> : null}
-      </div>
-      {debugError && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-bold">Debug</p>
-              <p>{debugError}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setDebugError('')}
-              className="rounded-lg border border-amber-300 px-2 py-0.5 text-[10px] font-semibold text-amber-900"
-            >
-              Dismiss
-            </button>
-          </div>
+    <div className="relative space-y-4" style={containerStyle}>
+      {!fullscreenSupported && isMobile && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900">
+          <p className="font-bold">Mobile Secure Mode</p>
+          <p>Your device does not support fullscreen. Secure mode is simulated to keep the exam locked.</p>
         </div>
       )}
       <div className="fixed right-5 top-20 z-30 flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
