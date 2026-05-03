@@ -118,7 +118,11 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       await new Promise((r) => setTimeout(r, 500))
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+        // facingMode: 'user' = front-facing camera on mobile (selfie cam)
+        // Falls back to any camera if front cam is unavailable
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'user' } }
+        })
         if (!mountedRef.current) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
 
