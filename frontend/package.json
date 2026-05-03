@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@mediapipe/face_detection": "^0.4.1646425229",
     "axios": "^1.14.0",
+    "face-api.js": "^0.22.2",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "jwt-decode": "^4.0.0",

@@ -1,36 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
+import * as faceapi from 'face-api.js'
 import { studentAPI } from '../api/studentAPI'
 
-// Dynamically load face-api.js + TinyFaceDetector model weights
-async function loadFaceAPI() {
-  // Already loaded
-  if (window.faceapi?.nets?.tinyFaceDetector?.isLoaded) return true
+// Model weights are served from the app's own /models/ folder (public/models/)
+// This avoids all CDN dependencies and network failures at exam time.
+const MODEL_URL = '/models'
 
-  // Load the library if not present
-  if (!window.faceapi) {
-    await new Promise((resolve, reject) => {
-      const existing = document.querySelector('script[data-faceapi]')
-      if (existing) { resolve(); return }
-      const s = document.createElement('script')
-      s.setAttribute('data-faceapi', '1')
-      s.src = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js'
-      s.onload = resolve
-      s.onerror = reject
-      document.head.appendChild(s)
-    })
+let modelLoaded = false
+let modelLoading = false
+let modelLoadCallbacks = []
+
+async function ensureModelLoaded() {
+  if (modelLoaded) return true
+  if (modelLoading) {
+    // Wait for the in-progress load
+    return new Promise((resolve) => modelLoadCallbacks.push(resolve))
   }
-
-  if (!window.faceapi) return false
-
-  // Load TinyFaceDetector model weights (~190 KB — smallest reliable model)
+  modelLoading = true
   try {
-    await window.faceapi.nets.tinyFaceDetector.loadFromUri(
-      'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights'
-    )
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
+    modelLoaded = true
+    modelLoadCallbacks.forEach((cb) => cb(true))
+    modelLoadCallbacks = []
+    console.log('[Proctoring] TinyFaceDetector model loaded from /models/')
     return true
   } catch (e) {
-    console.warn('[Proctoring] face-api.js model load failed:', e)
+    console.error('[Proctoring] Model load error:', e)
+    modelLoadCallbacks.forEach((cb) => cb(false))
+    modelLoadCallbacks = []
+    modelLoading = false
     return false
   }
 }
@@ -46,7 +45,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const isDetectingRef = useRef(false)
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
-  const readyRef = useRef(false) // face-api loaded & model ready
+  const readyRef = useRef(false)
   const onAutoSubmitRef = useRef(onAutoSubmit)
 
   useEffect(() => { onAutoSubmitRef.current = onAutoSubmit }, [onAutoSubmit])
@@ -81,7 +80,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       }
     }
 
-    // ── Detection tick (runs every 3s) ──────────────────────────────────
+    // ── Detection tick (every 3s) ───────────────────────────────────────
     const runDetection = async () => {
       if (isDetectingRef.current || !readyRef.current) return
       const video = videoRef.current
@@ -89,14 +88,13 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
       isDetectingRef.current = true
       try {
-        const detections = await window.faceapi.detectAllFaces(
+        const detection = await faceapi.detectSingleFace(
           video,
-          new window.faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
         )
         if (!mountedRef.current) return
 
-        const faceFound = detections.length > 0
-        if (faceFound) {
+        if (detection) {
           noFaceCountRef.current = 0
         } else {
           noFaceCountRef.current += 1
@@ -118,8 +116,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       await new Promise((r) => setTimeout(r, 500))
 
       try {
-        // facingMode: 'user' = front-facing camera on mobile (selfie cam)
-        // Falls back to any camera if front cam is unavailable
+        // Front-facing camera (selfie cam on mobile)
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'user' } }
         })
@@ -131,9 +128,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         video.muted = true
         video.playsInline = true
         video.srcObject = stream
+        // 160x120 at opacity 0 — invisible but large enough for ML detection
         Object.assign(video.style, {
           position: 'fixed', top: '-1px', left: '-1px',
-          width: '160px', height: '120px', // needs real size for detection
+          width: '160px', height: '120px',
           opacity: '0', pointerEvents: 'none',
         })
         document.body.appendChild(video)
@@ -147,20 +145,19 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         if (!mountedRef.current) return
         setCameraStatus('active')
 
-        // Load face-api.js and model
-        const apiReady = await loadFaceAPI()
+        // Load model from self-hosted /models/ (no CDN dependency)
+        const modelReady = await ensureModelLoaded()
         if (!mountedRef.current) return
 
-        if (!apiReady) {
-          console.error('[Proctoring] face-api.js failed to load.')
-          toast.error('Camera proctoring failed to initialize. Please check your internet connection and refresh.', { autoClose: false })
+        if (!modelReady) {
+          // Camera is on but face detection unavailable — don't block the exam
+          console.warn('[Proctoring] Model failed to load. Camera on, face detection disabled.')
+          toast.warning('Face detection model unavailable. Camera is on but face checks are disabled.', { autoClose: 8000 })
           return
         }
 
         readyRef.current = true
-        console.log('[Proctoring] face-api.js ready. Detection starting.')
-
-        // Run detection every 3 seconds (warning after 2 misses = ~6s out of frame)
+        // Run detection every 3 seconds (2 misses = ~6s out of frame before warning)
         intervalRef.current = window.setInterval(() => void runDetection(), 3000)
 
       } catch (err) {
@@ -183,7 +180,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
       if (streamRef.current) { try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch { /**/ } streamRef.current = null }
       if (videoRef.current) {
-        try { if (videoRef.current.parentNode) videoRef.current.parentNode.removeChild(videoRef.current); videoRef.current.srcObject = null } catch { /**/ }
+        try {
+          if (videoRef.current.parentNode) videoRef.current.parentNode.removeChild(videoRef.current)
+          videoRef.current.srcObject = null
+        } catch { /**/ }
         videoRef.current = null
       }
     }
