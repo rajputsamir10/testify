@@ -37,6 +37,7 @@ async function ensureModelLoaded() {
 function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const [cameraStatus, setCameraStatus] = useState('loading')
   const [violationCount, setViolationCount] = useState(0)
+  const [previewStream, setPreviewStream] = useState(null)
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -90,7 +91,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       try {
         const detection = await faceapi.detectSingleFace(
           video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 })
         )
         if (!mountedRef.current) return
 
@@ -118,21 +119,26 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       try {
         // Front-facing camera (selfie cam on mobile)
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'user' } }
+          video: {
+            facingMode: { ideal: 'user' },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          }
         })
         if (!mountedRef.current) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
+        setPreviewStream(stream)
 
         const video = document.createElement('video')
         video.autoplay = true
         video.muted = true
         video.playsInline = true
         video.srcObject = stream
-        // 160x120 at opacity 0 — invisible but large enough for ML detection
+        // 320x240 at low opacity — keeps the video rendered for ML detection
         Object.assign(video.style, {
           position: 'fixed', top: '-1px', left: '-1px',
-          width: '160px', height: '120px',
-          opacity: '0', pointerEvents: 'none',
+          width: '320px', height: '240px',
+          opacity: '0.01', pointerEvents: 'none',
         })
         document.body.appendChild(video)
         videoRef.current = video
@@ -142,6 +148,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
           video.onerror = reject
           if (video.readyState >= 2) resolve()
         })
+        await video.play().catch(() => {})
         if (!mountedRef.current) return
         setCameraStatus('active')
 
@@ -179,6 +186,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       readyRef.current = false
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
       if (streamRef.current) { try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch { /**/ } streamRef.current = null }
+      setPreviewStream(null)
       if (videoRef.current) {
         try {
           if (videoRef.current.parentNode) videoRef.current.parentNode.removeChild(videoRef.current)
@@ -189,7 +197,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
     }
   }, [attemptId, active])
 
-  return { cameraStatus, violationCount }
+  return { cameraStatus, violationCount, previewStream }
 }
 
 export default useWebcamProctoring

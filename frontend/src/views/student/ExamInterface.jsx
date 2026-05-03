@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'react-toastify'
 import useAntiCheat from '../../hooks/useAntiCheat'
@@ -112,8 +112,20 @@ function ExamInterface() {
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
-  const { cameraStatus, violationCount: cameraViolations } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const { cameraStatus, violationCount: cameraViolations, previewStream } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const previewVideoRef = useRef(null)
   const violationCount = Math.max(violations, cameraViolations)
+
+  useEffect(() => {
+    const video = previewVideoRef.current
+    if (!video) return
+    if (!previewStream) {
+      video.srcObject = null
+      return
+    }
+    video.srcObject = previewStream
+    void video.play().catch(() => {})
+  }, [previewStream])
 
   useEffect(() => {
     if (!fullscreenSupported) {
@@ -402,6 +414,18 @@ function ExamInterface() {
         <span className={`h-2.5 w-2.5 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
         <span className="text-xs font-semibold text-slate-700">{cameraStatus === 'active' ? 'Camera active' : 'Camera off'}</span>
       </div>
+
+      {previewStream && (
+        <div className="fixed bottom-5 right-5 z-30 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-lg">
+          <video
+            ref={previewVideoRef}
+            className="h-28 w-40 object-cover"
+            muted
+            playsInline
+            autoPlay
+          />
+        </div>
+      )}
 
       <div className="card flex flex-wrap items-center justify-between gap-2 p-4">
         <p className="text-sm font-semibold text-slate-700">Progress: {progressLabel}</p>
