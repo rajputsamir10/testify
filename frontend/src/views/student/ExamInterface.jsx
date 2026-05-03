@@ -49,6 +49,12 @@ function ExamInterface() {
 
   const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
 
+  const exitFullScreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {})
+    }
+  }, [])
+
   const redirectToResults = useCallback(() => {
     if (redirectScheduled) {
       return
@@ -57,14 +63,12 @@ function ExamInterface() {
     setRedirectScheduled(true)
 
     // Exit full-screen mode on completion
-    if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(() => {})
-    }
+    void exitFullScreen()
 
     window.setTimeout(() => {
-      router.replace('/student/exams')
+      router.replace('/student/results')
     }, 3000)
-  }, [redirectScheduled, router])
+  }, [redirectScheduled, router, exitFullScreen])
 
   // Prevent closing tab
   useEffect(() => {
@@ -303,6 +307,7 @@ function ExamInterface() {
       await studentAPI.submitAttempt(attemptId)
       toast.success('Exam submitted successfully')
       setRedirectScheduled(true)
+      await exitFullScreen()
       router.replace('/student/results')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to submit exam'))
@@ -383,7 +388,7 @@ function ExamInterface() {
           </div>
           <h2 className="text-2xl font-bold">Exam Locked</h2>
           <p className="text-slate-400">{lockOverlayMessage}</p>
-          <p className="text-xs text-slate-500">Redirecting to dashboard...</p>
+          <p className="text-xs text-slate-500">Redirecting to results...</p>
         </div>
       </div>
     )
