@@ -199,7 +199,8 @@ def request_admin_signup_otp(email: str) -> str:
         raise ValidationError({"email": "Email is required."})
 
     if CustomUser.objects.filter(email__iexact=normalized_email).exists():
-        raise ValidationError({"email": "Email already registered."})
+        logger.info("Admin signup OTP requested for existing email: %s", normalized_email)
+        return normalized_email
 
     otp = f"{secrets.randbelow(1000000):06d}"
     cache.set(
@@ -228,10 +229,10 @@ def verify_admin_signup_otp(email: str, submitted_code: str):
 
     cached_code = cache.get(_admin_signup_otp_cache_key(normalized_email))
     if not cached_code:
-        raise ValidationError({"detail": "Verification code expired or not requested."})
+        raise ValidationError({"detail": "Invalid or expired verification code."})
 
     if str(submitted_code or "").strip() != str(cached_code):
-        raise ValidationError({"detail": "Invalid verification code."})
+        raise ValidationError({"detail": "Invalid or expired verification code."})
 
     cache.set(
         _admin_signup_verified_cache_key(normalized_email),
@@ -248,10 +249,12 @@ def admin_signup(data: dict) -> dict:
         raise ValidationError({"detail": "Please verify your email with OTP before signup."})
 
     if CustomUser.objects.filter(email__iexact=email).exists():
-        raise ValidationError({"email": "Email already registered."})
+        logger.info("Admin signup rejected for existing email: %s", email)
+        raise ValidationError({"detail": "Unable to create account."})
 
     if Organization.objects.filter(email=data["organization_email"]).exists():
-        raise ValidationError({"organization_email": "Organization email already registered."})
+        logger.info("Admin signup rejected for existing organization email: %s", data["organization_email"])
+        raise ValidationError({"detail": "Unable to create account."})
 
     with transaction.atomic():
         org = Organization.objects.create(
@@ -376,26 +379,30 @@ def _resolve_user_for_forgot_password(identifier: str) -> CustomUser:
     if "@" in cleaned:
         try:
             return CustomUser.objects.get(email__iexact=cleaned)
-        except CustomUser.DoesNotExist as exc:
-            raise NotFound("No account found with this email.") from exc
+        except CustomUser.DoesNotExist:
+            logger.info("Password reset requested for unknown email: %s", cleaned)
+            return None
 
     teacher_matches = list(CustomUser.objects.filter(teacher_id=cleaned))
     roll_matches = list(CustomUser.objects.filter(roll_number=cleaned))
     matches = teacher_matches + [user for user in roll_matches if user not in teacher_matches]
 
     if not matches:
-        raise NotFound("No account found with this identifier.")
+        logger.info("Password reset requested for unknown identifier: %s", cleaned)
+        return None
 
     if len(matches) > 1:
-        raise ValidationError(
-            {"identifier": "Multiple accounts found. Use email for password reset."}
-        )
+        logger.info("Password reset ambiguous identifier: %s", cleaned)
+        return None
 
     return matches[0]
 
 
 def forgot_password(identifier: str):
     user = _resolve_user_for_forgot_password(identifier)
+    if not user:
+        return str(identifier).strip()
+
     email = user.email
 
     raw_code = f"{secrets.randbelow(1000000):06d}"
@@ -424,24 +431,24 @@ def forgot_password(identifier: str):
 def verify_otp(email: str, submitted_code: str) -> str:
     try:
         user = CustomUser.objects.get(email=email)
-    except CustomUser.DoesNotExist as exc:
-        raise NotFound("No account found with this email.") from exc
+    except CustomUser.DoesNotExist:
+        raise ValidationError({"detail": "Invalid or expired OTP."})
 
     otp = OTPCode.objects.filter(user=user, is_used=False).order_by("-created_at").first()
     if not otp:
-        raise ValidationError({"detail": "No active OTP found."})
+        raise ValidationError({"detail": "Invalid or expired OTP."})
 
     if not otp.is_valid():
         otp.is_used = True
         otp.save(update_fields=["is_used"])
-        raise ValidationError({"detail": "OTP expired or invalidated."})
+        raise ValidationError({"detail": "Invalid or expired OTP."})
 
     if not check_password(submitted_code, otp.code):
         otp.attempts += 1
         if otp.attempts >= 3:
             otp.is_used = True
         otp.save(update_fields=["attempts", "is_used"])
-        raise ValidationError({"detail": "Invalid OTP."})
+        raise ValidationError({"detail": "Invalid or expired OTP."})
 
     otp.is_used = True
     otp.save(update_fields=["is_used"])
@@ -458,18 +465,18 @@ def verify_otp(email: str, submitted_code: str) -> str:
 def reset_password(email: str, reset_token: str, new_password: str):
     try:
         user = CustomUser.objects.get(email=email)
-    except CustomUser.DoesNotExist as exc:
-        raise NotFound("No account found with this email.") from exc
+    except CustomUser.DoesNotExist:
+        raise ValidationError({"detail": "Unable to reset password."})
 
     if not reset_token:
-        raise ValidationError({"detail": "Reset token is required."})
+        raise ValidationError({"detail": "Unable to reset password."})
 
     cached_payload = cache.get(f"password_reset_token:{reset_token}")
     if not cached_payload:
-        raise ValidationError({"detail": "Reset token is invalid or expired."})
+        raise ValidationError({"detail": "Unable to reset password."})
 
     if str(cached_payload.get("email")).lower() != str(email).lower():
-        raise ValidationError({"detail": "Reset token does not match email."})
+        raise ValidationError({"detail": "Unable to reset password."})
 
     user.set_password(new_password)
     user.failed_login_count = 0
