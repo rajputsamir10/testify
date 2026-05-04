@@ -421,7 +421,7 @@ def forgot_password(identifier: str):
     return email
 
 
-def verify_otp(email: str, submitted_code: str):
+def verify_otp(email: str, submitted_code: str) -> str:
     try:
         user = CustomUser.objects.get(email=email)
     except CustomUser.DoesNotExist as exc:
@@ -446,27 +446,30 @@ def verify_otp(email: str, submitted_code: str):
     otp.is_used = True
     otp.save(update_fields=["is_used"])
 
-    cache_key = f"otp_verified:{user.id}"
-    cache_code_key = f"otp_verified_code:{user.id}"
-    cache.set(cache_key, True, timeout=OTP_MINUTES * 60)
-    cache.set(cache_code_key, submitted_code, timeout=OTP_MINUTES * 60)
+    reset_token = secrets.token_urlsafe(32)
+    cache.set(
+        f"password_reset_token:{reset_token}",
+        {"user_id": str(user.id), "email": user.email},
+        timeout=OTP_MINUTES * 60,
+    )
+    return reset_token
 
 
-def reset_password(email: str, submitted_code: str, new_password: str):
+def reset_password(email: str, reset_token: str, new_password: str):
     try:
         user = CustomUser.objects.get(email=email)
     except CustomUser.DoesNotExist as exc:
         raise NotFound("No account found with this email.") from exc
 
-    cache_key = f"otp_verified:{user.id}"
-    cache_code_key = f"otp_verified_code:{user.id}"
+    if not reset_token:
+        raise ValidationError({"detail": "Reset token is required."})
 
-    if not cache.get(cache_key):
-        raise ValidationError({"detail": "OTP has not been verified."})
+    cached_payload = cache.get(f"password_reset_token:{reset_token}")
+    if not cached_payload:
+        raise ValidationError({"detail": "Reset token is invalid or expired."})
 
-    cached_code = cache.get(cache_code_key)
-    if cached_code != submitted_code:
-        raise ValidationError({"detail": "OTP code mismatch."})
+    if str(cached_payload.get("email")).lower() != str(email).lower():
+        raise ValidationError({"detail": "Reset token does not match email."})
 
     user.set_password(new_password)
     user.failed_login_count = 0
@@ -480,8 +483,7 @@ def reset_password(email: str, submitted_code: str, new_password: str):
         message="Your password has been reset successfully.",
     )
 
-    cache.delete(cache_key)
-    cache.delete(cache_code_key)
+    cache.delete(f"password_reset_token:{reset_token}")
 
 
 def get_user_me(user: CustomUser) -> CustomUser:

@@ -23,7 +23,6 @@ const strongPasswordSchema = z
 const schema = z
   .object({
     email: z.string().email(),
-    otp: z.string().length(6),
     new_password: strongPasswordSchema,
     confirm_password: z.string().min(8),
   })
@@ -34,14 +33,12 @@ const schema = z
 
 function ResetPassword() {
   const router = useRouter()
-  const storedEmail = typeof window !== 'undefined' ? window.localStorage.getItem('reset_email') || '' : ''
-  const storedOtp = typeof window !== 'undefined' ? window.localStorage.getItem('reset_otp') || '' : ''
-  const storedRole = typeof window !== 'undefined' ? window.localStorage.getItem('reset_role') || '' : ''
+  const storedEmail = typeof window !== 'undefined' ? window.sessionStorage.getItem('reset_email') || '' : ''
+  const storedRole = typeof window !== 'undefined' ? window.sessionStorage.getItem('reset_role') || '' : ''
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       email: storedEmail,
-      otp: storedOtp,
       role: storedRole,
       new_password: '',
       confirm_password: '',
@@ -58,16 +55,17 @@ function ResetPassword() {
 
   const onSubmit = async (values) => {
     try {
-      const resetRole = localStorage.getItem('reset_role') || ''
+      const resetRole = sessionStorage.getItem('reset_role') || ''
+      const resetToken = sessionStorage.getItem('reset_token') || ''
       await authAPI.resetPassword({
         email: values.email,
-        otp: values.otp,
+        reset_token: resetToken,
         new_password: values.new_password,
         ...(resetRole ? { role: resetRole } : {}),
       })
-      localStorage.removeItem('reset_email')
-      localStorage.removeItem('reset_otp')
-      localStorage.removeItem('reset_role')
+      sessionStorage.removeItem('reset_email')
+      sessionStorage.removeItem('reset_token')
+      sessionStorage.removeItem('reset_role')
       toast.success('Password reset successful')
       router.push('/login/admin')
     } catch (error) {
@@ -83,14 +81,6 @@ function ResetPassword() {
           <input type="email" className="auth-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" {...form.register('email')} />
           {form.formState.errors.email && (
             <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.email.message}</span>
-          )}
-        </label>
-
-        <label className="block">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">OTP</span>
-          <input className="auth-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm tracking-[0.35em]" {...form.register('otp')} />
-          {form.formState.errors.otp && (
-            <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.otp.message}</span>
           )}
         </label>
 

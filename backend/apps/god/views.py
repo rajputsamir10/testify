@@ -505,23 +505,28 @@ class CashfreeVerifyPaymentView(APIView):
             pending_statuses = {"ACTIVE", "CREATED"}
             failed_statuses = {"EXPIRED", "TERMINATED", "CANCELLED", "FAILED"}
             
-            # Update the transaction record with latest data
             try:
-                txn = GodModeTransaction.objects.get(order_id=order_id)
-                current_details = dict(txn.details or {})
-                current_details["verification_response"] = order_data
-                txn.details = current_details
-                if status_to_check in failed_statuses:
-                    txn.status = "FAILED"
-                txn.save()
+                txn = GodModeTransaction.objects.select_related("organization").get(order_id=order_id)
             except GodModeTransaction.DoesNotExist:
-                txn = None
+                return Response({"error": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            if not request.user.organization or txn.organization_id != request.user.organization_id:
+                return Response(
+                    {"error": "Order does not belong to your organization."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+            # Update the transaction record with latest data
+            current_details = dict(txn.details or {})
+            current_details["verification_response"] = order_data
+            txn.details = current_details
+            if status_to_check in failed_statuses:
+                txn.status = "FAILED"
+            txn.save()
 
             if status_to_check in paid_statuses:
                 # Look up transaction to get the plan
-                plan_name = None
-                if txn:
-                    plan_name = txn.plan_name
+                plan_name = txn.plan_name
                 
                 if not plan_name:
                     # Fallback to note parsing if transaction record is missing or plan is null
@@ -547,15 +552,14 @@ class CashfreeVerifyPaymentView(APIView):
                     )
 
                 # Mark as SUCCESS so it cannot be reused for self-healing
-                if txn:
-                    txn.status = "SUCCESS"
-                    txn.save(update_fields=["status"])
+                txn.status = "SUCCESS"
+                txn.save(update_fields=["status"])
                     
                 # Mark Enterprise Request as PAID (Awaiting manual setup/fulfillment)
                 if plan_name == "enterprise" and request.user.organization:
                     from .models import EnterpriseRequest
                     ent_req_id = None
-                    if txn and isinstance(txn.details, dict):
+                    if isinstance(txn.details, dict):
                         ent_req_id = txn.details.get("enterprise_id")
                     qs = EnterpriseRequest.objects.filter(
                         organization=request.user.organization,

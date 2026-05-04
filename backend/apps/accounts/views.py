@@ -265,8 +265,14 @@ class VerifyOTPView(APIView):
     def post(self, request):
         serializer = VerifyOTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.verify_otp(serializer.validated_data["email"], serializer.validated_data["otp"])
-        return Response({"detail": "OTP verified successfully."}, status=status.HTTP_200_OK)
+        reset_token = services.verify_otp(
+            serializer.validated_data["email"],
+            serializer.validated_data["otp"],
+        )
+        return Response(
+            {"detail": "OTP verified successfully.", "reset_token": reset_token},
+            status=status.HTTP_200_OK,
+        )
 
 
 class ResetPasswordView(APIView):
@@ -277,7 +283,7 @@ class ResetPasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         services.reset_password(
             serializer.validated_data["email"],
-            serializer.validated_data["otp"],
+            serializer.validated_data["reset_token"],
             serializer.validated_data["new_password"],
         )
         return Response({"detail": "Password reset successful."}, status=status.HTTP_200_OK)

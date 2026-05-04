@@ -16,8 +16,8 @@ const schema = z.object({
 
 function VerifyOTP() {
   const router = useRouter()
-  const storedEmail = typeof window !== 'undefined' ? window.localStorage.getItem('reset_email') || '' : ''
-  const storedRole = typeof window !== 'undefined' ? window.localStorage.getItem('reset_role') || '' : ''
+  const storedEmail = typeof window !== 'undefined' ? window.sessionStorage.getItem('reset_email') || '' : ''
+  const storedRole = typeof window !== 'undefined' ? window.sessionStorage.getItem('reset_role') || '' : ''
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -29,15 +29,17 @@ function VerifyOTP() {
 
   const onSubmit = async (values) => {
     try {
-      const resetRole = localStorage.getItem('reset_role') || ''
+      const resetRole = sessionStorage.getItem('reset_role') || ''
       const payload = {
         email: values.email,
         otp: values.otp,
         ...(resetRole ? { role: resetRole } : {}),
       }
-      await authAPI.verifyOtp(payload)
-      localStorage.setItem('reset_email', values.email)
-      localStorage.setItem('reset_otp', values.otp)
+      const { data } = await authAPI.verifyOtp(payload)
+      if (data?.reset_token) {
+        sessionStorage.setItem('reset_token', data.reset_token)
+      }
+      sessionStorage.setItem('reset_email', values.email)
       toast.success('OTP verified')
       router.push('/reset-password')
     } catch (error) {

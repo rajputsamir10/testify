@@ -38,11 +38,11 @@ function ForgotPassword() {
       }
       const { data } = await authAPI.forgotPassword(payload)
       const resolvedEmail = data?.email || values.identifier
-      localStorage.setItem('reset_email', resolvedEmail)
+      sessionStorage.setItem('reset_email', resolvedEmail)
       if (roleHint) {
-        localStorage.setItem('reset_role', roleHint)
+        sessionStorage.setItem('reset_role', roleHint)
       } else {
-        localStorage.removeItem('reset_role')
+        sessionStorage.removeItem('reset_role')
       }
       toast.success('OTP sent to email')
       router.push('/verify-otp')
