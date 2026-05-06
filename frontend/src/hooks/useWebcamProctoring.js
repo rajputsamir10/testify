@@ -135,6 +135,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         video.playsInline = true
         video.srcObject = stream
         // 320x240 at low opacity — keeps the video rendered for ML detection
+        video.width = 320
+        video.height = 240
         Object.assign(video.style, {
           position: 'fixed', top: '-1px', left: '-1px',
           width: '320px', height: '240px',
