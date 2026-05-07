@@ -46,19 +46,19 @@ function useAnswerAutoSave(attemptId, onError) {
       const fromServer = toStateFromServer(data)
       setAnswers(fromServer)
       try {
-        localStorage.setItem(storageKey, JSON.stringify(fromServer))
+        sessionStorage.setItem(storageKey, JSON.stringify(fromServer))
       } catch {
         // Ignore storage errors (quota/private mode)
       }
       return data
     } catch {
-      const local = localStorage.getItem(storageKey)
+      const local = sessionStorage.getItem(storageKey)
       if (local) {
         try {
           const parsed = JSON.parse(local)
           setAnswers(parsed)
         } catch {
-          localStorage.removeItem(storageKey)
+          sessionStorage.removeItem(storageKey)
         }
       }
       return []
@@ -87,7 +87,7 @@ function useAnswerAutoSave(attemptId, onError) {
 
       // Local storage backup
       try {
-        localStorage.setItem(storageKey, JSON.stringify(nextState))
+        sessionStorage.setItem(storageKey, JSON.stringify(nextState))
       } catch {
         // Ignore storage errors (quota/private mode)
       }
