@@ -44,7 +44,7 @@ class Question(models.Model):
     )
     marks = models.DecimalField(max_digits=6, decimal_places=2)
     negative_marks = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    image = models.ImageField(upload_to="question_images/", null=True, blank=True)
+    image = models.ImageField(upload_to="testify/question_images/", null=True, blank=True)
     order = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
