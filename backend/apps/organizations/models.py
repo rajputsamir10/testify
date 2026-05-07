@@ -2,6 +2,7 @@ import uuid
 
 from django.db import models
 from slugify import slugify
+from utils.validators import validate_image_file
 
 
 class Organization(models.Model):
@@ -15,7 +16,7 @@ class Organization(models.Model):
     name = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, max_length=250)
     email = models.EmailField(unique=True)
-    logo = models.ImageField(upload_to="testify/org_logos/", null=True, blank=True)
+    logo = models.ImageField(upload_to="testify/org_logos/", null=True, blank=True, validators=[validate_image_file])
     plan = models.CharField(max_length=20, choices=PLAN_CHOICES, default="free")
     plan_expires_at = models.DateTimeField(null=True, blank=True)
     auto_downgrade = models.BooleanField(default=True, help_text="If False, the plan won't be auto-downgraded by the sweep")

@@ -76,6 +76,27 @@ function TeacherProfile() {
       return
     }
 
+    // 1. Validate file size (1MB max)
+    const max_size_mb = 1
+    if (photoFile.size > max_size_mb * 1024 * 1024) {
+      toast.error(`Image must be less than ${max_size_mb}MB.`)
+      return
+    }
+
+    // 2. Validate MIME type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png']
+    if (!validTypes.includes(photoFile.type)) {
+      toast.error('Only JPG, JPEG, and PNG images are allowed.')
+      return
+    }
+
+    // 3. Prevent double extensions (e.g. image.php.jpg)
+    const fileNameParts = photoFile.name.split('.')
+    if (fileNameParts.length > 2) {
+      toast.error('Files with multiple extensions are not allowed.')
+      return
+    }
+
     try {
       const formData = new FormData()
       formData.append('profile_photo', photoFile)
@@ -179,7 +200,7 @@ function TeacherProfile() {
                 <div className="min-w-[220px] flex-1 space-y-3">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept=".jpg,.jpeg,.png"
                     onChange={(event) => setPhotoFile(event.target.files?.[0] || null)}
                     className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   />

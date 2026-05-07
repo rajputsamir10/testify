@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from utils.validators import validate_image_file
 from apps.organizations.models import Organization
 
 
@@ -75,7 +76,7 @@ class GodModeBugReport(models.Model):
     module = models.CharField(max_length=80)
     severity = models.CharField(max_length=12, choices=SEVERITY_CHOICES, default="medium")
     steps_to_reproduce = models.TextField()
-    screenshot = models.ImageField(upload_to="testify/god_mode/bug_reports/", null=True, blank=True)
+    screenshot = models.ImageField(upload_to="testify/god_mode/bug_reports/", null=True, blank=True, validators=[validate_image_file])
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="open")
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -4,6 +4,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 from django.db.models import Q
+from utils.validators import validate_image_file
 
 
 class CustomUserManager(BaseUserManager):
@@ -68,7 +69,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         on_delete=models.SET_NULL,
         related_name="users",
     )
-    profile_photo = models.ImageField(upload_to="testify/profile_photos/", null=True, blank=True)
+    profile_photo = models.ImageField(upload_to="testify/profile_photos/", null=True, blank=True, validators=[validate_image_file])
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
