@@ -59,9 +59,6 @@ export function AuthProvider({ children }) {
 
         const normalized = normalizeUser(data)
         setUser(normalized)
-        if (normalized?.role) {
-          localStorage.setItem('role', normalized.role)
-        }
       } catch {
         if (active && bootstrapVersion === authVersionRef.current) {
           setUser(null)
@@ -96,9 +93,6 @@ export function AuthProvider({ children }) {
 
     if (resolvedUser) {
       setUser(resolvedUser)
-      if (resolvedUser.role) {
-        localStorage.setItem('role', resolvedUser.role)
-      }
       return
     }
 
@@ -112,9 +106,6 @@ export function AuthProvider({ children }) {
         }
         const normalized = normalizeUser(data)
         setUser(normalized)
-        if (normalized?.role) {
-          localStorage.setItem('role', normalized.role)
-        }
       })
       .catch(() => {
         if (loginVersion === authVersionRef.current) {
@@ -132,7 +123,7 @@ export function AuthProvider({ children }) {
       // Ignore logout API errors and clear local state regardless.
     }
 
-    const role = user?.role || localStorage.getItem('role') || 'admin'
+    const role = user?.role || 'admin'
     localStorage.removeItem('role')
     setLoading(false)
     setUser(null)

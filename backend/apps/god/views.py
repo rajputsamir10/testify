@@ -36,7 +36,7 @@ from apps.god.serializers import (
     GodModeEnterpriseRequestSerializer,
     EnterpriseRequestMessageSerializer,
 )
-from utils.permissions import IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
+from utils.permissions import IsAdmin, IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
 logger = logging.getLogger(__name__)
 
@@ -387,7 +387,7 @@ class GodModePlanPatchView(APIView):
         serializer = GodModePlanSerializer(plan)
         return Response(serializer.data, status=status.HTTP_200_OK)
 class CashfreeConfigView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdmin]
     
     def get(self, request):
         mode = "sandbox" if getattr(settings, "CASHFREE_IS_SANDBOX", True) else "production"
@@ -395,7 +395,7 @@ class CashfreeConfigView(APIView):
 
 
 class CashfreeCreateSessionView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdmin]
 
     def post(self, request):
         plan_name = request.data.get("plan_name")
@@ -478,7 +478,7 @@ class CashfreeCreateSessionView(APIView):
 
 
 class CashfreeVerifyPaymentView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdmin]
 
     def post(self, request):
         try:
@@ -622,7 +622,7 @@ class GodModeTransactionListView(APIView):
 
 
 class AdminTransactionListView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdmin]
 
     def get(self, request):
         if not request.user.organization:
@@ -633,7 +633,7 @@ class AdminTransactionListView(APIView):
 
 
 class AdminEnterpriseRequestCreateView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdmin]
 
     def get(self, request):
         if not request.user.organization:

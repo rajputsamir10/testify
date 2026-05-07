@@ -14,7 +14,7 @@ function ProtectedRoute({ role, roles, children }) {
     }
     return role ? [role] : null
   }, [role, roles])
-  const fallbackRole = (allowedRoles && allowedRoles[0]) || (typeof window !== 'undefined' ? window.localStorage.getItem('role') : null) || 'admin'
+  const fallbackRole = (allowedRoles && allowedRoles[0]) || 'admin'
 
   useEffect(() => {
     if (loading) {

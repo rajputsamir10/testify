@@ -81,7 +81,11 @@ api.interceptors.response.use(
         const shouldRedirect = !isSessionCheckRequest && !isPublicRoute
 
         if (shouldRedirect) {
-          const role = localStorage.getItem('role') || 'admin'
+          // Derive role from the current URL path — never trust forgeable localStorage
+          const path = window.location.pathname
+          const role = path.includes('teacher') ? 'teacher'
+            : path.includes('student') ? 'student'
+            : 'admin'
           window.location.href = `/${role}-login`
         }
 
