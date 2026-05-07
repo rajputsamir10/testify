@@ -15,3 +15,5 @@ gunicorn>=21.2
 whitenoise>=6.7
 pyotp>=2.9.0
 qrcode>=7.4.2
+cloudinary>=1.36.0
+django-cloudinary-storage>=0.3.0
