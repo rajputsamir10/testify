@@ -154,6 +154,7 @@ function CreateExam() {
     try {
       await examAPI.publishTeacherResults(id)
       toast.success('Results published')
+      await loadData()
     } catch (error) {
       toast.error(getErrorMessage(error, 'Publish results failed'))
     }
@@ -379,13 +380,19 @@ function CreateExam() {
                         Publish exam
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => onPublishResults(exam.id)}
-                      className="rounded-lg border border-blue-300 px-2 py-1 text-xs font-semibold text-blue-700"
-                    >
-                      Publish results
-                    </button>
+                    {exam.results_published ? (
+                      <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                        ✓ Results Published
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onPublishResults(exam.id)}
+                        className="rounded-lg border border-blue-300 px-2 py-1 text-xs font-semibold text-blue-700"
+                      >
+                        Publish results
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => onDelete(exam.id)}

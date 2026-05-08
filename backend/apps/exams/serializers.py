@@ -4,12 +4,17 @@ from apps.accounts.models import CustomUser
 from apps.attempts.models import Answer, Attempt
 from apps.departments.models import Course, Department
 from apps.exams.models import Exam
+from apps.results.models import Result
 
 
 class ExamSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(source="department.name", read_only=True)
     course_name = serializers.CharField(source="course.name", read_only=True)
     created_by_name = serializers.CharField(source="created_by.full_name", read_only=True)
+    results_published = serializers.SerializerMethodField()
+
+    def get_results_published(self, obj):
+        return Result.objects.filter(exam=obj, is_published=True).exists()
 
     class Meta:
         model = Exam
@@ -30,6 +35,7 @@ class ExamSerializer(serializers.ModelSerializer):
             "start_time",
             "end_time",
             "is_published",
+            "results_published",
             "shuffle_questions",
             "allow_review",
             "created_at",
