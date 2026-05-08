@@ -125,6 +125,11 @@ def create_exam(user, payload):
     if user.role != "god":
         ensure_exam_limit(organization)
 
+    now = timezone.now()
+    if payload["start_time"] < now:
+        raise ValidationError({"start_time": "start_time cannot be in the past."})
+    if payload["end_time"] < now:
+        raise ValidationError({"end_time": "end_time cannot be in the past."})
     if payload["start_time"] >= payload["end_time"]:
         raise ValidationError({"end_time": "end_time must be after start_time."})
 
@@ -192,6 +197,11 @@ def update_exam(user, exam_id, payload):
     elif "department" in payload and exam.course_id and exam.course.department_id != exam.department_id:
         exam.course = None
 
+    now = timezone.now()
+    if "start_time" in payload and exam.start_time < now:
+        raise ValidationError({"start_time": "start_time cannot be in the past."})
+    if "end_time" in payload and exam.end_time < now:
+        raise ValidationError({"end_time": "end_time cannot be in the past."})
     if exam.start_time >= exam.end_time:
         raise ValidationError({"end_time": "end_time must be after start_time."})
 

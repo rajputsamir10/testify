@@ -6,6 +6,7 @@ from django.db import models
 class Notification(models.Model):
     TYPE_CHOICES = [
         ("exam_assigned", "Exam Assigned"),
+        ("exam_starting", "Exam Starting"),
         ("result_published", "Result Published"),
         ("password_changed", "Password Changed"),
         ("account_locked", "Account Locked"),

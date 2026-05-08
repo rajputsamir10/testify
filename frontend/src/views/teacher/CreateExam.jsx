@@ -21,6 +21,20 @@ function toUtcISOString(localDateTimeValue) {
   return parsed.toISOString()
 }
 
+function toLocalDateTimeInputValue(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return ''
+  }
+
+  const pad = (value) => String(value).padStart(2, '0')
+  const year = date.getFullYear()
+  const month = pad(date.getMonth() + 1)
+  const day = pad(date.getDate())
+  const hours = pad(date.getHours())
+  const minutes = pad(date.getMinutes())
+  return `${year}-${month}-${day}T${hours}:${minutes}`
+}
+
 function CreateExam() {
   const [loading, setLoading] = useState(true)
   const [exams, setExams] = useState([])
@@ -46,6 +60,21 @@ function CreateExam() {
   })
 
   const selectedDepartment = form.watch('department')
+  const watchedStartTime = form.watch('start_time')
+  const nowMin = toLocalDateTimeInputValue(new Date())
+  const endMin = useMemo(() => {
+    if (!watchedStartTime) {
+      return nowMin
+    }
+
+    const start = new Date(watchedStartTime)
+    const now = new Date()
+    if (Number.isNaN(start.getTime())) {
+      return nowMin
+    }
+
+    return toLocalDateTimeInputValue(start > now ? start : now)
+  }, [nowMin, watchedStartTime])
 
   const filteredCourses = useMemo(
     () => courses.filter((course) => !selectedDepartment || course.department === selectedDepartment),
@@ -104,6 +133,40 @@ function CreateExam() {
 
   const onCreateAndContinue = async (values) => {
     try {
+      const now = new Date()
+      const localStart = values.start_time ? new Date(values.start_time) : null
+      const localEnd = values.end_time ? new Date(values.end_time) : null
+
+      if (!localStart || Number.isNaN(localStart.getTime())) {
+        form.setError('start_time', { type: 'validate', message: 'Start time is required.' })
+        toast.error('Please provide a valid start time.')
+        return
+      }
+
+      if (!localEnd || Number.isNaN(localEnd.getTime())) {
+        form.setError('end_time', { type: 'validate', message: 'End time is required.' })
+        toast.error('Please provide a valid end time.')
+        return
+      }
+
+      if (localStart < now) {
+        form.setError('start_time', { type: 'validate', message: 'Start time cannot be in the past.' })
+        toast.error('Start time cannot be in the past.')
+        return
+      }
+
+      if (localEnd <= localStart) {
+        form.setError('end_time', { type: 'validate', message: 'End time must be after start time.' })
+        toast.error('End time must be after start time.')
+        return
+      }
+
+      if (localEnd < now) {
+        form.setError('end_time', { type: 'validate', message: 'End time cannot be in the past.' })
+        toast.error('End time cannot be in the past.')
+        return
+      }
+
       const startTime = toUtcISOString(values.start_time)
       const endTime = toUtcISOString(values.end_time)
 
@@ -253,12 +316,28 @@ function CreateExam() {
 
             <div className="flex flex-col gap-1">
               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Start Time</label>
-              <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('start_time', { required: true })} />
+              <input
+                type="datetime-local"
+                min={nowMin}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                {...form.register('start_time', { required: true })}
+              />
+              {form.formState.errors.start_time && (
+                <span className="text-xs text-rose-600">{form.formState.errors.start_time.message}</span>
+              )}
             </div>
 
             <div className="flex flex-col gap-1">
               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Time</label>
-              <input type="datetime-local" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" {...form.register('end_time', { required: true })} />
+              <input
+                type="datetime-local"
+                min={endMin}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                {...form.register('end_time', { required: true })}
+              />
+              {form.formState.errors.end_time && (
+                <span className="text-xs text-rose-600">{form.formState.errors.end_time.message}</span>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-4 md:col-span-2 mt-1">
