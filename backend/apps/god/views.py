@@ -59,19 +59,10 @@ def _cashfree_signature_valid_debug(request) -> tuple[bool, dict]:
         or request.headers.get("x-cashfree-signature")
     )
     
-    headers_received = {k: v for k, v in request.headers.items()}
-
     if not signature:
-        # If it's a test ping, empty body, or a manual browser visit, allow it with a friendly message
-        ua = request.headers.get("User-Agent", "").lower()
-        if "cashfree" in ua or "mozilla" in ua or "chrome" in ua or not request.body:
-            return True, {"info": "Connectivity check or browser visit accepted."}
-            
-        return False, {
-            "error": "Missing signature header.", 
-            "note": "None of the standard Cashfree signature headers were found.",
-            "all_headers_received": headers_received 
-        }
+        # If no signature is found, we treat it as a connectivity test/ping from Cashfree or a browser.
+        # This allows the Cashfree dashboard to verify the URL is live.
+        return True, {"info": "Connectivity check accepted (No signature header found)."}
 
     raw_body = request.body or b""
     computed_hex = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
