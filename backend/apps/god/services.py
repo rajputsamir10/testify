@@ -22,6 +22,7 @@ from apps.god.models import (
     GodModeSetting,
     GodModeTransaction,
     GodModeLog,
+    CashfreeWebhookEvent,
     EnterpriseRequest,
     EnterpriseRequestMessage,
 )
@@ -29,7 +30,7 @@ from apps.notifications.models import Notification
 from apps.organizations.models import Organization
 from apps.results.models import Result
 from apps.attempts.models import Attempt, PlaygroundSession
-from utils.permissions import is_god_user
+from utils.permissions import get_god_mode_access_mode, is_god_user
 
 
 GOD_MODE_TOGGLE_DEFINITIONS = {
@@ -98,6 +99,122 @@ def list_organizations(user):
     _require_god_mode_authorized(user)
     check_all_organization_expirations()
     return Organization.objects.all().order_by("-created_at")
+
+
+def extract_cashfree_order_info(payload: dict) -> tuple:
+    if not isinstance(payload, dict):
+        return None, None
+
+    order_id = (
+        payload.get("order_id")
+        or payload.get("orderId")
+        or payload.get("data", {}).get("order", {}).get("order_id")
+        or payload.get("data", {}).get("order", {}).get("orderId")
+        or payload.get("data", {}).get("order_id")
+    )
+    status_value = (
+        payload.get("order_status")
+        or payload.get("orderStatus")
+        or payload.get("status")
+        or payload.get("data", {}).get("order", {}).get("order_status")
+        or payload.get("data", {}).get("order", {}).get("orderStatus")
+        or payload.get("data", {}).get("order_status")
+    )
+    return order_id, status_value
+
+
+def resolve_webhook_actor(txn: GodModeTransaction):
+    if txn.user and get_god_mode_access_mode(txn.user) is not None:
+        return txn.user
+
+    god_user = CustomUser.objects.filter(role="god").first()
+    if god_user:
+        return god_user
+
+    developer_emails = {value.strip().lower() for value in settings.GOD_MODE_DEVELOPER_EMAILS}
+    tester_emails = {value.strip().lower() for value in settings.GOD_MODE_AUTHORIZED_TESTERS}
+    fallback_user = CustomUser.objects.filter(email__in=developer_emails | tester_emails).first()
+    return fallback_user
+
+
+def log_webhook_event(level: str, message: str, details: dict, created_by=None):
+    GodModeLog.objects.create(
+        module="billing_webhook",
+        level=level,
+        message=message,
+        details=details or {},
+        created_by=created_by,
+    )
+
+
+def process_cashfree_webhook(payload: dict, event: CashfreeWebhookEvent | None = None) -> dict:
+    order_id, status_value = extract_cashfree_order_info(payload)
+    if not order_id:
+        raise ValidationError("order_id is required.")
+    if not status_value:
+        raise ValidationError("order_status is required.")
+
+    status_value = str(status_value).upper()
+    paid_statuses = {"PAID"}
+    pending_statuses = {"ACTIVE", "CREATED"}
+    failed_statuses = {"EXPIRED", "TERMINATED", "CANCELLED", "FAILED"}
+
+    txn = GodModeTransaction.objects.select_related("organization").filter(order_id=order_id).first()
+    if not txn:
+        if event:
+            event.order_id = order_id
+        return {"status": "NOT_FOUND", "order_id": order_id}
+
+    if event:
+        event.transaction = txn
+        event.order_id = order_id
+
+    if txn.status == "SUCCESS":
+        return {"status": "SUCCESS", "order_id": order_id, "plan": txn.plan_name}
+
+    current_details = dict(txn.details or {})
+    current_details["webhook_payload"] = payload
+    txn.details = current_details
+
+    if status_value in failed_statuses:
+        txn.status = "FAILED"
+        txn.save(update_fields=["status", "details"])
+        return {"status": "FAILED", "order_id": order_id}
+
+    if status_value in pending_statuses:
+        txn.status = "PENDING"
+        txn.save(update_fields=["status", "details"])
+        return {"status": "PENDING", "order_id": order_id}
+
+    if status_value in paid_statuses:
+        acting_user = resolve_webhook_actor(txn)
+        if not acting_user:
+            raise ValidationError("No authorized actor available.")
+
+        plan_name = txn.plan_name or ""
+        if not plan_name:
+            order_note = payload.get("order_note") or payload.get("data", {}).get("order", {}).get("order_note")
+            plan_name = str(order_note or "").replace("Upgrade to ", "").replace(" plan", "").lower() or "pro"
+
+        patch_organization_plan(
+            acting_user,
+            txn.organization_id,
+            plan_name,
+            message=f"Cashfree webhook payment {order_id}",
+            transaction_details={
+                "order_id": order_id,
+                "amount": payload.get("order_amount") or payload.get("data", {}).get("order", {}).get("order_amount"),
+                "cf_order_id": payload.get("cf_order_id") or payload.get("data", {}).get("order", {}).get("cf_order_id"),
+                "payment_session_id": payload.get("payment_session_id") or payload.get("data", {}).get("order", {}).get("payment_session_id"),
+                "cf_status": status_value,
+            },
+        )
+
+        txn.status = "SUCCESS"
+        txn.save(update_fields=["status", "details"])
+        return {"status": "SUCCESS", "order_id": order_id, "plan": plan_name}
+
+    return {"status": "PENDING", "order_id": order_id}
 
 
 def create_organization(user, payload):

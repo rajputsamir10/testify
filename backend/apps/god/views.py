@@ -1,4 +1,10 @@
+import base64
+import hashlib
+import hmac
+import json
+
 from django.http import HttpResponse
+from django.utils import timezone
 import logging
 from rest_framework import status
 from rest_framework.response import Response
@@ -8,7 +14,7 @@ from rest_framework.exceptions import PermissionDenied
 from django.conf import settings
 import uuid
 from apps.god.cashfree_service import CashfreeService
-from apps.god.models import GodModeTransaction, GodModePlan, EnterpriseRequest
+from apps.god.models import GodModeTransaction, GodModePlan, EnterpriseRequest, CashfreeWebhookEvent
 
 from apps.god import services
 from apps.god.serializers import (
@@ -39,6 +45,33 @@ from apps.god.serializers import (
 from utils.permissions import IsAdmin, IsGod, IsGodModeAuthorized, IsGodModeFullAccess, get_god_mode_access_mode, is_god_user
 
 logger = logging.getLogger(__name__)
+
+
+def _cashfree_signature_valid(request) -> bool:
+    secret = (settings.CASHFREE_WEBHOOK_SECRET or "").strip()
+    if not secret:
+        logger.error("Cashfree webhook secret is not configured.")
+        return False
+
+    signature = (
+        request.headers.get("x-webhook-signature")
+        or request.headers.get("x-cf-signature")
+        or request.headers.get("x-cf-webhook-signature")
+        or request.headers.get("x-cashfree-signature")
+    )
+    if not signature:
+        return False
+
+    raw_body = request.body or b""
+    digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).digest()
+    computed_hex = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    computed_b64 = base64.b64encode(digest).decode("utf-8")
+
+    normalized = signature.strip()
+    if normalized.startswith("sha256="):
+        normalized = normalized.split("=", 1)[1]
+
+    return hmac.compare_digest(normalized, computed_hex) or hmac.compare_digest(normalized, computed_b64)
 
 
 class GodBaseAPIView(APIView):
@@ -592,6 +625,76 @@ class CashfreeVerifyPaymentView(APIView):
                 "error": str(e),
                 "trace": traceback.format_exc()
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class CashfreeWebhookView(APIView):
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        if not _cashfree_signature_valid(request):
+            return Response({"error": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST)
+
+        payload = request.data
+        if not isinstance(payload, dict):
+            try:
+                payload = json.loads(request.body or "{}")
+            except json.JSONDecodeError:
+                return Response({"error": "Invalid payload."}, status=status.HTTP_400_BAD_REQUEST)
+
+        event = CashfreeWebhookEvent.objects.create(
+            payload=payload,
+            headers=dict(request.headers),
+            status="pending",
+        )
+
+        try:
+            result = services.process_cashfree_webhook(payload, event=event)
+            event.attempts += 1
+            if result.get("status") == "SUCCESS":
+                event.status = "processed"
+                event.processed_at = timezone.now()
+                services.log_webhook_event(
+                    "success",
+                    f"Cashfree webhook processed: {result.get('order_id')}",
+                    result,
+                )
+            elif result.get("status") == "FAILED":
+                event.status = "failed"
+                services.log_webhook_event(
+                    "warning",
+                    f"Cashfree webhook failed: {result.get('order_id')}",
+                    result,
+                )
+            elif result.get("status") == "NOT_FOUND":
+                event.status = "failed"
+                event.last_error = "Order not found."
+                services.log_webhook_event(
+                    "warning",
+                    "Cashfree webhook order not found",
+                    result,
+                )
+            else:
+                event.status = "pending"
+                services.log_webhook_event(
+                    "info",
+                    f"Cashfree webhook pending: {result.get('order_id')}",
+                    result,
+                )
+
+            event.save(update_fields=["order_id", "transaction", "attempts", "status", "processed_at", "last_error"])
+            return Response({"status": result.get("status")}, status=status.HTTP_200_OK)
+        except Exception as exc:
+            event.attempts += 1
+            event.status = "failed"
+            event.last_error = str(exc)
+            event.save(update_fields=["order_id", "transaction", "attempts", "status", "last_error"])
+            services.log_webhook_event(
+                "error",
+                "Cashfree webhook processing error",
+                {"error": str(exc)},
+            )
+            return Response({"error": "Webhook processing failed."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 class GodModePlanUpgradesListView(APIView):
     permission_classes = [IsGodModeAuthorized]
 

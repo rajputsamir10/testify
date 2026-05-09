@@ -32,6 +32,7 @@ from apps.god.views import (
     CashfreeConfigView,
     CashfreeCreateSessionView,
     CashfreeVerifyPaymentView,
+    CashfreeWebhookView,
     GodModeTransactionListView,
     AdminTransactionListView,
     GodModeEnterpriseRequestListView,
@@ -77,6 +78,7 @@ urlpatterns = [
     path("payments/config/", CashfreeConfigView.as_view()),
     path("payments/create-session/", CashfreeCreateSessionView.as_view()),
     path("payments/verify/", CashfreeVerifyPaymentView.as_view()),
+    path("payments/webhook/", CashfreeWebhookView.as_view()),
     # Transactions
     path("god-mode/transactions/", GodModeTransactionListView.as_view(), name="god-mode-transactions"),
     path("god-mode/enterprise-requests/", GodModeEnterpriseRequestListView.as_view(), name="god-mode-enterprise-requests"),
