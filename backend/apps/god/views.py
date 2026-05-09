@@ -59,12 +59,19 @@ def _cashfree_signature_valid_debug(request) -> tuple[bool, dict]:
         or request.headers.get("x-cashfree-signature")
     )
     
-    headers_received = {k: v for k, v in request.headers.items() if 'signature' in k.lower()}
+    headers_received = {k: v for k, v in request.headers.items()}
 
     if not signature:
-        if not request.body:
-            return True, {"info": "Empty ping accepted."}
-        return False, {"error": "Missing signature header.", "headers_found": headers_received}
+        # If it's a test ping (identifiable by UA) or empty body, allow it for the dashboard setup
+        ua = request.headers.get("User-Agent", "").lower()
+        if "cashfree" in ua or not request.body:
+            return True, {"info": "Test ping or empty body accepted."}
+            
+        return False, {
+            "error": "Missing signature header.", 
+            "note": "None of the standard Cashfree signature headers were found.",
+            "all_headers_received": headers_received 
+        }
 
     raw_body = request.body or b""
     computed_hex = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
