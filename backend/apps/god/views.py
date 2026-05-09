@@ -636,9 +636,16 @@ class CashfreeVerifyPaymentView(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+
+@method_decorator(csrf_exempt, name="dispatch")
 class CashfreeWebhookView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response({"status": "Webhook endpoint is live. Use POST for actual webhooks."}, status=status.HTTP_200_OK)
 
     def post(self, request):
         if not _cashfree_signature_valid(request):
