@@ -24,6 +24,7 @@ env/
 backend/.env
 backend/.env.production
 frontend/.env
+backend/.env.production.example
 
 # Logs
 npm-debug.log*
@@ -37,3 +38,4 @@ Thumbs.db
 
 # Other
 New folder/
+SECURITY_REPORT.md

@@ -329,6 +329,11 @@ LOGGING = {
             "level": "INFO",
             "propagate": False,
         },
+        "apps.god": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
         "apps.attempts": {
             "handlers": ["console"],
             "level": "INFO",

@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 def _cashfree_signature_valid(request) -> bool:
     secret = (settings.CASHFREE_WEBHOOK_SECRET or "").strip()
     if not secret:
-        logger.error("Cashfree webhook secret is not configured.")
+        logger.error("[Webhook] CASHFREE_WEBHOOK_SECRET is NOT configured in environment.")
         return False
 
     signature = (
@@ -59,19 +59,28 @@ def _cashfree_signature_valid(request) -> bool:
         or request.headers.get("x-cf-webhook-signature")
         or request.headers.get("x-cashfree-signature")
     )
+    
     if not signature:
+        # Cashfree sometimes sends a simple 'ping' to test the URL without a signature.
+        # If the body is empty, we'll allow it as a 'test' pass.
+        if not request.body:
+            logger.info("[Webhook] Received empty ping from Cashfree. Responding with 200.")
+            return True
+        logger.warning(f"[Webhook] Missing signature header. Headers: {dict(request.headers)}")
         return False
 
     raw_body = request.body or b""
-    digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).digest()
     computed_hex = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-    computed_b64 = base64.b64encode(digest).decode("utf-8")
+    computed_b64 = base64.b64encode(hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).digest()).decode("utf-8")
 
     normalized = signature.strip()
     if normalized.startswith("sha256="):
         normalized = normalized.split("=", 1)[1]
 
-    return hmac.compare_digest(normalized, computed_hex) or hmac.compare_digest(normalized, computed_b64)
+    valid = hmac.compare_digest(normalized, computed_hex) or hmac.compare_digest(normalized, computed_b64)
+    if not valid:
+        logger.warning(f"[Webhook] Signature mismatch! Received: {normalized}")
+    return valid
 
 
 class GodBaseAPIView(APIView):

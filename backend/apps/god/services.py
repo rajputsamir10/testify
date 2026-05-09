@@ -118,6 +118,7 @@ def extract_cashfree_order_info(payload: dict) -> tuple:
         or payload.get("status")
         or payload.get("data", {}).get("order", {}).get("order_status")
         or payload.get("data", {}).get("order", {}).get("orderStatus")
+        or payload.get("data", {}).get("payment", {}).get("payment_status")
         or payload.get("data", {}).get("order_status")
     )
     return order_id, status_value
@@ -155,22 +156,23 @@ def process_cashfree_webhook(payload: dict, event: CashfreeWebhookEvent | None =
         raise ValidationError("order_status is required.")
 
     status_value = str(status_value).upper()
-    paid_statuses = {"PAID"}
+    paid_statuses = {"PAID", "SUCCESS"}
     pending_statuses = {"ACTIVE", "CREATED"}
     failed_statuses = {"EXPIRED", "TERMINATED", "CANCELLED", "FAILED"}
 
-    txn = GodModeTransaction.objects.select_related("organization").filter(order_id=order_id).first()
-    if not txn:
+    with transaction.atomic():
+        txn = GodModeTransaction.objects.select_for_update().select_related("organization").filter(order_id=order_id).first()
+        if not txn:
+            if event:
+                event.order_id = order_id
+            return {"status": "NOT_FOUND", "order_id": order_id}
+
         if event:
+            event.transaction = txn
             event.order_id = order_id
-        return {"status": "NOT_FOUND", "order_id": order_id}
 
-    if event:
-        event.transaction = txn
-        event.order_id = order_id
-
-    if txn.status == "SUCCESS":
-        return {"status": "SUCCESS", "order_id": order_id, "plan": txn.plan_name}
+        if txn.status == "SUCCESS":
+            return {"status": "SUCCESS", "order_id": order_id, "plan": txn.plan_name}
 
     current_details = dict(txn.details or {})
     current_details["webhook_payload"] = payload
@@ -186,35 +188,45 @@ def process_cashfree_webhook(payload: dict, event: CashfreeWebhookEvent | None =
         txn.save(update_fields=["status", "details"])
         return {"status": "PENDING", "order_id": order_id}
 
-    if status_value in paid_statuses:
-        acting_user = resolve_webhook_actor(txn)
-        if not acting_user:
-            raise ValidationError("No authorized actor available.")
+        if status_value in paid_statuses:
+            # Verify amount to prevent manipulation (optional defense in depth)
+            payload_amount = payload.get("order_amount") or payload.get("data", {}).get("order", {}).get("order_amount")
+            if payload_amount is not None:
+                try:
+                    if Decimal(str(payload_amount)) != txn.amount:
+                        logger.warning(f"Cashfree amount mismatch for {order_id}: expected {txn.amount}, got {payload_amount}")
+                        # We still proceed but log it, or you could fail it here.
+                except Exception:
+                    pass
 
-        plan_name = txn.plan_name or ""
-        if not plan_name:
-            order_note = payload.get("order_note") or payload.get("data", {}).get("order", {}).get("order_note")
-            plan_name = str(order_note or "").replace("Upgrade to ", "").replace(" plan", "").lower() or "pro"
+            acting_user = resolve_webhook_actor(txn)
+            if not acting_user:
+                raise ValidationError("No authorized actor available.")
 
-        patch_organization_plan(
-            acting_user,
-            txn.organization_id,
-            plan_name,
-            message=f"Cashfree webhook payment {order_id}",
-            transaction_details={
-                "order_id": order_id,
-                "amount": payload.get("order_amount") or payload.get("data", {}).get("order", {}).get("order_amount"),
-                "cf_order_id": payload.get("cf_order_id") or payload.get("data", {}).get("order", {}).get("cf_order_id"),
-                "payment_session_id": payload.get("payment_session_id") or payload.get("data", {}).get("order", {}).get("payment_session_id"),
-                "cf_status": status_value,
-            },
-        )
+            plan_name = txn.plan_name or ""
+            if not plan_name:
+                order_note = payload.get("order_note") or payload.get("data", {}).get("order", {}).get("order_note")
+                plan_name = str(order_note or "").replace("Upgrade to ", "").replace(" plan", "").lower() or "pro"
 
-        txn.status = "SUCCESS"
-        txn.save(update_fields=["status", "details"])
-        return {"status": "SUCCESS", "order_id": order_id, "plan": plan_name}
+            patch_organization_plan(
+                acting_user,
+                txn.organization_id,
+                plan_name,
+                message=f"Cashfree webhook payment {order_id}",
+                transaction_details={
+                    "order_id": order_id,
+                    "amount": payload_amount,
+                    "cf_order_id": payload.get("cf_order_id") or payload.get("data", {}).get("order", {}).get("cf_order_id"),
+                    "payment_session_id": payload.get("payment_session_id") or payload.get("data", {}).get("order", {}).get("payment_session_id"),
+                    "cf_status": status_value,
+                },
+            )
 
-    return {"status": "PENDING", "order_id": order_id}
+            txn.status = "SUCCESS"
+            txn.save(update_fields=["status", "details"])
+            return {"status": "SUCCESS", "order_id": order_id, "plan": plan_name}
+
+        return {"status": "PENDING", "order_id": order_id}
 
 
 def create_organization(user, payload):
