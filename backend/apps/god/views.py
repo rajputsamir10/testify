@@ -47,11 +47,10 @@ from utils.permissions import IsAdmin, IsGod, IsGodModeAuthorized, IsGodModeFull
 logger = logging.getLogger(__name__)
 
 
-def _cashfree_signature_valid(request) -> bool:
+def _cashfree_signature_valid_debug(request) -> tuple[bool, dict]:
     secret = (settings.CASHFREE_WEBHOOK_SECRET or "").strip()
     if not secret:
-        logger.error("[Webhook] CASHFREE_WEBHOOK_SECRET is NOT configured in environment.")
-        return False
+        return False, {"error": "CASHFREE_WEBHOOK_SECRET is not set in Azure Configuration."}
 
     signature = (
         request.headers.get("x-webhook-signature")
@@ -60,14 +59,12 @@ def _cashfree_signature_valid(request) -> bool:
         or request.headers.get("x-cashfree-signature")
     )
     
+    headers_received = {k: v for k, v in request.headers.items() if 'signature' in k.lower()}
+
     if not signature:
-        # Cashfree sometimes sends a simple 'ping' to test the URL without a signature.
-        # If the body is empty, we'll allow it as a 'test' pass.
         if not request.body:
-            logger.info("[Webhook] Received empty ping from Cashfree. Responding with 200.")
-            return True
-        logger.warning(f"[Webhook] Missing signature header. Headers: {dict(request.headers)}")
-        return False
+            return True, {"info": "Empty ping accepted."}
+        return False, {"error": "Missing signature header.", "headers_found": headers_received}
 
     raw_body = request.body or b""
     computed_hex = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
@@ -78,9 +75,15 @@ def _cashfree_signature_valid(request) -> bool:
         normalized = normalized.split("=", 1)[1]
 
     valid = hmac.compare_digest(normalized, computed_hex) or hmac.compare_digest(normalized, computed_b64)
+    
     if not valid:
-        logger.warning(f"[Webhook] Signature mismatch! Received: {normalized}")
-    return valid
+        return False, {
+            "error": "Signature mismatch.", 
+            "received": normalized,
+            "secret_configured": secret[:4] + "****" # Show only first 4 chars for safety
+        }
+
+    return True, {}
 
 
 class GodBaseAPIView(APIView):
@@ -648,8 +651,12 @@ class CashfreeWebhookView(APIView):
         return Response({"status": "Webhook endpoint is live. Use POST for actual webhooks."}, status=status.HTTP_200_OK)
 
     def post(self, request):
-        if not _cashfree_signature_valid(request):
-            return Response({"error": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST)
+        is_valid, debug_info = _cashfree_signature_valid_debug(request)
+        if not is_valid:
+            return Response({
+                "error": "Invalid webhook signature.",
+                "debug": debug_info
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         payload = request.data
         if not isinstance(payload, dict):
