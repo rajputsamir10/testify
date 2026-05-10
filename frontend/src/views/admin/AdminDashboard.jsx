@@ -148,11 +148,15 @@ function AdminDashboard() {
   }
 
   const verifyPayment = async (orderId) => {
+    if (isVerifying || !orderId) return
     setIsVerifying(true)
     try {
       const { data } = await adminAPI.verifyPayment(orderId)
       if (data.status === 'SUCCESS') {
-        toast.success(`Payment verified! Your ${data.plan} plan is now active.`)
+        if (!enterpriseToastShownRef.current) {
+          toast.success(`Payment verified! Your ${data.plan} plan is now active.`)
+          enterpriseToastShownRef.current = true
+        }
         setPayingRequestId(null)
         setPendingOrderId(null)
         clearPendingOrder()
@@ -253,14 +257,17 @@ function AdminDashboard() {
     let interval;
     if (pendingOrderId) {
       interval = setInterval(() => {
-        verifyPayment(pendingOrderId)
-      }, 1000) // Aggressive 1s polling for instant feedback
+        if (!isVerifying) {
+          verifyPayment(pendingOrderId)
+        }
+      }, 1500) // 1.5s polling is safer for network latency
     }
     return () => clearInterval(interval)
   }, [pendingOrderId])
 
   const handlePayCustomQuote = async (req) => {
     if (payingRequestId) return // Prevent double-initiating
+    enterpriseToastShownRef.current = false // Reset toast flag for new payment
     setPayingRequestId(req.id)
     setLoading(true)
     
