@@ -64,6 +64,7 @@ function TeacherLogin() {
       toast.success('Teacher login successful')
       router.push('/teacher')
     } catch (error) {
+      console.error('Login error:', error)
       toast.error(getErrorMessage(error, 'Teacher login failed'))
     }
   }
