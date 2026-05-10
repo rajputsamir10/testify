@@ -250,6 +250,10 @@ CORS_ALLOWED_ORIGINS = env.list(
     default=LOCAL_DEV_ORIGINS,
 )
 CORS_ALLOW_CREDENTIALS = True
+from corsheaders.defaults import default_headers
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    "x-device-fingerprint",
+]
 
 # Keep local web clients working in development even if .env origins are stale.
 if DEBUG:
