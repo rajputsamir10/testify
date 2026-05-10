@@ -48,14 +48,22 @@ class SameOrganization(BasePermission):
 
 
 class IsGodModeAuthorized(BasePermission):
-    message = "You do not have access to God Mode."
+    message = "God session invalid or access key missing."
 
     def has_permission(self, request, view):
         user = getattr(request, "user", None)
         if not user or not user.is_authenticated:
             return False
 
-        return get_god_mode_access_mode(user) is not None
+        # Verify access mode first (Dev/Tester/God)
+        access_mode = get_god_mode_access_mode(user)
+        if access_mode is None:
+            return False
+            
+        # For God-role users, require the secret header for session verification
+        # This provides defense-in-depth even if a God-user session is hijacked.
+        client_key = request.headers.get("X-God-Access-Key")
+        return client_key == settings.GOD_ACCESS_KEY
 
 
 class IsGodModeFullAccess(BasePermission):
@@ -88,3 +96,4 @@ def get_god_mode_access_mode(user):
     if email in tester_emails:
         return "read_only"
     return None
+

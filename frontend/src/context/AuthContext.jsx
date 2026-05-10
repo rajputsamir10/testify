@@ -125,6 +125,7 @@ export function AuthProvider({ children }) {
 
     const role = user?.role || 'admin'
     localStorage.removeItem('role')
+    localStorage.removeItem('god_access_key')
     setLoading(false)
     setUser(null)
     window.location.href = `/${role}-login`
