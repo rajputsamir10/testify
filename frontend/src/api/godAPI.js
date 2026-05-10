@@ -51,5 +51,5 @@ export const godAPI = {
   listEnterpriseRequestMessages: (id) => api.get(`/god/god-mode/enterprise-requests/${id}/messages/`),
   sendEnterpriseRequestMessage: (id, message) => api.post(`/god/god-mode/enterprise-requests/${id}/messages/`, { message }),
 }
-}
+
 
