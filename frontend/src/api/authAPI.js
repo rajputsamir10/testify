@@ -1,12 +1,13 @@
 import api from './axios'
+import { getDeviceFingerprint } from '../utils/security'
 
 export const authAPI = {
   requestAdminSignupOtp: (payload) => api.post('/auth/admin/signup/request-otp/', payload),
   verifyAdminSignupOtp: (payload) => api.post('/auth/admin/signup/verify-otp/', payload),
   adminSignup: (payload) => api.post('/auth/admin/signup/', payload),
   adminLogin: (payload) => api.post('/auth/admin/login/', payload),
-  teacherLogin: (payload) => api.post('/auth/teacher/login/', payload),
-  studentLogin: (payload) => api.post('/auth/student/login/', payload),
+  teacherLogin: (payload) => api.post('/auth/teacher/login/', { ...payload, device_fingerprint: getDeviceFingerprint() }),
+  studentLogin: (payload) => api.post('/auth/student/login/', { ...payload, device_fingerprint: getDeviceFingerprint() }),
   godLogin: (payload) => api.post('/auth/god/login/', payload),
   logout: (refresh) => api.post('/auth/logout/', { refresh }),
   me: () => api.get('/auth/me/'),
@@ -19,5 +20,5 @@ export const authAPI = {
   setup2FA: () => api.post('/auth/2fa/setup/'),
   verify2FA: (payload) => api.post('/auth/2fa/verify/', payload),
   disable2FA: (payload) => api.post('/auth/2fa/disable/', payload),
-  loginVerify2FA: (payload) => api.post('/auth/2fa/login-verify/', payload),
+  loginVerify2FA: (payload) => api.post('/auth/2fa/login-verify/', { ...payload, device_fingerprint: getDeviceFingerprint() }),
 }

@@ -151,8 +151,13 @@ class TeacherLoginView(APIView):
     def post(self, request):
         serializer = TeacherLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        result = services.teacher_login(**serializer.validated_data)
+        device_fingerprint = request.data.get("device_fingerprint")
+        force = request.data.get("force", False)
+        result = services.teacher_login(device_fingerprint=device_fingerprint, force=force, **serializer.validated_data)
         
+        if result.get("already_logged_in"):
+            return Response(result, status=status.HTTP_200_OK)
+
         if result.get("requires_2fa"):
             result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
@@ -175,8 +180,13 @@ class StudentLoginView(APIView):
     def post(self, request):
         serializer = StudentLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        result = services.student_login(**serializer.validated_data)
+        device_fingerprint = request.data.get("device_fingerprint")
+        force = request.data.get("force", False)
+        result = services.student_login(device_fingerprint=device_fingerprint, force=force, **serializer.validated_data)
         
+        if result.get("already_logged_in"):
+            return Response(result, status=status.HTTP_200_OK)
+
         if result.get("requires_2fa"):
             result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
@@ -328,7 +338,8 @@ class Verify2FALoginView(APIView):
         if not user_id or not token:
             return Response({"detail": "user_id and token are required."}, status=status.HTTP_400_BAD_REQUEST)
         
-        result = services.verify_login_2fa(user_id, token)
+        device_fingerprint = request.data.get("device_fingerprint")
+        result = services.verify_login_2fa(user_id, token, device_fingerprint=device_fingerprint)
         response = Response(
             {
                 "access": result["access"],

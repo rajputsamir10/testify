@@ -95,7 +95,7 @@ def _on_success_login(user: CustomUser):
         user.save(update_fields=["failed_login_count", "locked_until"])
 
 
-def _authenticate_user(user: CustomUser, password: str) -> dict:
+def _authenticate_user(user: CustomUser, password: str, device_fingerprint: str = None, force: bool = False) -> dict:
     _check_lockout(user)
 
     if not user.check_password(password):
@@ -103,17 +103,33 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
         logger.info("Failed login attempt for %s", user.email)
         raise ValidationError({"detail": "Invalid credentials."})
 
+    # Device fingerprinting enforcement for Student and Teacher
+    if user.role in ["student", "teacher"] and not force:
+        if user.device_fingerprint and device_fingerprint and user.device_fingerprint != device_fingerprint:
+            logger.info("Device conflict for user=%s. Existing: %s, New: %s", user.email, user.device_fingerprint, device_fingerprint)
+            return {
+                "already_logged_in": True,
+                "user_id": str(user.id),
+                "message": "Already logged in on another device."
+            }
+
     if user.two_factor_enabled:
         return {"requires_2fa": True, "user_id": str(user.id)}
 
+    # Update fingerprint for student/teacher if no 2FA
+    if user.role in ["student", "teacher"] and device_fingerprint:
+        user.device_fingerprint = device_fingerprint
+        user.save(update_fields=["device_fingerprint"])
+
     _on_success_login(user)
-    logger.info("Successful login for %s", user.email)
+    logger.info("Successful login for %s (device: %s)", user.email, device_fingerprint)
     send_platform_email_async(
         user.email,
         "Testify login alert",
         (
             f"Hi {user.full_name},\n\n"
-            f"A login to your Testify account was detected at {timezone.now().isoformat()}.\n"
+            f"A login to your Testify account was detected at {timezone.now().isoformat()} "
+            f"on device: {device_fingerprint or 'unknown'}.\n"
             "If this was not you, please reset your password immediately.\n\n"
             "- Testify"
         ),
@@ -121,7 +137,7 @@ def _authenticate_user(user: CustomUser, password: str) -> dict:
     return _generate_tokens(user)
 
 
-def verify_login_2fa(user_id: str, token: str) -> dict:
+def verify_login_2fa(user_id: str, token: str, device_fingerprint: str = None) -> dict:
     from apps.accounts.two_factor import verify_totp_token
 
     try:
@@ -135,8 +151,13 @@ def verify_login_2fa(user_id: str, token: str) -> dict:
     if not verify_totp_token(user.two_factor_secret, token):
         raise ValidationError({"detail": "Invalid 2FA code."})
 
+    # Update fingerprint after successful 2FA
+    if user.role in ["student", "teacher"] and device_fingerprint:
+        user.device_fingerprint = device_fingerprint
+        user.save(update_fields=["device_fingerprint"])
+
     _on_success_login(user)
-    logger.info("Successful 2FA login for %s", user.email)
+    logger.info("Successful 2FA login for %s (device: %s)", user.email, device_fingerprint)
     return {"user": user, **_generate_tokens(user)}
 
 
@@ -294,7 +315,7 @@ def admin_login(email: str, password: str) -> dict:
     return {"user": user, **_authenticate_user(user, password)}
 
 
-def teacher_login(teacher_id: str, password: str) -> dict:
+def teacher_login(teacher_id: str, password: str, device_fingerprint: str = None, force: bool = False) -> dict:
     qs = CustomUser.objects.filter(
         role="teacher",
         teacher_id=teacher_id,
@@ -310,10 +331,10 @@ def teacher_login(teacher_id: str, password: str) -> dict:
         raise ValidationError({"detail": "Invalid credentials."})
 
     user = qs.first()
-    return {"user": user, **_authenticate_user(user, password)}
+    return {"user": user, **_authenticate_user(user, password, device_fingerprint=device_fingerprint, force=force)}
 
 
-def student_login(roll_number: str, password: str) -> dict:
+def student_login(roll_number: str, password: str, device_fingerprint: str = None, force: bool = False) -> dict:
     qs = CustomUser.objects.filter(
         role="student",
         roll_number=roll_number,
@@ -329,7 +350,7 @@ def student_login(roll_number: str, password: str) -> dict:
         raise ValidationError({"detail": "Invalid credentials."})
 
     user = qs.first()
-    return {"user": user, **_authenticate_user(user, password)}
+    return {"user": user, **_authenticate_user(user, password, device_fingerprint=device_fingerprint, force=force)}
 
 
 def god_login(email: str, password: str) -> dict:

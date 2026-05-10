@@ -31,6 +31,7 @@ function StudentLogin() {
   const router = useRouter()
   const { login } = useAuth()
   const [requires2FA, setRequires2FA] = useState(false)
+  const [alreadyLoggedIn, setAlreadyLoggedIn] = useState(false)
   const [tempUserData, setTempUserData] = useState(null)
   const [twoFactorToken, setTwoFactorToken] = useState('')
   const [verifying2FA, setVerifying2FA] = useState(false)
@@ -40,10 +41,16 @@ function StudentLogin() {
     defaultValues: { roll_number: '', password: '' },
   })
 
-  const onSubmit = async (values) => {
+  const onSubmit = async (values, force = false) => {
     try {
-      const { data } = await authAPI.studentLogin(values)
+      const { data } = await authAPI.studentLogin({ ...values, force })
       
+      if (data.already_logged_in) {
+        setAlreadyLoggedIn(true)
+        toast.warn('This account is already logged in on another device.')
+        return
+      }
+
       if (data.requires_2fa) {
         setRequires2FA(true)
         setTempUserData(data)
@@ -236,23 +243,47 @@ function StudentLogin() {
                   )}
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={form.formState.isSubmitting}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
-                >
-                  {form.formState.isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Logging in...
-                    </>
-                  ) : (
-                    <>
-                      Login to Student Portal
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
+                {alreadyLoggedIn && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+                    <p className="text-sm font-medium text-rose-800">
+                      You are currently logged in on another device. Would you like to logout from there and login here?
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onSubmit(form.getValues(), true)}
+                      className="mt-3 w-full rounded-lg bg-rose-600 py-2 text-sm font-bold text-white hover:bg-rose-700"
+                    >
+                      Logout from other device & Login
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAlreadyLoggedIn(false)}
+                      className="mt-2 w-full text-xs font-bold text-rose-600 underline"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+
+                {!alreadyLoggedIn && (
+                  <button
+                    type="submit"
+                    disabled={form.formState.isSubmitting}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
+                  >
+                    {form.formState.isSubmitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Logging in...
+                      </>
+                    ) : (
+                      <>
+                        Login to Student Portal
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                )}
               </form>
             )}
 

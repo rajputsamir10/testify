@@ -1,4 +1,5 @@
 import api from './axios'
+import { getDeviceFingerprint } from '../utils/security'
 
 export const studentAPI = {
   getAvailableExams: () => api.get('/student/exams/available/'),
@@ -7,9 +8,11 @@ export const studentAPI = {
   getPlaygroundSession: (sessionId) => api.get(`/student/playground/sessions/${sessionId}/`),
   submitPlaygroundSession: (sessionId, payload) => api.post(`/student/playground/sessions/${sessionId}/submit/`, payload),
   getPlaygroundSummary: () => api.get('/student/playground/summary/'),
-  startExam: (examId) => api.post(`/student/exams/${examId}/start/`),
+  startExam: (examId) => api.post(`/student/exams/${examId}/start/`, { device_fingerprint: getDeviceFingerprint() }),
   getRemainingTime: (attemptId) => api.get(`/student/attempts/${attemptId}/remaining-time/`),
-  getAttemptAnswers: (attemptId) => api.get(`/student/attempts/${attemptId}/answers/`),
+  getAttemptAnswers: (attemptId) => api.get(`/student/attempts/${attemptId}/answers/`, {
+    headers: { 'X-Device-Fingerprint': getDeviceFingerprint() }
+  }),
   getQuestionOptions: (questionId) => api.get(`/student/questions/${questionId}/options/`),
   updateAnswer: (answerId, payload) => api.put(`/student/answers/${answerId}/`, payload),
   runCodingAnswer: (answerId, payload) => api.post(`/student/answers/${answerId}/run-code/`, payload),
