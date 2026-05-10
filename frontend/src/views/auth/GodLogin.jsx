@@ -14,7 +14,10 @@ import { getErrorMessage } from '../../utils/errors'
 const schema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  access_key: z.string().min(1, 'God access key is required'),
 })
+
+const HARDCODED_GOD_KEY = 'TESTIFY_ROOT_2026'
 
 function GodLogin() {
   const router = useRouter()
@@ -22,12 +25,20 @@ function GodLogin() {
 
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: '', password: '', access_key: '' },
   })
 
   const onSubmit = async (values) => {
+    if (values.access_key !== HARDCODED_GOD_KEY) {
+      toast.error('Invalid god access key')
+      return
+    }
+
     try {
-      const { data } = await authAPI.godLogin(values)
+      const { data } = await authAPI.godLogin({
+        email: values.email,
+        password: values.password
+      })
       login(data.user || data.access, data.refresh)
       toast.success('God mode enabled')
       router.push('/god')
@@ -50,9 +61,17 @@ function GodLogin() {
 
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Password</span>
-          <input type="password" className="auth-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" {...form.register('password')} />
+          <input type="password" placeholder="••••••••" className="auth-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" {...form.register('password')} />
           {form.formState.errors.password && (
             <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.password.message}</span>
+          )}
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">God Access Key</span>
+          <input type="password" placeholder="Enter platform root key" className="auth-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" {...form.register('access_key')} />
+          {form.formState.errors.access_key && (
+            <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.access_key.message}</span>
           )}
         </label>
 
