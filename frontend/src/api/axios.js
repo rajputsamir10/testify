@@ -106,6 +106,18 @@ api.interceptors.response.use(
       }
     }
 
+    // --- Status-code-aware logging for non-401 errors ---
+    // These warnings help during development and are harmless in production.
+    if (process.env.NODE_ENV !== 'production' && status) {
+      const tag = `[API ${status}]`
+      if (status === 403) console.warn(tag, 'Forbidden:', requestUrl)
+      else if (status === 404) console.warn(tag, 'Not Found:', requestUrl)
+      else if (status === 409) console.warn(tag, 'Conflict:', requestUrl)
+      else if (status === 423) console.warn(tag, 'Locked:', requestUrl)
+      else if (status === 429) console.warn(tag, 'Rate Limited:', requestUrl)
+      else if (status >= 500) console.error(tag, 'Server Error:', requestUrl)
+    }
+
     return Promise.reject(error)
   },
 )

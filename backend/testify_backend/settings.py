@@ -234,6 +234,10 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ),
     "URL_FORMAT_OVERRIDE": None,
+    # Centralized exception handler — adds status_code field to every error
+    # response and catches unhandled exceptions (IntegrityError, third-party
+    # network failures, etc.) without altering existing DRF behaviour.
+    "EXCEPTION_HANDLER": "utils.exception_handler.custom_exception_handler",
 }
 
 SIMPLE_JWT = {

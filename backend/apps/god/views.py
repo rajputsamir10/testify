@@ -631,10 +631,12 @@ class CashfreeVerifyPaymentView(APIView):
                     "user_id": getattr(request.user, "id", None),
                 },
             )
-            return Response({
-                "error": str(e),
-                "trace": traceback.format_exc()
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            # Never expose stack traces to the client — log them server-side only.
+            error_payload = {"error": "Payment verification failed. Please try again or contact support."}
+            if settings.DEBUG:
+                error_payload["debug_error"] = str(e)
+                error_payload["debug_trace"] = traceback.format_exc()
+            return Response(error_payload, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 from django.views.decorators.csrf import csrf_exempt
