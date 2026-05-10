@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -27,6 +28,8 @@ from apps.accounts.serializers import (
     UserSerializer,
     VerifyOTPSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _set_auth_cookies(response, access_token=None, refresh_token=None):
