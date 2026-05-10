@@ -227,6 +227,15 @@ class GodLoginView(APIView):
             }
         )
         _set_auth_cookies(response, result["access"], result["refresh"])
+        
+        # Set the God Access Key cookie
+        response.set_cookie(
+            key=settings.GOD_ACCESS_COOKIE_NAME,
+            value=serializer.validated_data["access_key"],
+            httponly=True,
+            secure=not settings.DEBUG,
+            samesite="Lax",
+        )
         return response
 
 
@@ -241,8 +250,9 @@ class LogoutView(APIView):
             except Exception:
                 pass
 
-        response = Response({"detail": "Logged out successfully."}, status=status.HTTP_200_OK)
+        response = Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
         _clear_auth_cookies(response)
+        response.delete_cookie(settings.GOD_ACCESS_COOKIE_NAME)
         return response
 
 

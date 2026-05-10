@@ -60,9 +60,9 @@ class IsGodModeAuthorized(BasePermission):
         if access_mode is None:
             return False
             
-        # For God-role users, require the secret header for session verification
+        # For God-role users, require the secret cookie for session verification
         # This provides defense-in-depth even if a God-user session is hijacked.
-        client_key = request.headers.get("X-God-Access-Key")
+        client_key = request.COOKIES.get(settings.GOD_ACCESS_COOKIE_NAME)
         return client_key == settings.GOD_ACCESS_KEY
 
 

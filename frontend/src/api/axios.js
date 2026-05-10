@@ -56,12 +56,6 @@ api.interceptors.request.use(
       config.headers['X-Device-Fingerprint'] = fingerprint
     }
 
-    // Inject God Access Key if present (for super-admin sessions)
-    const godKey = typeof window !== 'undefined' ? localStorage.getItem('god_access_key') : null
-    if (godKey) {
-      config.headers['X-God-Access-Key'] = godKey
-    }
-
     return config
   },
   (error) => Promise.reject(error)

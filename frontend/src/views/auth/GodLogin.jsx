@@ -36,8 +36,6 @@ function GodLogin() {
 
     try {
       const { data } = await authAPI.godLogin(values)
-      // Persist the access key for header injection in subsequent requests
-      localStorage.setItem('god_access_key', values.access_key)
       login(data.user || data.access, data.refresh)
       toast.success('God mode enabled')
       router.push('/god')
