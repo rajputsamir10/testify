@@ -17,8 +17,6 @@ const schema = z.object({
   access_key: z.string().min(1, 'God access key is required'),
 })
 
-const HARDCODED_GOD_KEY = 'TESTIFY_ROOT_2026'
-
 function GodLogin() {
   const router = useRouter()
   const { login } = useAuth()
@@ -29,11 +27,6 @@ function GodLogin() {
   })
 
   const onSubmit = async (values) => {
-    if (values.access_key !== HARDCODED_GOD_KEY) {
-      toast.error('Invalid god access key')
-      return
-    }
-
     try {
       const { data } = await authAPI.godLogin(values)
       login(data.user || data.access, data.refresh)
