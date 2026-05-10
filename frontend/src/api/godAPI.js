@@ -2,14 +2,14 @@ import api from './axios'
 
 export const godAPI = {
   getStats: () => api.get('/god/stats/'),
-  listOrganizations: () => api.get('/god/organizations/'),
+  listOrganizations: (params = {}) => api.get('/god/organizations/', { params }),
   createOrganization: (payload) => api.post('/god/organizations/', payload),
   getOrganization: (id) => api.get(`/god/organizations/${id}/`),
   updateOrganization: (id, payload) => api.put(`/god/organizations/${id}/`, payload),
   deleteOrganization: (id) => api.delete(`/god/organizations/${id}/`),
   patchPlan: (id, plan) => api.patch(`/god/organizations/${id}/plan/`, { plan }),
   patchSuspend: (id, isActive) => api.patch(`/god/organizations/${id}/suspend/`, { is_active: isActive }),
-  listUsers: () => api.get('/god/users/'),
+  listUsers: (params = {}) => api.get('/god/users/', { params }),
   createUser: (payload) => api.post('/god/users/', payload),
   getUser: (id) => api.get(`/god/users/${id}/`),
   updateUser: (id, payload) => api.put(`/god/users/${id}/`, payload),
@@ -28,7 +28,7 @@ export const godAPI = {
   createGodModeLog: (payload) => api.post('/god/god-mode/logs/', payload),
   exportGodModeLogs: (params = {}) => api.get('/god/god-mode/logs/export/', { params, responseType: 'blob' }),
   runStressTest: (payload) => api.post('/god/god-mode/stress-test/', payload),
-  listGodModeBugReports: () => api.get('/god/god-mode/bug-reports/'),
+  listGodModeBugReports: (params = {}) => api.get('/god/god-mode/bug-reports/', { params }),
   createGodModeBugReport: (payload) => api.post('/god/god-mode/bug-reports/', payload),
   patchGodModeBugReport: (id, payload) => api.patch(`/god/god-mode/bug-reports/${id}/`, payload),
   listGodModeSettings: () => api.get('/god/god-mode/settings/'),
@@ -43,12 +43,13 @@ export const godAPI = {
   patchGodModePlan: (id, payload) => api.patch(`/god/god-mode/plans/${id}/`, payload),
 
   // Transactions
-  listTransactions: () => api.get('/god/god-mode/transactions/'),
+  listTransactions: (params = {}) => api.get('/god/god-mode/transactions/', { params }),
 
   // Enterprise Requests
-  listEnterpriseRequests: () => api.get('/god/god-mode/enterprise-requests/'),
+  listEnterpriseRequests: (params = {}) => api.get('/god/god-mode/enterprise-requests/', { params }),
   patchEnterpriseRequest: (id, payload) => api.patch(`/god/god-mode/enterprise-requests/${id}/`, payload),
   listEnterpriseRequestMessages: (id) => api.get(`/god/god-mode/enterprise-requests/${id}/messages/`),
   sendEnterpriseRequestMessage: (id, message) => api.post(`/god/god-mode/enterprise-requests/${id}/messages/`, { message }),
 }
+
 

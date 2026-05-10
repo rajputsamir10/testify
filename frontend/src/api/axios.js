@@ -55,6 +55,7 @@ api.interceptors.request.use(
     if (fingerprint) {
       config.headers['X-Device-Fingerprint'] = fingerprint
     }
+
     return config
   },
   (error) => Promise.reject(error)

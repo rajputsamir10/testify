@@ -2,6 +2,7 @@ import logging
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.cache import cache
 from django.core.mail import send_mail
@@ -353,7 +354,11 @@ def student_login(roll_number: str, password: str, device_fingerprint: str = Non
     return {"user": user, **_authenticate_user(user, password, device_fingerprint=device_fingerprint, force=force)}
 
 
-def god_login(email: str, password: str) -> dict:
+def god_login(email: str, password: str, access_key: str = None) -> dict:
+    if access_key != settings.GOD_ACCESS_KEY:
+        logger.warning("Invalid god access key attempt for %s", email)
+        raise ValidationError({"detail": "Invalid access key."})
+
     normalized_email = _normalized_email(email)
     qs = CustomUser.objects.filter(email__iexact=normalized_email, role="god")
     count = qs.count()

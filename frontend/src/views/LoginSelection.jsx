@@ -1,25 +1,54 @@
 "use client"
 
+import { useState, useRef } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   FileEdit,
   GraduationCap,
   KeyRound,
   LifeBuoy,
   Settings2,
-  TerminalSquare,
 } from 'lucide-react'
 
 function LoginSelection() {
+  const router = useRouter()
+  const [clickCount, setClickCount] = useState(0)
+  const clickTimeout = useRef(null)
+
+  const handleBrandClick = (e) => {
+    e.preventDefault()
+    
+    // Clear existing timeout
+    if (clickTimeout.current) clearTimeout(clickTimeout.current)
+    
+    const newCount = clickCount + 1
+    setClickCount(newCount)
+    
+    if (newCount >= 10) {
+      setClickCount(0)
+      router.push('/god-login')
+      return
+    }
+
+    // Reset counter if no click for 3 seconds
+    clickTimeout.current = setTimeout(() => {
+      setClickCount(0)
+    }, 3000)
+  }
+
   return (
     <div className="auth-page min-h-screen bg-[#eef1fb] text-[#1f2937]">
       <nav className="fixed top-0 z-50 w-full bg-white/90 backdrop-blur-xl shadow-[0_12px_30px_rgba(4,14,31,0.06)]">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2 text-3xl font-black tracking-tight text-[#4a40e0]">
+            <div 
+              onClick={handleBrandClick}
+              className="flex cursor-pointer select-none items-center gap-2 text-3xl font-black tracking-tight text-[#4a40e0]"
+            >
               <GraduationCap className="h-8 w-8" />
               <span>Testify</span>
-            </Link>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
@@ -36,7 +65,7 @@ function LoginSelection() {
           </p>
         </header>
 
-        <div id="signin-options" className="mb-20 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div id="signin-options" className="mb-20 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
           <article className="rounded-xl border border-[#dbe2f4] bg-white/70 p-8 text-center backdrop-blur-sm transition-all duration-300 hover:bg-white">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#4a40e0]/10 text-[#4a40e0]">
               <Settings2 className="h-8 w-8" />
@@ -66,17 +95,6 @@ function LoginSelection() {
             <h3 className="mb-3 text-2xl font-bold text-[#1f2a43]">Student login</h3>
             <p className="mb-8 min-h-[96px] text-[#5a657f]">Take scheduled exams, view results, and access personal learning resources.</p>
             <Link href="/student-login" className="portal-entry-secondary block w-full rounded-xl bg-[#d6def4] py-3 font-semibold text-[#1f2a43] transition-colors hover:bg-[#c9d3f0]">
-              Enter portal
-            </Link>
-          </article>
-
-          <article className="rounded-xl border border-[#dbe2f4] bg-white/70 p-8 text-center backdrop-blur-sm transition-all duration-300 hover:bg-white">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#040e1f]/10 text-[#040e1f]">
-              <TerminalSquare className="h-8 w-8" />
-            </div>
-            <h3 className="mb-3 text-2xl font-bold text-[#1f2a43]">God login</h3>
-            <p className="mb-8 min-h-[96px] text-[#5a657f]">Root access for system architects and developers. Full database and engine control.</p>
-            <Link href="/god-login" className="block w-full rounded-xl bg-[#040e1f] py-3 font-semibold text-white transition-opacity hover:opacity-90">
               Enter portal
             </Link>
           </article>

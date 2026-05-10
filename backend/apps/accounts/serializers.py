@@ -75,6 +75,7 @@ class StudentLoginSerializer(serializers.Serializer):
 class GodLoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+    access_key = serializers.CharField(write_only=True)
 
 
 class ChangePasswordSerializer(serializers.Serializer):

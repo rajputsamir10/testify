@@ -28,7 +28,6 @@ from apps.accounts.serializers import (
     VerifyOTPSerializer,
 )
 
-
 def _set_auth_cookies(response, access_token=None, refresh_token=None):
     if access_token:
         response.set_cookie(
@@ -227,6 +226,17 @@ class GodLoginView(APIView):
             }
         )
         _set_auth_cookies(response, result["access"], result["refresh"])
+        
+        # Set the God Access Key cookie
+        response.set_cookie(
+            key=settings.GOD_ACCESS_COOKIE_NAME,
+            value=serializer.validated_data.get("access_key"),
+            httponly=True,
+            secure=settings.AUTH_COOKIE_SECURE,
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+            domain=settings.AUTH_COOKIE_DOMAIN,
+            path="/",
+        )
         return response
 
 
@@ -241,8 +251,9 @@ class LogoutView(APIView):
             except Exception:
                 pass
 
-        response = Response({"detail": "Logged out successfully."}, status=status.HTTP_200_OK)
+        response = Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
         _clear_auth_cookies(response)
+        response.delete_cookie(settings.GOD_ACCESS_COOKIE_NAME)
         return response
 
 
