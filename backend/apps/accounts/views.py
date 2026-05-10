@@ -1,4 +1,3 @@
-import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -28,9 +27,6 @@ from apps.accounts.serializers import (
     UserSerializer,
     VerifyOTPSerializer,
 )
-
-logger = logging.getLogger(__name__)
-
 
 def _set_auth_cookies(response, access_token=None, refresh_token=None):
     if access_token:
@@ -214,38 +210,34 @@ class GodLoginView(APIView):
 
     @method_decorator(ratelimit(key="ip", rate="5/m", method="POST", block=True))
     def post(self, request):
-        try:
-            serializer = GodLoginSerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            result = services.god_login(**serializer.validated_data)
-            
-            if result.get("requires_2fa"):
-                result.pop("user", None)
-                return Response(result, status=status.HTTP_200_OK)
+        serializer = GodLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = services.god_login(**serializer.validated_data)
+        
+        if result.get("requires_2fa"):
+            result.pop("user", None)
+            return Response(result, status=status.HTTP_200_OK)
 
-            response = Response(
-                {
-                    "access": result["access"],
-                    "refresh": result["refresh"],
-                    "user": UserSerializer(result["user"]).data,
-                }
-            )
-            _set_auth_cookies(response, result["access"], result["refresh"])
-            
-            # Set the God Access Key cookie
-            response.set_cookie(
-                key=settings.GOD_ACCESS_COOKIE_NAME,
-                value=serializer.validated_data.get("access_key"),
-                httponly=True,
-                secure=settings.AUTH_COOKIE_SECURE,
-                samesite=settings.AUTH_COOKIE_SAMESITE,
-                domain=settings.AUTH_COOKIE_DOMAIN,
-                path="/",
-            )
-            return response
-        except Exception as e:
-            logger.exception("God login failed with internal error")
-            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        response = Response(
+            {
+                "access": result["access"],
+                "refresh": result["refresh"],
+                "user": UserSerializer(result["user"]).data,
+            }
+        )
+        _set_auth_cookies(response, result["access"], result["refresh"])
+        
+        # Set the God Access Key cookie
+        response.set_cookie(
+            key=settings.GOD_ACCESS_COOKIE_NAME,
+            value=serializer.validated_data.get("access_key"),
+            httponly=True,
+            secure=settings.AUTH_COOKIE_SECURE,
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+            domain=settings.AUTH_COOKIE_DOMAIN,
+            path="/",
+        )
+        return response
 
 
 class LogoutView(APIView):
