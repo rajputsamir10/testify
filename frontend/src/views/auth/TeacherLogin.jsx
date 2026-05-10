@@ -44,8 +44,10 @@ function TeacherLogin() {
   })
 
   const onSubmit = async (values, force = false) => {
+    // Ensure force is a boolean (prevents event object from being passed as force)
+    const isForce = force === true;
     try {
-      const { data } = await authAPI.teacherLogin({ ...values, force })
+      const { data } = await authAPI.teacherLogin({ ...values, force: isForce })
       
       if (data.already_logged_in) {
         setAlreadyLoggedIn(true)
