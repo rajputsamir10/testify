@@ -233,8 +233,10 @@ class GodLoginView(APIView):
             key=settings.GOD_ACCESS_COOKIE_NAME,
             value=serializer.validated_data["access_key"],
             httponly=True,
-            secure=not settings.DEBUG,
-            samesite="Lax",
+            secure=settings.AUTH_COOKIE_SECURE,
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+            domain=settings.AUTH_COOKIE_DOMAIN,
+            path="/",
         )
         return response
 
