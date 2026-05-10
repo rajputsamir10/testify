@@ -27,11 +27,15 @@ class CookieJWTAuthentication(JWTAuthentication):
             user, token = user_auth
             # Single-device enforcement for students and teachers
             if user.role in ["student", "teacher"]:
-                client_fingerprint = request.headers.get("X-Device-Fingerprint")
-                # If the account has a fingerprint and the client provides one, they must match
-                # Or if the account has a fingerprint but the client doesn't provide one, it's suspicious
-                if user.device_fingerprint and user.device_fingerprint != client_fingerprint:
-                    raise AuthenticationFailed("Account logged in on another device.")
+                # SKIP fingerprint check for login and 2FA verification endpoints
+                # because they need to handle the conflict themselves (to show the Force Logout button)
+                path = request.path
+                is_login_path = "/auth/student/login/" in path or "/auth/teacher/login/" in path or "/auth/2fa/login-verify/" in path
+                
+                if not is_login_path:
+                    client_fingerprint = request.headers.get("X-Device-Fingerprint")
+                    if user.device_fingerprint and user.device_fingerprint != client_fingerprint:
+                        raise AuthenticationFailed("Account logged in on another device.")
             
             return user_auth
 
