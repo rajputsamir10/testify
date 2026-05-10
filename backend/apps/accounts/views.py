@@ -156,6 +156,7 @@ class TeacherLoginView(APIView):
         result = services.teacher_login(device_fingerprint=device_fingerprint, force=force, **serializer.validated_data)
         
         if result.get("already_logged_in"):
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         if result.get("requires_2fa"):
@@ -185,6 +186,7 @@ class StudentLoginView(APIView):
         result = services.student_login(device_fingerprint=device_fingerprint, force=force, **serializer.validated_data)
         
         if result.get("already_logged_in"):
+            result.pop("user", None)
             return Response(result, status=status.HTTP_200_OK)
 
         if result.get("requires_2fa"):
