@@ -42,10 +42,23 @@ function isPublicPath(pathname = '') {
   return PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 }
 
+import { getDeviceFingerprint } from '../utils/security'
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
 })
+
+api.interceptors.request.use(
+  (config) => {
+    const fingerprint = getDeviceFingerprint()
+    if (fingerprint) {
+      config.headers['X-Device-Fingerprint'] = fingerprint
+    }
+    return config
+  },
+  (error) => Promise.reject(error)
+)
 
 api.interceptors.response.use(
   (response) => response,

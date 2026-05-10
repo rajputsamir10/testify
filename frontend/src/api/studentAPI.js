@@ -10,9 +10,7 @@ export const studentAPI = {
   getPlaygroundSummary: () => api.get('/student/playground/summary/'),
   startExam: (examId) => api.post(`/student/exams/${examId}/start/`, { device_fingerprint: getDeviceFingerprint() }),
   getRemainingTime: (attemptId) => api.get(`/student/attempts/${attemptId}/remaining-time/`),
-  getAttemptAnswers: (attemptId) => api.get(`/student/attempts/${attemptId}/answers/`, {
-    headers: { 'X-Device-Fingerprint': getDeviceFingerprint() }
-  }),
+  getAttemptAnswers: (attemptId) => api.get(`/student/attempts/${attemptId}/answers/`),
   getQuestionOptions: (questionId) => api.get(`/student/questions/${questionId}/options/`),
   updateAnswer: (answerId, payload) => api.put(`/student/answers/${answerId}/`, payload),
   runCodingAnswer: (answerId, payload) => api.post(`/student/answers/${answerId}/run-code/`, payload),
