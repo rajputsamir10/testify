@@ -84,8 +84,21 @@ def _cashfree_signature_valid_debug(request) -> tuple[bool, dict]:
     return True, {}
 
 
+from utils.pagination import StandardResultsSetPagination
+
 class GodBaseAPIView(APIView):
     permission_classes = [IsGodModeAuthorized]
+    pagination_class = StandardResultsSetPagination
+
+    def paginate_queryset(self, queryset, serializer_class):
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(queryset, self.request, view=self)
+        if page is not None:
+            serializer = serializer_class(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+        
+        serializer = serializer_class(queryset, many=True)
+        return Response(serializer.data)
 
 
 class GodStatsView(GodBaseAPIView):
@@ -100,7 +113,7 @@ class GodOrganizationListCreateView(GodBaseAPIView):
 
     def get(self, request):
         orgs = services.list_organizations(request.user)
-        return Response(GodOrganizationSerializer(orgs, many=True).data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(orgs, GodOrganizationSerializer)
 
     def post(self, request):
         self.permission_classes = [IsGodModeFullAccess]
@@ -158,7 +171,7 @@ class GodUserListCreateView(GodBaseAPIView):
 
     def get(self, request):
         users = services.list_users(request.user)
-        return Response(GodUserSerializer(users, many=True).data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(users, GodUserSerializer)
 
     def post(self, request):
         self.permission_classes = [IsGodModeFullAccess]
@@ -292,9 +305,10 @@ class GodModeLogListCreateView(GodModeBaseAPIView):
     def get(self, request):
         module = request.query_params.get("module")
         level = request.query_params.get("level")
-        limit = request.query_params.get("limit", 200)
+        # We allow limit via query param for the legacy flow, but pagination is preferred
+        limit = request.query_params.get("limit", 500)
         logs = services.list_god_mode_logs(request.user, module=module, level=level, limit=limit)
-        return Response(GodModeLogSerializer(logs, many=True).data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(logs, GodModeLogSerializer)
 
     def post(self, request):
         serializer = GodModeLogCreateSerializer(data=request.data)
@@ -329,7 +343,7 @@ class GodModeBugReportListCreateView(GodModeBaseAPIView):
 
     def get(self, request):
         bugs = services.list_bug_reports(request.user)
-        return Response(GodModeBugReportSerializer(bugs, many=True).data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(bugs, GodModeBugReportSerializer)
 
     def post(self, request):
         serializer = GodModeBugReportCreateSerializer(data=request.data)
@@ -723,13 +737,10 @@ class CashfreeWebhookView(APIView):
                 {"error": str(exc)},
             )
             return Response({"error": "Webhook processing failed."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-class GodModePlanUpgradesListView(APIView):
-    permission_classes = [IsGodModeAuthorized]
-
+class GodModePlanUpgradesListView(GodBaseAPIView):
     def get(self, request):
         upgrades = services.list_plan_upgrades(request.user)
-        serializer = GodModePlanUpgradeSerializer(upgrades, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(upgrades, GodModePlanUpgradeSerializer)
 
 
 class GodModePlanUpgradesSummaryView(APIView):
@@ -743,13 +754,10 @@ class GodModePlanUpgradesSummaryView(APIView):
         return Response(list(summary), status=status.HTTP_200_OK)
 
 
-class GodModeTransactionListView(APIView):
-    permission_classes = [IsGodModeAuthorized]
-
+class GodModeTransactionListView(GodBaseAPIView):
     def get(self, request):
         transactions = services.list_transactions(request.user)
-        serializer = GodModeTransactionSerializer(transactions, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(transactions, GodModeTransactionSerializer)
 
 
 class AdminTransactionListView(APIView):
@@ -800,13 +808,10 @@ class AdminEnterpriseRequestCreateView(APIView):
         return Response({"error": "Invalid action. Admin can only cancel requests."}, status=status.HTTP_400_BAD_REQUEST)
 
 
-class GodModeEnterpriseRequestListView(APIView):
-    permission_classes = [IsGodModeAuthorized]
-
+class GodModeEnterpriseRequestListView(GodBaseAPIView):
     def get(self, request):
         requests = services.list_enterprise_requests(request.user)
-        serializer = GodModeEnterpriseRequestSerializer(requests, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return self.paginate_queryset(requests, GodModeEnterpriseRequestSerializer)
 
     def patch(self, request, request_id):
         self.permission_classes = [IsGodModeFullAccess]

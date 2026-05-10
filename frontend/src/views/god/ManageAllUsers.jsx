@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { godAPI } from '../../api/godAPI'
-import LoadingSpinner from '../../components/LoadingSpinner'
-import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 
 const ROLE_OPTIONS = ['god', 'admin', 'teacher', 'student']
 
 function ManageAllUsers() {
   const [users, setUsers] = useState([])
+  const [pagination, setPagination] = useState({ count: 0, totalPages: 1, current: 1 })
   const [organizations, setOrganizations] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -31,15 +31,28 @@ function ManageAllUsers() {
 
   const role = form.watch('role')
 
-  const loadData = async () => {
+  const loadData = async (page = 1) => {
     setLoading(true)
     try {
+      // Fetch users with pagination, but organizations as a flat list for the dropdown
       const [{ data: userData }, { data: orgData }] = await Promise.all([
-        godAPI.listUsers(),
-        godAPI.listOrganizations(),
+        godAPI.listUsers({ page }),
+        godAPI.listOrganizations({ page_size: 1000 }), // Fetch more for dropdown
       ])
-      setUsers(Array.isArray(userData) ? userData : [])
-      setOrganizations(Array.isArray(orgData) ? orgData : [])
+
+      if (userData && userData.results) {
+        setUsers(userData.results)
+        setPagination({
+          count: userData.count,
+          totalPages: userData.total_pages,
+          current: userData.current_page
+        })
+      } else {
+        setUsers(Array.isArray(userData) ? userData : [])
+      }
+
+      // Handle both paginated and non-paginated organization responses
+      setOrganizations(orgData?.results || (Array.isArray(orgData) ? orgData : []))
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load users'))
     } finally {

@@ -6,9 +6,11 @@ import { toast } from 'react-toastify'
 import { godAPI } from '../../api/godAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 
 function ManageOrganizations() {
   const [items, setItems] = useState([])
+  const [pagination, setPagination] = useState({ count: 0, totalPages: 1, current: 1 })
   const [loading, setLoading] = useState(true)
 
   const form = useForm({
@@ -18,11 +20,20 @@ function ManageOrganizations() {
     },
   })
 
-  const loadData = async () => {
+  const loadData = async (page = 1) => {
     setLoading(true)
     try {
-      const { data } = await godAPI.listOrganizations()
-      setItems(Array.isArray(data) ? data : [])
+      const { data } = await godAPI.listOrganizations({ page })
+      if (data && data.results) {
+        setItems(data.results)
+        setPagination({
+          count: data.count,
+          totalPages: data.total_pages,
+          current: data.current_page
+        })
+      } else {
+        setItems(Array.isArray(data) ? data : [])
+      }
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load organizations'))
     } finally {
@@ -162,6 +173,13 @@ function ManageOrganizations() {
             </table>
 
             {items.length === 0 && <p className="py-3 text-sm text-slate-500">No organizations found.</p>}
+
+            <Pagination
+              count={pagination.count}
+              totalPages={pagination.totalPages}
+              currentPage={pagination.current}
+              onPageChange={(page) => loadData(page)}
+            />
           </div>
         )}
       </div>
