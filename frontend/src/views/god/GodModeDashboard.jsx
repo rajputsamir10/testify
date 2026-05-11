@@ -240,7 +240,7 @@ function GodModeDashboard() {
 
   const loadToggles = useCallback(async () => {
     const { data } = await godAPI.listGodModeToggles()
-    setToggles(Array.isArray(data) ? data : [])
+    setToggles(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const loadSettings = useCallback(async () => {
@@ -255,17 +255,17 @@ function GodModeDashboard() {
       limit: filters?.limit || 120,
     }
     const { data } = await godAPI.listGodModeLogs(payload)
-    setLogs(Array.isArray(data) ? data : [])
+    setLogs(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const loadBugReports = useCallback(async () => {
     const { data } = await godAPI.listGodModeBugReports()
-    setBugReports(Array.isArray(data) ? data : [])
+    setBugReports(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const loadOrganizations = useCallback(async () => {
     const { data } = await godAPI.listOrganizations()
-    setOrganizations(Array.isArray(data) ? data : [])
+    setOrganizations(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const loadPlanHistory = useCallback(async () => {
@@ -273,18 +273,18 @@ function GodModeDashboard() {
       godAPI.listPlanUpgrades(),
       godAPI.getPlanUpgradesSummary(),
     ])
-    setPlanChanges(Array.isArray(changesRes.data) ? changesRes.data : [])
+    setPlanChanges(Array.isArray(changesRes.data) ? changesRes.data : (changesRes.data?.results || []))
     setPlanSummary(summaryRes.data)
   }, [])
 
   const loadGodPlans = useCallback(async () => {
     const { data } = await godAPI.listGodModePlans()
-    setPlans(Array.isArray(data) ? data : [])
+    setPlans(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const loadEnterpriseRequests = useCallback(async () => {
     const { data } = await godAPI.listEnterpriseRequests()
-    setEnterpriseRequests(Array.isArray(data) ? data : [])
+    setEnterpriseRequests(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
   const bootstrap = useCallback(async () => {
@@ -557,8 +557,9 @@ function GodModeDashboard() {
       try {
         const { data } = await godAPI.listEnterpriseRequests()
         
+        const reqList = Array.isArray(data) ? data : (data?.results || [])
         // Check for new PAID requests to notify
-        data.forEach((newReq) => {
+        reqList.forEach((newReq) => {
           if (newReq.status !== 'PAID') return
           if (paidToastSeenRef.current.has(newReq.id)) return
           paidToastSeenRef.current.add(newReq.id)
@@ -573,7 +574,7 @@ function GodModeDashboard() {
           }
         })
 
-        setEnterpriseRequests(Array.isArray(data) ? data : [])
+        setEnterpriseRequests(reqList)
       } catch (err) {
         console.error('Enterprise poll failed', err)
       }

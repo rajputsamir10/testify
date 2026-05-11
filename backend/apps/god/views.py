@@ -213,7 +213,7 @@ class GodUserResetPasswordView(GodBaseAPIView):
         return Response({"detail": f"Password reset for {user.email}."}, status=status.HTTP_200_OK)
 
 
-class GodModeBaseAPIView(APIView):
+class GodModeBaseAPIView(GodBaseAPIView):
     permission_classes = [IsGodModeAuthorized]
 
 

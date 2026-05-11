@@ -113,7 +113,9 @@ function AdminDashboard() {
       setStats(statsData)
       setPlan(planData)
       setOrg(orgData)
-      setEnterpriseRequests(entReqs)
+      
+      const reqList = Array.isArray(entReqs) ? entReqs : (entReqs?.results || []);
+      setEnterpriseRequests(reqList)
       if (planData.plan === 'enterprise') {
         enterpriseToastShownRef.current = true
       }
@@ -166,7 +168,7 @@ function AdminDashboard() {
           adminAPI.getEnterpriseRequests()
         ])
         setPlan(planRes.data)
-        setEnterpriseRequests(entRes.data)
+        setEnterpriseRequests(Array.isArray(entRes.data) ? entRes.data : (entRes.data?.results || []))
         
         // Clean URL
         const url = new URL(window.location)
@@ -347,11 +349,12 @@ function AdminDashboard() {
     }
     const interval = setInterval(async () => {
       const { data: entData } = await adminAPI.getEnterpriseRequests();
-      setEnterpriseRequests(entData);
+      const reqList = Array.isArray(entData) ? entData : (entData?.results || []);
+      setEnterpriseRequests(reqList);
       
       // Sync active chat request status if open
       if (activeChatReq) {
-        const updated = entData.find(r => r.id === activeChatReq.id);
+        const updated = reqList.find(r => r.id === activeChatReq.id);
         if (updated && updated.status !== activeChatReq.status) {
           setActiveChatReq(updated);
         }
@@ -391,7 +394,7 @@ function AdminDashboard() {
         ]);
         
         setPlan(planRes.data);
-        setEnterpriseRequests(entRes.data);
+        setEnterpriseRequests(Array.isArray(entRes.data) ? entRes.data : (entRes.data?.results || []));
 
         if (planRes.data.plan === 'enterprise') {
           if (!enterpriseToastShownRef.current) {
