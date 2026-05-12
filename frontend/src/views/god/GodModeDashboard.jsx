@@ -7,6 +7,8 @@ import {
   Bell,
   Bug,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Database,
   Download,
   FileText,
@@ -108,6 +110,38 @@ function levelTone(level) {
   return 'info'
 }
 
+function PaginationControls({ currentPage, totalItems, itemsPerPage, onPageChange }) {
+  const totalPages = Math.ceil(totalItems / itemsPerPage)
+  
+  if (totalPages <= 1) return null
+  
+  return (
+    <div className="flex items-center justify-center gap-2 mt-4 pt-4 border-t border-slate-200">
+      <button
+        type="button"
+        disabled={currentPage === 1}
+        onClick={() => onPageChange(currentPage - 1)}
+        className="god-mode-btn p-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+        title="Previous page"
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <span className="text-sm font-medium text-slate-600">
+        Page {currentPage} of {totalPages}
+      </span>
+      <button
+        type="button"
+        disabled={currentPage === totalPages}
+        onClick={() => onPageChange(currentPage + 1)}
+        className="god-mode-btn p-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+        title="Next page"
+      >
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  )
+}
+
 function SectionPanel({ id, title, subtitle, icon, children, actions }) {
   const iconNode = icon ? createElement(icon, { size: 16 }) : null
 
@@ -167,6 +201,13 @@ function GodModeDashboard() {
   const [planDrafts, setPlanDrafts] = useState({})
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [enterpriseDrafts, setEnterpriseDrafts] = useState({})
+  
+  // Pagination state for each section
+  const [orgPage, setOrgPage] = useState(1)
+  const [planHistoryPage, setPlanHistoryPage] = useState(1)
+  const [logsPage, setLogsPage] = useState(1)
+  const [enterprisePage, setEnterprisePage] = useState(1)
+  const ITEMS_PER_PAGE = 10
   
   // Chat State
   const [activeChatReq, setActiveChatReq] = useState(null)
@@ -886,7 +927,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {organizations.map((org) => (
+                {organizations.slice((orgPage - 1) * ITEMS_PER_PAGE, orgPage * ITEMS_PER_PAGE).map((org) => (
                   <tr key={org.id}>
                     <td>{org.name}</td>
                     <td>{org.email}</td>
@@ -915,6 +956,12 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              currentPage={orgPage}
+              totalItems={organizations.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={setOrgPage}
+            />
           </div>
           </SectionPanel>
         )}
@@ -940,7 +987,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {planChanges.map((change) => (
+                {planChanges.slice((planHistoryPage - 1) * ITEMS_PER_PAGE, planHistoryPage * ITEMS_PER_PAGE).map((change) => (
                   <tr key={change.id}>
                     <td>{change.organization_name}</td>
                     <td>
@@ -954,6 +1001,12 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              currentPage={planHistoryPage}
+              totalItems={planChanges.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={setPlanHistoryPage}
+            />
           </div>
         </SectionPanel>
         )}
@@ -1532,7 +1585,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {logs.map((entry) => (
+                {logs.slice((logsPage - 1) * ITEMS_PER_PAGE, logsPage * ITEMS_PER_PAGE).map((entry) => (
                   <tr key={entry.id}>
                     <td>{formatDate(entry.created_at)}</td>
                     <td>{entry.module}</td>
@@ -1545,6 +1598,12 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
+            <PaginationControls
+              currentPage={logsPage}
+              totalItems={logs.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={setLogsPage}
+            />
           </div>
         </SectionPanel>
         )}
@@ -1836,7 +1895,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {enterpriseRequests.map((req) => (
+                {enterpriseRequests.slice((enterprisePage - 1) * ITEMS_PER_PAGE, enterprisePage * ITEMS_PER_PAGE).map((req) => (
                   <tr key={req.id}>
                     <td className="font-bold">{req.organization_name || req.organization}</td>
                     <td className="max-w-md whitespace-pre-wrap text-xs">{req.requirements}</td>
@@ -2052,6 +2111,12 @@ function GodModeDashboard() {
                 )}
               </tbody>
             </table>
+            <PaginationControls
+              currentPage={enterprisePage}
+              totalItems={enterpriseRequests.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={setEnterprisePage}
+            />
           </div>
         </SectionPanel>
         )}
