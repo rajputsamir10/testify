@@ -291,7 +291,7 @@ function StudentLogin() {
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password?role=student" className="text-sm font-semibold text-[#4a40e0] transition-colors hover:text-[#3d30d4]">
+              <Link href="/forgot-password" className="text-sm font-semibold text-[#4a40e0] transition-colors hover:text-[#3d30d4]">
                 Forgot Password?
               </Link>
 
