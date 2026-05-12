@@ -195,11 +195,14 @@ function GodModeDashboard() {
   const [notificationResult, setNotificationResult] = useState(null)
   const [bugReports, setBugReports] = useState([])
   const [organizations, setOrganizations] = useState([])
+  const [organizationsCount, setOrganizationsCount] = useState(0)
   const [planChanges, setPlanChanges] = useState([])
+  const [planChangesCount, setPlanChangesCount] = useState(0)
   const [planSummary, setPlanSummary] = useState(null)
   const [plans, setPlans] = useState([])
   const [planDrafts, setPlanDrafts] = useState({})
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
+  const [enterpriseRequestsCount, setEnterpriseRequestsCount] = useState(0)
   const [enterpriseDrafts, setEnterpriseDrafts] = useState({})
   
   // Pagination state for each section
@@ -304,29 +307,47 @@ function GodModeDashboard() {
     setBugReports(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
-  const loadOrganizations = useCallback(async () => {
-    const { data } = await godAPI.listOrganizations()
-    setOrganizations(Array.isArray(data) ? data : (data?.results || []))
-  }, [])
+  const loadOrganizations = useCallback(async (page = 1) => {
+    const { data } = await godAPI.listOrganizations({ page, limit: ITEMS_PER_PAGE })
+    if (data?.results) {
+      setOrganizations(data.results)
+      setOrganizationsCount(data.count || 0)
+    } else {
+      setOrganizations(Array.isArray(data) ? data : [])
+      setOrganizationsCount(Array.isArray(data) ? data.length : 0)
+    }
+  }, [ITEMS_PER_PAGE])
 
-  const loadPlanHistory = useCallback(async () => {
+  const loadPlanHistory = useCallback(async (page = 1) => {
     const [changesRes, summaryRes] = await Promise.all([
-      godAPI.listPlanUpgrades(),
+      godAPI.listPlanUpgrades({ page, limit: ITEMS_PER_PAGE }),
       godAPI.getPlanUpgradesSummary(),
     ])
-    setPlanChanges(Array.isArray(changesRes.data) ? changesRes.data : (changesRes.data?.results || []))
+    if (changesRes.data?.results) {
+      setPlanChanges(changesRes.data.results)
+      setPlanChangesCount(changesRes.data.count || 0)
+    } else {
+      setPlanChanges(Array.isArray(changesRes.data) ? changesRes.data : [])
+      setPlanChangesCount(Array.isArray(changesRes.data) ? changesRes.data.length : 0)
+    }
     setPlanSummary(summaryRes.data)
-  }, [])
+  }, [ITEMS_PER_PAGE])
 
   const loadGodPlans = useCallback(async () => {
     const { data } = await godAPI.listGodModePlans()
     setPlans(Array.isArray(data) ? data : (data?.results || []))
   }, [])
 
-  const loadEnterpriseRequests = useCallback(async () => {
-    const { data } = await godAPI.listEnterpriseRequests()
-    setEnterpriseRequests(Array.isArray(data) ? data : (data?.results || []))
-  }, [])
+  const loadEnterpriseRequests = useCallback(async (page = 1) => {
+    const { data } = await godAPI.listEnterpriseRequests({ page, limit: ITEMS_PER_PAGE })
+    if (data?.results) {
+      setEnterpriseRequests(data.results)
+      setEnterpriseRequestsCount(data.count || 0)
+    } else {
+      setEnterpriseRequests(Array.isArray(data) ? data : [])
+      setEnterpriseRequestsCount(Array.isArray(data) ? data.length : 0)
+    }
+  }, [ITEMS_PER_PAGE])
 
   const bootstrap = useCallback(async () => {
     setBootLoading(true)
@@ -338,10 +359,10 @@ function GodModeDashboard() {
         loadSettings(),
         loadLogs(logFilters),
         loadBugReports(),
-        loadOrganizations(),
-        loadPlanHistory(),
+        loadOrganizations(1),
+        loadPlanHistory(1),
         loadGodPlans(),
-        loadEnterpriseRequests(),
+        loadEnterpriseRequests(1),
       ])
     } catch (error) {
       const denied = handleApiFailure(error, 'Unable to initialize God Mode dashboard')
@@ -351,7 +372,7 @@ function GodModeDashboard() {
     } finally {
       setBootLoading(false)
     }
-  }, [handleApiFailure, loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
+  }, [handleApiFailure, loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters, loadOrganizations, loadPlanHistory, loadGodPlans, loadEnterpriseRequests])
 
   // Silent Background Refresh (No loading UI)
   const silentRefresh = useCallback(async () => {
@@ -362,15 +383,15 @@ function GodModeDashboard() {
         loadSettings(),
         loadLogs(logFilters),
         loadBugReports(),
-        loadOrganizations(),
-        loadPlanHistory(),
+        loadOrganizations(orgPage),
+        loadPlanHistory(planHistoryPage),
         loadGodPlans(),
-        loadEnterpriseRequests(),
+        loadEnterpriseRequests(enterprisePage),
       ])
     } catch (err) {
       console.error('Silent refresh failed', err)
     }
-  }, [loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters])
+  }, [loadBugReports, loadLogs, loadOverview, loadSettings, loadToggles, logFilters, loadOrganizations, orgPage, loadPlanHistory, planHistoryPage, loadGodPlans, loadEnterpriseRequests, enterprisePage])
 
   useEffect(() => {
     bootstrap()
@@ -746,7 +767,7 @@ function GodModeDashboard() {
       async () => {
         await godAPI.patchPlan(orgId, plan)
         toast.success(`Organization plan updated to ${plan}`)
-        await Promise.all([loadOrganizations(), loadPlanHistory(), loadOverview(), loadLogs(logFilters)])
+        await Promise.all([loadOrganizations(orgPage), loadPlanHistory(planHistoryPage), loadOverview(), loadLogs(logFilters)])
       },
       'Failed to update organization plan',
     )
@@ -785,7 +806,7 @@ function GodModeDashboard() {
       async () => {
         await godAPI.patchEnterpriseRequest(requestId, patch)
         toast.success(`Enterprise request updated`)
-        await loadEnterpriseRequests()
+        await loadEnterpriseRequests(enterprisePage)
       },
       'Failed to update enterprise request'
     )
@@ -793,6 +814,21 @@ function GodModeDashboard() {
 
   const updateEnterpriseRequestStatus = async (requestId, status, notes = '') => {
     await updateEnterpriseRequest(requestId, { status, admin_notes: notes })
+  }
+
+  const handleOrgPageChange = async (newPage) => {
+    setOrgPage(newPage)
+    await loadOrganizations(newPage)
+  }
+
+  const handlePlanHistoryPageChange = async (newPage) => {
+    setPlanHistoryPage(newPage)
+    await loadPlanHistory(newPage)
+  }
+
+  const handleEnterprisePageChange = async (newPage) => {
+    setEnterprisePage(newPage)
+    await loadEnterpriseRequests(newPage)
   }
 
   if (bootLoading) {
@@ -927,7 +963,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {organizations.slice((orgPage - 1) * ITEMS_PER_PAGE, orgPage * ITEMS_PER_PAGE).map((org) => (
+                {organizations.map((org) => (
                   <tr key={org.id}>
                     <td>{org.name}</td>
                     <td>{org.email}</td>
@@ -958,9 +994,9 @@ function GodModeDashboard() {
             </table>
             <PaginationControls
               currentPage={orgPage}
-              totalItems={organizations.length}
+              totalItems={organizationsCount}
               itemsPerPage={ITEMS_PER_PAGE}
-              onPageChange={setOrgPage}
+              onPageChange={handleOrgPageChange}
             />
           </div>
           </SectionPanel>
@@ -987,7 +1023,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {planChanges.slice((planHistoryPage - 1) * ITEMS_PER_PAGE, planHistoryPage * ITEMS_PER_PAGE).map((change) => (
+                {planChanges.map((change) => (
                   <tr key={change.id}>
                     <td>{change.organization_name}</td>
                     <td>
@@ -1003,9 +1039,9 @@ function GodModeDashboard() {
             </table>
             <PaginationControls
               currentPage={planHistoryPage}
-              totalItems={planChanges.length}
+              totalItems={planChangesCount}
               itemsPerPage={ITEMS_PER_PAGE}
-              onPageChange={setPlanHistoryPage}
+              onPageChange={handlePlanHistoryPageChange}
             />
           </div>
         </SectionPanel>
@@ -1585,7 +1621,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {logs.slice((logsPage - 1) * ITEMS_PER_PAGE, logsPage * ITEMS_PER_PAGE).map((entry) => (
+                {logs.map((entry) => (
                   <tr key={entry.id}>
                     <td>{formatDate(entry.created_at)}</td>
                     <td>{entry.module}</td>
@@ -1895,7 +1931,7 @@ function GodModeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {enterpriseRequests.slice((enterprisePage - 1) * ITEMS_PER_PAGE, enterprisePage * ITEMS_PER_PAGE).map((req) => (
+                {enterpriseRequests.map((req) => (
                   <tr key={req.id}>
                     <td className="font-bold">{req.organization_name || req.organization}</td>
                     <td className="max-w-md whitespace-pre-wrap text-xs">{req.requirements}</td>
@@ -2113,9 +2149,9 @@ function GodModeDashboard() {
             </table>
             <PaginationControls
               currentPage={enterprisePage}
-              totalItems={enterpriseRequests.length}
+              totalItems={enterpriseRequestsCount}
               itemsPerPage={ITEMS_PER_PAGE}
-              onPageChange={setEnterprisePage}
+              onPageChange={handleEnterprisePageChange}
             />
           </div>
         </SectionPanel>
