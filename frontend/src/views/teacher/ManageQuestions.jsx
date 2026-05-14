@@ -8,17 +8,26 @@ import { examAPI } from '../../api/examAPI'
 import QuestionBuilder from '../../components/questions/QuestionBuilder'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 
 function ManageQuestions() {
   const params = useParams()
   const id = params?.id
   const [examList, setExamList] = useState([])
+  const [examsCount, setExamsCount] = useState(0)
+  const [examsPage, setExamsPage] = useState(1)
   const [loading, setLoading] = useState(true)
 
-  const loadExams = useCallback(async () => {
-    const { data } = await examAPI.listTeacherExams()
-    setExamList(Array.isArray(data) ? data : [])
-  }, [])
+  const loadExams = useCallback(async (page = examsPage) => {
+    const { data } = await examAPI.listTeacherExams({ page })
+    if (data?.results) {
+      setExamList(data.results)
+      setExamsCount(data.count || 0)
+    } else {
+      setExamList(Array.isArray(data) ? data : [])
+      setExamsCount(Array.isArray(data) ? data.length : 0)
+    }
+  }, [examsPage])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -63,6 +72,15 @@ function ManageQuestions() {
             ))}
             {examList.length === 0 && <p className="text-sm text-slate-500">No exams available.</p>}
           </div>
+          <Pagination
+            count={examsCount}
+            totalPages={Math.ceil(examsCount / 10)}
+            currentPage={examsPage}
+            onPageChange={(p) => {
+              setExamsPage(p)
+              loadExams(p)
+            }}
+          />
         </div>
       )}
 

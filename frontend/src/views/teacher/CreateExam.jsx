@@ -7,6 +7,7 @@ import { examAPI } from '../../api/examAPI'
 import QuestionBuilder from '../../components/questions/QuestionBuilder'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 
 function toUtcISOString(localDateTimeValue) {
   if (!localDateTimeValue) {
@@ -38,6 +39,8 @@ function toLocalDateTimeInputValue(date) {
 function CreateExam() {
   const [loading, setLoading] = useState(true)
   const [exams, setExams] = useState([])
+  const [examsCount, setExamsCount] = useState(0)
+  const [examsPage, setExamsPage] = useState(1)
   const [departments, setDepartments] = useState([])
   const [courses, setCourses] = useState([])
   const [teacherProfile, setTeacherProfile] = useState(null)
@@ -81,11 +84,11 @@ function CreateExam() {
     [courses, selectedDepartment],
   )
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (page = examsPage) => {
     setLoading(true)
     try {
       const [{ data: examData }, { data: deptData }, { data: courseData }, { data: profileData }] = await Promise.all([
-        examAPI.listTeacherExams(),
+        examAPI.listTeacherExams({ page }),
         examAPI.listTeacherDepartments(),
         examAPI.listTeacherCourses(),
         examAPI.getTeacherProfile(),
@@ -93,7 +96,13 @@ function CreateExam() {
 
       const departmentRows = Array.isArray(deptData) ? deptData : []
       const courseRows = Array.isArray(courseData) ? courseData : []
-      setExams(Array.isArray(examData) ? examData : [])
+      if (examData?.results) {
+        setExams(examData.results)
+        setExamsCount(examData.count || 0)
+      } else {
+        setExams(Array.isArray(examData) ? examData : [])
+        setExamsCount(Array.isArray(examData) ? examData.length : 0)
+      }
       setDepartments(departmentRows)
       setCourses(courseRows)
       setTeacherProfile(profileData)
@@ -109,7 +118,7 @@ function CreateExam() {
     } finally {
       setLoading(false)
     }
-  }, [form])
+  }, [form, examsPage])
 
   useEffect(() => {
     loadData()
@@ -485,6 +494,16 @@ function CreateExam() {
             ))}
 
             {exams.length === 0 && <p className="text-sm text-slate-500">No exams found.</p>}
+            
+            <Pagination
+              count={examsCount}
+              totalPages={Math.ceil(examsCount / 10)}
+              currentPage={examsPage}
+              onPageChange={(p) => {
+                setExamsPage(p)
+                loadData(p)
+              }}
+            />
           </div>
         )}
       </div>

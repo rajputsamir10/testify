@@ -15,6 +15,7 @@ from apps.exams.serializers import (
 )
 from apps.questions.serializers import QuestionSerializer
 from utils.permissions import IsTeacher, IsAdminOrTeacher
+from utils.pagination import StandardResultsSetPagination
 
 
 class TeacherDepartmentsView(APIView):
@@ -61,6 +62,11 @@ class TeacherExamListCreateView(APIView):
 
     def get(self, request):
         exams = services.list_exams(request.user)
+        paginator = StandardResultsSetPagination()
+        page = paginator.paginate_queryset(exams, request)
+        if page is not None:
+            serializer = ExamSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
         return Response(ExamSerializer(exams, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):

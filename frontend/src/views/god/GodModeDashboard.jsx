@@ -29,6 +29,7 @@ import { godAPI } from '../../api/godAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 import './GodModeDashboard.css'
 
 const SECTION_LINKS = [
@@ -110,37 +111,7 @@ function levelTone(level) {
   return 'info'
 }
 
-function PaginationControls({ currentPage, totalItems, itemsPerPage, onPageChange }) {
-  const totalPages = Math.ceil(totalItems / itemsPerPage)
-  
-  if (totalPages <= 1) return null
-  
-  return (
-    <div className="flex items-center justify-center gap-2 mt-4 pt-4 border-t border-slate-200">
-      <button
-        type="button"
-        disabled={currentPage === 1}
-        onClick={() => onPageChange(currentPage - 1)}
-        className="god-mode-btn p-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
-        title="Previous page"
-      >
-        <ChevronLeft size={16} />
-      </button>
-      <span className="text-sm font-medium text-slate-600">
-        Page {currentPage} of {totalPages}
-      </span>
-      <button
-        type="button"
-        disabled={currentPage === totalPages}
-        onClick={() => onPageChange(currentPage + 1)}
-        className="god-mode-btn p-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
-        title="Next page"
-      >
-        <ChevronRight size={16} />
-      </button>
-    </div>
-  )
-}
+// Pagination component is now imported from '../../components/Pagination'
 
 function SectionPanel({ id, title, subtitle, icon, children, actions }) {
   const iconNode = icon ? createElement(icon, { size: 16 }) : null
@@ -186,6 +157,7 @@ function GodModeDashboard() {
   const [overview, setOverview] = useState(null)
   const [toggles, setToggles] = useState([])
   const [logs, setLogs] = useState([])
+  const [logsCount, setLogsCount] = useState(0)
   const [apiReport, setApiReport] = useState(null)
   const [databaseReport, setDatabaseReport] = useState(null)
   const [stressResult, setStressResult] = useState(null)
@@ -292,15 +264,17 @@ function GodModeDashboard() {
     hydrateSettings(data)
   }, [hydrateSettings])
 
-  const loadLogs = useCallback(async (filters) => {
+  const loadLogs = useCallback(async (filters, page = logsPage) => {
     const payload = {
       module: filters?.module || undefined,
       level: filters?.level || undefined,
-      limit: filters?.limit || 120,
+      page,
+      page_size: ITEMS_PER_PAGE,
     }
     const { data } = await godAPI.listGodModeLogs(payload)
     setLogs(Array.isArray(data) ? data : (data?.results || []))
-  }, [])
+    setLogsCount(data?.count || (Array.isArray(data) ? data.length : 0))
+  }, [logsPage, ITEMS_PER_PAGE])
 
   const loadBugReports = useCallback(async () => {
     const { data } = await godAPI.listGodModeBugReports()
@@ -992,10 +966,10 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
-            <PaginationControls
+            <Pagination
               currentPage={orgPage}
-              totalItems={organizationsCount}
-              itemsPerPage={ITEMS_PER_PAGE}
+              count={organizationsCount}
+              totalPages={Math.ceil(organizationsCount / ITEMS_PER_PAGE)}
               onPageChange={handleOrgPageChange}
             />
           </div>
@@ -1037,10 +1011,10 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
-            <PaginationControls
+            <Pagination
               currentPage={planHistoryPage}
-              totalItems={planChangesCount}
-              itemsPerPage={ITEMS_PER_PAGE}
+              count={planChangesCount}
+              totalPages={Math.ceil(planChangesCount / ITEMS_PER_PAGE)}
               onPageChange={handlePlanHistoryPageChange}
             />
           </div>
@@ -1634,11 +1608,14 @@ function GodModeDashboard() {
                 ))}
               </tbody>
             </table>
-            <PaginationControls
+            <Pagination
               currentPage={logsPage}
-              totalItems={logs.length}
-              itemsPerPage={ITEMS_PER_PAGE}
-              onPageChange={setLogsPage}
+              count={logsCount}
+              totalPages={Math.ceil(logsCount / ITEMS_PER_PAGE)}
+              onPageChange={(p) => {
+                setLogsPage(p)
+                loadLogs(logFilters, p)
+              }}
             />
           </div>
         </SectionPanel>
@@ -2147,10 +2124,10 @@ function GodModeDashboard() {
                 )}
               </tbody>
             </table>
-            <PaginationControls
+            <Pagination
               currentPage={enterprisePage}
-              totalItems={enterpriseRequestsCount}
-              itemsPerPage={ITEMS_PER_PAGE}
+              count={enterpriseRequestsCount}
+              totalPages={Math.ceil(enterpriseRequestsCount / ITEMS_PER_PAGE)}
               onPageChange={handleEnterprisePageChange}
             />
           </div>

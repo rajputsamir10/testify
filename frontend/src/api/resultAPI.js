@@ -1,7 +1,7 @@
 import api from './axios'
 
 export const resultAPI = {
-  listResults: () => api.get('/student/results/'),
+  listResults: (params = {}) => api.get('/student/results/', { params }),
   getResult: (id) => api.get(`/student/results/${id}/`),
   getReview: (id) => api.get(`/student/results/${id}/review/`),
   downloadResult: (id, format) =>

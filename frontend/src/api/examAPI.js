@@ -11,14 +11,14 @@ export const examAPI = {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),
 
-  listTeacherExams: () => api.get('/teacher/exams/'),
+  listTeacherExams: (params = {}) => api.get('/teacher/exams/', { params }),
   createTeacherExam: (payload) => api.post('/teacher/exams/', payload),
   updateTeacherExam: (id, payload) => api.put(`/teacher/exams/${id}/`, payload),
   deleteTeacherExam: (id) => api.delete(`/teacher/exams/${id}/`),
   publishTeacherExam: (id) => api.post(`/teacher/exams/${id}/publish/`),
   publishTeacherResults: (id) => api.post(`/teacher/exams/${id}/publish-results/`),
 
-  listExamQuestions: (id) => api.get(`/teacher/exams/${id}/questions/`),
+  listExamQuestions: (id, params = {}) => api.get(`/teacher/exams/${id}/questions/`, { params }),
   createQuestion: (payload) => api.post('/teacher/questions/', payload),
   updateQuestion: (id, payload) => api.put(`/teacher/questions/${id}/`, payload),
   deleteQuestion: (id) => api.delete(`/teacher/questions/${id}/`),

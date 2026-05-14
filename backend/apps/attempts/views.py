@@ -19,6 +19,7 @@ from apps.attempts.serializers import (
 )
 from apps.questions.serializers import MCQOptionSerializer
 from utils.permissions import IsStudent, SameOrganization
+from utils.pagination import StandardResultsSetPagination
 
 
 class StudentProfileView(APIView):
@@ -130,6 +131,11 @@ class StudentResultsView(APIView):
 
     def get(self, request):
         results = services.list_results(request.user)
+        paginator = StandardResultsSetPagination()
+        page = paginator.paginate_queryset(results, request)
+        if page is not None:
+            serializer = StudentResultSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
         return Response(StudentResultSerializer(results, many=True).data, status=status.HTTP_200_OK)
 
 

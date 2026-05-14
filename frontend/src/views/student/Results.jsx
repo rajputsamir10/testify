@@ -5,17 +5,26 @@ import { toast } from 'react-toastify'
 import { resultAPI } from '../../api/resultAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
+import Pagination from '../../components/Pagination'
 
 function Results() {
   const [loading, setLoading] = useState(true)
   const [results, setResults] = useState([])
+  const [resultsCount, setResultsCount] = useState(0)
+  const [resultsPage, setResultsPage] = useState(1)
   const [selectedReview, setSelectedReview] = useState(null)
 
-  const loadData = async () => {
+  const loadData = async (page = resultsPage) => {
     setLoading(true)
     try {
-      const { data } = await resultAPI.listResults()
-      setResults(Array.isArray(data) ? data : [])
+      const { data } = await resultAPI.listResults({ page })
+      if (data?.results) {
+        setResults(data.results)
+        setResultsCount(data.count || 0)
+      } else {
+        setResults(Array.isArray(data) ? data : [])
+        setResultsCount(Array.isArray(data) ? data.length : 0)
+      }
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to load results'))
     } finally {
@@ -122,6 +131,15 @@ function Results() {
 
           {results.length === 0 && <p className="py-3 text-sm text-slate-500">No published results yet.</p>}
         </div>
+        <Pagination
+          count={resultsCount}
+          totalPages={Math.ceil(resultsCount / 10)}
+          currentPage={resultsPage}
+          onPageChange={(p) => {
+            setResultsPage(p)
+            loadData(p)
+          }}
+        />
       </div>
 
       {selectedReview && (
