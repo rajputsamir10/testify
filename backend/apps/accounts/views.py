@@ -437,7 +437,9 @@ class CheckEmailView(APIView):
         email = request.data.get("email", "").strip().lower()
         if not email:
             return Response({"error": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
-            
-        # We consider any existing email to be registered
-        exists = CustomUser.objects.filter(email=email).exists()
-        return Response({"exists": exists}, status=status.HTTP_200_OK)
+
+        user = CustomUser.objects.filter(email=email).first()
+        if not user:
+            return Response({"exists": False, "is_active": False}, status=status.HTTP_200_OK)
+
+        return Response({"exists": True, "is_active": user.is_active}, status=status.HTTP_200_OK)

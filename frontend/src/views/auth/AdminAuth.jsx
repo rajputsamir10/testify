@@ -130,18 +130,30 @@ function AdminAuth() {
       if (normalizedEmail && normalizedEmail.includes('@')) {
         try {
           const { data } = await authAPI.checkEmail({ email: normalizedEmail })
-          if (data.exists) {
-            setEmailExistsError('This email is already registered')
+          if (data.exists && data.is_active) {
+            // Active account — block signup entirely
+            setEmailExistsError('This email is already registered. Please login instead.')
+            setEmailInactiveWarning(false)
+            setOtpSent(false)
+            setOtpVerified(false)
+          } else if (data.exists && !data.is_active) {
+            // Account exists but deactivated/blocked by admin — hard block
+            setEmailExistsError('This account has been deactivated. Please contact support.')
+            setEmailInactiveWarning(false)
             setOtpSent(false)
             setOtpVerified(false)
           } else {
+            // Fresh email — clear all states
             setEmailExistsError('')
+            setEmailInactiveWarning(false)
           }
         } catch (e) {
           setEmailExistsError('')
+          setEmailInactiveWarning(false)
         }
       } else {
         setEmailExistsError('')
+        setEmailInactiveWarning(false)
       }
     }, 500)
 
@@ -490,6 +502,7 @@ function AdminAuth() {
                       placeholder="Enter your email"
                       icon={Badge}
                     />
+
                     <button
                       type="button"
                       onClick={onSendSignupOtp}
