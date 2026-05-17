@@ -220,9 +220,14 @@ def request_admin_signup_otp(email: str) -> str:
     if not normalized_email:
         raise ValidationError({"email": "Email is required."})
 
-    if CustomUser.objects.filter(email__iexact=normalized_email).exists():
-        logger.info("Admin signup OTP requested for existing email: %s", normalized_email)
-        return normalized_email
+    existing_user = CustomUser.objects.filter(email__iexact=normalized_email).first()
+    if existing_user:
+        if existing_user.is_active:
+            logger.info("Admin signup OTP blocked — active account exists: %s", normalized_email)
+            raise ValidationError({"email": "This email is already registered. Please login instead."})
+        else:
+            logger.info("Admin signup OTP blocked — deactivated account: %s", normalized_email)
+            raise ValidationError({"email": "This account has been deactivated. Please contact support."})
 
     otp = f"{secrets.randbelow(1000000):06d}"
     cache.set(
