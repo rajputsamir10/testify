@@ -18,3 +18,4 @@ qrcode>=7.4.2
 cloudinary>=1.36.0
 django-cloudinary-storage>=0.3.0
 django-csp>=3.8
+resend>=2.1.0

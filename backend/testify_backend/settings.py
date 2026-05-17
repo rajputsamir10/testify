@@ -270,7 +270,7 @@ if DEBUG:
             CORS_ALLOWED_ORIGINS.append(origin)
 
 # Email
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = "utils.email_backend.ResendEmailBackend"
 EMAIL_HOST = env("EMAIL_HOST", default="smtp.resend.com")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
