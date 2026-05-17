@@ -12,6 +12,7 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts import services
+from apps.accounts.models import CustomUser
 from apps.accounts.serializers import (
     AdminLoginSerializer,
     AdminSignupSerializer,
@@ -428,3 +429,15 @@ class CustomTokenRefreshView(TokenRefreshView):
             serializer.validated_data.get("refresh"),
         )
         return response
+
+class CheckEmailView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get("email", "").strip().lower()
+        if not email:
+            return Response({"error": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        # We consider any existing email to be registered
+        exists = CustomUser.objects.filter(email=email).exists()
+        return Response({"exists": exists}, status=status.HTTP_200_OK)

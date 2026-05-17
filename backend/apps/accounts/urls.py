@@ -19,9 +19,11 @@ from apps.accounts.views import (
     VerifyAndActivate2FAView,
     Disable2FAView,
     Verify2FALoginView,
+    CheckEmailView,
 )
 
 urlpatterns = [
+    path("check-email/", CheckEmailView.as_view()),
     path("admin/signup/request-otp/", AdminSignupOTPRequestView.as_view()),
     path("admin/signup/verify-otp/", AdminSignupOTPVerifyView.as_view()),
     path("admin/signup/", AdminSignupView.as_view()),

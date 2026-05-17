@@ -99,6 +99,7 @@ function AdminAuth() {
   const [otpVerified, setOtpVerified] = useState(false)
   const [otpBusy, setOtpBusy] = useState(false)
   const [otpResendSeconds, setOtpResendSeconds] = useState(0)
+  const [emailExistsError, setEmailExistsError] = useState('')
   const previousSignupEmailRef = useRef('')
 
   // 2FA States
@@ -123,6 +124,28 @@ function AdminAuth() {
       signupForm.setValue('otp', '')
     }
     previousSignupEmailRef.current = normalizedEmail
+
+    // Real-time email validation
+    const checkTimer = setTimeout(async () => {
+      if (normalizedEmail && normalizedEmail.includes('@')) {
+        try {
+          const { data } = await authAPI.checkEmail({ email: normalizedEmail })
+          if (data.exists) {
+            setEmailExistsError('This email is already registered')
+            setOtpSent(false)
+            setOtpVerified(false)
+          } else {
+            setEmailExistsError('')
+          }
+        } catch (e) {
+          setEmailExistsError('')
+        }
+      } else {
+        setEmailExistsError('')
+      }
+    }, 500)
+
+    return () => clearTimeout(checkTimer)
   }, [signupEmail, signupForm])
 
   useEffect(() => {
@@ -154,6 +177,11 @@ function AdminAuth() {
     const email = signupForm.getValues('email')
     if (!email) {
       toast.error('Please enter admin email first')
+      return
+    }
+
+    if (emailExistsError) {
+      toast.error('This email is already registered')
       return
     }
 
@@ -458,14 +486,14 @@ function AdminAuth() {
                       type="email"
                       register={signupForm.register}
                       name="email"
-                      error={signupForm.formState.errors.email}
+                      error={emailExistsError ? { message: emailExistsError } : signupForm.formState.errors.email}
                       placeholder="Enter your email"
                       icon={Badge}
                     />
                     <button
                       type="button"
                       onClick={onSendSignupOtp}
-                      disabled={otpBusy || !signupEmail || otpResendSeconds > 0}
+                      disabled={otpBusy || !signupEmail || otpResendSeconds > 0 || !!emailExistsError}
                       className="w-full rounded-xl border border-[#4a40e0]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-[#ecf1ff] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {otpResendSeconds > 0

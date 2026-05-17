@@ -2,6 +2,7 @@ import api from './axios'
 import { getDeviceFingerprint } from '../utils/security'
 
 export const authAPI = {
+  checkEmail: (payload) => api.post('/auth/check-email/', payload),
   requestAdminSignupOtp: (payload) => api.post('/auth/admin/signup/request-otp/', payload),
   verifyAdminSignupOtp: (payload) => api.post('/auth/admin/signup/verify-otp/', payload),
   adminSignup: (payload) => api.post('/auth/admin/signup/', payload),
