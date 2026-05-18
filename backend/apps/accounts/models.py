@@ -154,3 +154,27 @@ class OTPCode(models.Model):
         from django.utils import timezone
 
         return not self.is_used and self.attempts < 3 and timezone.now() < self.expires_at
+
+
+class AdminSignupVerification(models.Model):
+    """
+    Stores admin signup OTP and verified state in the database so it works
+    reliably across multiple Gunicorn workers (unlike in-memory LocMemCache).
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(unique=True)
+    otp_code = models.CharField(max_length=6, blank=True, default="")
+    is_verified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        state = "verified" if self.is_verified else "pending"
+        return f"AdminSignupVerification({self.email}, {state})"
+
+    def is_otp_valid(self):
+        from django.utils import timezone
+        return not self.is_verified and timezone.now() < self.expires_at

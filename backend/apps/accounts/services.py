@@ -13,7 +13,7 @@ from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.accounts.models import CustomUser, OTPCode
+from apps.accounts.models import CustomUser, OTPCode, AdminSignupVerification
 from apps.departments.models import Course, Department
 from apps.notifications.models import Notification
 from apps.organizations.models import Organization
@@ -52,12 +52,19 @@ def _admin_signup_verified_cache_key(email: str) -> str:
 
 
 def _is_admin_signup_verified(email: str) -> bool:
-    return bool(cache.get(_admin_signup_verified_cache_key(email)))
+    """Check DB instead of cache — works across all Gunicorn workers."""
+    record = AdminSignupVerification.objects.filter(
+        email=_normalized_email(email),
+        is_verified=True,
+    ).first()
+    if not record:
+        return False
+    from django.utils import timezone
+    return timezone.now() < record.expires_at
 
 
 def _clear_admin_signup_verification(email: str):
-    cache.delete(_admin_signup_otp_cache_key(email))
-    cache.delete(_admin_signup_verified_cache_key(email))
+    AdminSignupVerification.objects.filter(email=_normalized_email(email)).delete()
 
 
 def _lock_user(user: CustomUser):
@@ -230,12 +237,16 @@ def request_admin_signup_otp(email: str) -> str:
             raise ValidationError({"email": "This account has been deactivated. Please contact support."})
 
     otp = f"{secrets.randbelow(1000000):06d}"
-    cache.set(
-        _admin_signup_otp_cache_key(normalized_email),
-        otp,
-        timeout=ADMIN_SIGNUP_OTP_MINUTES * 60,
+
+    # Upsert the DB record — replace any previous attempt for this email
+    AdminSignupVerification.objects.update_or_create(
+        email=normalized_email,
+        defaults={
+            "otp_code": otp,
+            "is_verified": False,
+            "expires_at": timezone.now() + timedelta(minutes=ADMIN_SIGNUP_OTP_MINUTES),
+        },
     )
-    cache.delete(_admin_signup_verified_cache_key(normalized_email))
 
     send_platform_email(
         normalized_email,
@@ -254,19 +265,18 @@ def verify_admin_signup_otp(email: str, submitted_code: str):
     if not normalized_email:
         raise ValidationError({"email": "Email is required."})
 
-    cached_code = cache.get(_admin_signup_otp_cache_key(normalized_email))
-    if not cached_code:
+    record = AdminSignupVerification.objects.filter(email=normalized_email).first()
+    if not record or not record.is_otp_valid():
         raise ValidationError({"detail": "Invalid or expired verification code."})
 
-    if str(submitted_code or "").strip() != str(cached_code):
+    if str(submitted_code or "").strip() != str(record.otp_code):
         raise ValidationError({"detail": "Invalid or expired verification code."})
 
-    cache.set(
-        _admin_signup_verified_cache_key(normalized_email),
-        True,
-        timeout=ADMIN_SIGNUP_OTP_MINUTES * 60,
-    )
-    cache.delete(_admin_signup_otp_cache_key(normalized_email))
+    # Mark as verified in the database — visible to all workers
+    record.is_verified = True
+    record.otp_code = ""  # Clear the OTP now it's used
+    record.expires_at = timezone.now() + timedelta(minutes=ADMIN_SIGNUP_OTP_MINUTES)
+    record.save(update_fields=["is_verified", "otp_code", "expires_at"])
 
 
 def admin_signup(data: dict) -> dict:
