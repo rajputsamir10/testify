@@ -26,8 +26,21 @@ function EvaluateAnswers() {
     const run = async () => {
       setLoading(true)
       try {
-        const { data } = await examAPI.listTeacherExams()
-        const allExams = Array.isArray(data) ? data : []
+        // Collect all exams across pages for the dropdown
+        let allExams = []
+        let page = 1
+        while (true) {
+          const { data } = await examAPI.listTeacherExams({ page })
+          if (data?.results) {
+            allExams = [...allExams, ...data.results]
+            if (!data.next) break   // no more pages
+            page += 1
+          } else {
+            // Fallback: plain array (non-paginated response)
+            allExams = Array.isArray(data) ? data : []
+            break
+          }
+        }
         setExams(allExams)
         if (allExams.length > 0) {
           setSelectedExam(allExams[0].id)
