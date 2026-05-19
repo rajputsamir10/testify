@@ -41,29 +41,21 @@ function ExamDisclaimer() {
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState(new Date())
 
-  // Automatically check if camera permission is already granted
   useEffect(() => {
     const checkPermission = async () => {
       try {
         const result = await navigator.permissions.query({ name: 'camera' })
         if (result.state === 'granted') {
-          setCameraPermissionStatus('granted')
+          setCameraActive(true)
         }
-        
-        // Listen for changes (if the user clicks 'Allow' or 'Deny' in the browser bar)
+        // Live-update if the user grants/denies in the browser bar
         result.onchange = () => {
-          if (result.state === 'granted') {
-            setCameraPermissionStatus('granted')
-          } else {
-            setCameraPermissionStatus('idle')
-          }
+          setCameraActive(result.state === 'granted')
         }
-      } catch (err) {
-        // Some browsers don't support permissions.query for camera
-        console.warn('Permissions API not supported for camera check', err)
+      } catch {
+        // Fallback — some browsers don't support permissions.query for camera
       }
     }
-    
     void checkPermission()
   }, [])
 
@@ -78,20 +70,6 @@ function ExamDisclaimer() {
       toast.error('Camera access denied. Please enable it in your browser settings.')
     }
   }
-
-  useEffect(() => {
-    const checkPermission = async () => {
-      try {
-        const result = await navigator.permissions.query({ name: 'camera' })
-        if (result.state === 'granted') {
-          setCameraActive(true)
-        }
-      } catch {
-        // Fallback
-      }
-    }
-    void checkPermission()
-  }, [])
 
   useEffect(() => {
     const loadExam = async () => {
