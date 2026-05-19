@@ -114,7 +114,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
     // ── Camera + model init ─────────────────────────────────────────────
     const initialize = async () => {
-      await new Promise((r) => setTimeout(r, 500))
+      // Wait longer on re-entry — browser needs time to fully release
+      // the previous camera track before the hardware can be re-acquired.
+      await new Promise((r) => setTimeout(r, 1200))
+      if (!mountedRef.current) return
 
       try {
         // Front-facing camera (selfie cam on mobile)
@@ -127,7 +130,6 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         })
         if (!mountedRef.current) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
-        setPreviewStream(stream)
 
         const video = document.createElement('video')
         video.autoplay = true
@@ -152,7 +154,14 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         })
         await video.play().catch(() => {})
         if (!mountedRef.current) return
+
+        // Extra frame settle — ensures the camera hardware has produced
+        // real pixel data (not a black frame) before we show the preview.
+        await new Promise((r) => setTimeout(r, 300))
+        if (!mountedRef.current) return
+
         setCameraStatus('active')
+        setPreviewStream(stream)
 
         // Load model from self-hosted /models/ (no CDN dependency)
         const modelReady = await ensureModelLoaded()

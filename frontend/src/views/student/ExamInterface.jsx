@@ -117,18 +117,16 @@ function ExamInterface() {
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
   const { cameraStatus, violationCount: cameraViolations, previewStream } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
+  // Use a ref callback so srcObject is attached the instant the DOM node mounts,
+  // avoiding the race where useEffect runs before the <video> element exists.
   const previewVideoRef = useRef(null)
-  const violationCount = Math.max(violations, cameraViolations)
-
-  useEffect(() => {
-    const video = previewVideoRef.current
-    if (!video) return
-    if (!previewStream) {
-      video.srcObject = null
-      return
+  const setPreviewVideoRef = useCallback((node) => {
+    previewVideoRef.current = node
+    if (!node) return
+    if (previewStream) {
+      node.srcObject = previewStream
+      void node.play().catch(() => {})
     }
-    video.srcObject = previewStream
-    void video.play().catch(() => {})
   }, [previewStream])
 
   useEffect(() => {
@@ -423,11 +421,12 @@ function ExamInterface() {
       {previewStream && (
         <div className="fixed bottom-5 right-5 z-30 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-lg">
           <video
-            ref={previewVideoRef}
+            ref={setPreviewVideoRef}
             className="h-28 w-40 object-cover"
             muted
             playsInline
             autoPlay
+            onCanPlay={(e) => void e.target.play().catch(() => {})}
           />
         </div>
       )}
