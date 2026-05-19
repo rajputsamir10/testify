@@ -129,6 +129,8 @@ function ExamInterface() {
     }
   }, [previewStream])
 
+  const violationCount = Math.max(violations, cameraViolations)
+
   useEffect(() => {
     if (!fullscreenSupported) {
       setIsFullScreenActive(true)
