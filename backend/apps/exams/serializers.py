@@ -75,6 +75,7 @@ class TeacherAnswerSerializer(serializers.ModelSerializer):
     question_type = serializers.CharField(source="question.question_type", read_only=True)
     coding_language = serializers.CharField(source="question.coding_language", read_only=True, allow_null=True)
     max_marks = serializers.DecimalField(source="question.marks", max_digits=6, decimal_places=2, read_only=True)
+    selected_option_text = serializers.CharField(source="selected_option.option_text", read_only=True)
 
     class Meta:
         model = Answer
@@ -86,6 +87,7 @@ class TeacherAnswerSerializer(serializers.ModelSerializer):
             "question_type",
             "coding_language",
             "selected_option",
+            "selected_option_text",
             "text_answer",
             "code_answer",
             "execution_result",

@@ -2,6 +2,7 @@ import Script from 'next/script'
 import '../index.css'
 import 'react-toastify/dist/ReactToastify.css'
 import Providers from './providers'
+import MobilePopup from '@/components/MobilePopup'
 
 export const metadata = {
   title: 'Testify',
@@ -14,6 +15,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen">
         <Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="beforeInteractive" />
         <Providers>{children}</Providers>
+        <MobilePopup />
       </body>
     </html>
   )
