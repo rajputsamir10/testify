@@ -539,7 +539,8 @@ def get_user_me(user: CustomUser) -> CustomUser:
 
 
 def list_admin_users(current_user: CustomUser):
-    queryset = CustomUser.objects.exclude(role="god").select_related(
+    god_emails = CustomUser.objects.filter(role="god").values_list("email", flat=True)
+    queryset = CustomUser.objects.exclude(role="god").exclude(email__in=god_emails).select_related(
         "organization", "department", "course"
     )
     if current_user.role != "god":

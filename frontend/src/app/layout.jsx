@@ -2,7 +2,7 @@ import Script from 'next/script'
 import '../index.css'
 import 'react-toastify/dist/ReactToastify.css'
 import Providers from './providers'
-import MobilePopup from '@/components/MobilePopup'
+import MobilePopup from '../components/MobilePopup'
 
 export const metadata = {
   title: 'Testify',
