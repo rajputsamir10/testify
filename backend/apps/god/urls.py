@@ -38,9 +38,13 @@ from apps.god.views import (
     GodModeEnterpriseRequestListView,
     AdminEnterpriseRequestCreateView,
     EnterpriseRequestMessageView,
+    SystemStatusView,
+    GodModeMaintenancePatchView,
 )
 
 urlpatterns = [
+    path("public/status/", SystemStatusView.as_view()),
+    path("god-mode/maintenance/", GodModeMaintenancePatchView.as_view()),
     path("stats/", GodStatsView.as_view()),
     path("organizations/", GodOrganizationListCreateView.as_view()),
     path("organizations/<uuid:org_id>/", GodOrganizationDetailView.as_view()),

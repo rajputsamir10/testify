@@ -850,3 +850,39 @@ class EnterpriseRequestMessageView(APIView):
         except EnterpriseRequest.DoesNotExist:
             return Response({"error": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
 
+
+class SystemStatusView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        from apps.god.models import GodModeSetting
+        maintenance_setting = GodModeSetting.objects.filter(key="maintenance_mode").first()
+        is_maintenance = False
+        message = "System is down for maintenance."
+        if maintenance_setting and isinstance(maintenance_setting.value, dict):
+            is_maintenance = maintenance_setting.value.get("enabled", False)
+            message = maintenance_setting.value.get("message", message)
+        
+        return Response({
+            "maintenance_mode": is_maintenance,
+            "message": message
+        }, status=status.HTTP_200_OK)
+
+
+class GodModeMaintenancePatchView(GodModeBaseAPIView):
+    permission_classes = [IsGodModeAuthorized]
+
+    def patch(self, request):
+        from apps.god.models import GodModeSetting
+        enabled = request.data.get("enabled", False)
+        message = request.data.get("message", "System is down for maintenance.")
+        
+        setting, _ = GodModeSetting.objects.get_or_create(key="maintenance_mode")
+        setting.value = {"enabled": enabled, "message": message}
+        setting.updated_by = request.user
+        setting.save()
+
+        return Response({
+            "maintenance_mode": enabled,
+            "message": message
+        }, status=status.HTTP_200_OK)
