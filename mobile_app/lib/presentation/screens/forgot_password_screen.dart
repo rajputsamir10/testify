@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -24,11 +25,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.lock_reset, size: 64, color: Color(0xFF1A73E8)),
+              const Icon(Icons.lock_reset, size: 64, color: AppColors.primary),
               const SizedBox(height: 24),
               const Text('Reset your password', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              const Text('Enter your Email, Roll Number, or Teacher ID to receive a verification code.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
+              const Text('Enter your Email, Roll Number, or Teacher ID to receive a verification code.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryText)),
               const SizedBox(height: 32),
               TextField(
                 controller: _identifierController,
@@ -58,7 +59,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A73E8),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),

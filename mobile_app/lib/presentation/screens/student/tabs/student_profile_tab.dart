@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/auth_provider.dart';
@@ -18,7 +19,7 @@ class StudentProfileTab extends ConsumerWidget {
           const SizedBox(height: 24),
           const CircleAvatar(
             radius: 50,
-            backgroundColor: Color(0xFF1A73E8),
+            backgroundColor: AppColors.primary,
             child: Icon(Icons.person, size: 50, color: Colors.white),
           ),
           const SizedBox(height: 16),
@@ -29,16 +30,16 @@ class StudentProfileTab extends ConsumerWidget {
                 children: [
                   Text(profile['full_name'] ?? 'Student', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  Text(profile['email'] ?? 'No email provided', style: const TextStyle(fontSize: 16, color: Colors.grey)),
+                  Text(profile['email'] ?? 'No email provided', style: const TextStyle(fontSize: 16, color: AppColors.secondaryText)),
                   const SizedBox(height: 4),
-                  Text('Roll No: ${profile['roll_number'] ?? 'N/A'}', style: const TextStyle(fontSize: 16, color: Colors.grey)),
+                  Text('Roll No: ${profile['roll_number'] ?? 'N/A'}', style: const TextStyle(fontSize: 16, color: AppColors.secondaryText)),
                   const SizedBox(height: 4),
-                  Text('${profile['department_name'] ?? 'N/A'} • ${profile['course_name'] ?? 'N/A'} • Batch: ${profile['batch_year'] ?? 'N/A'}', style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                  Text('${profile['department_name'] ?? 'N/A'} • ${profile['course_name'] ?? 'N/A'} • Batch: ${profile['batch_year'] ?? 'N/A'}', style: const TextStyle(fontSize: 14, color: AppColors.secondaryText)),
                 ],
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, stack) => Text('Error loading profile: $err', style: const TextStyle(color: Colors.red)),
+            error: (err, stack) => Text('Error loading profile: $err', style: const TextStyle(color: AppColors.error)),
           ),
           
           const SizedBox(height: 48),
@@ -54,8 +55,8 @@ class StudentProfileTab extends ConsumerWidget {
           const Divider(),
           
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Logout', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            leading: const Icon(Icons.logout, color: AppColors.error),
+            title: const Text('Logout', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
             onTap: () {
               ref.read(authProvider.notifier).logout();
             },

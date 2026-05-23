@@ -150,11 +150,11 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
 
         {paymentSessionId ? (
           <div className="flex flex-col items-center py-12">
-            <Loader2 className="h-12 w-12 animate-spin text-[#4a40e0] mb-4" />
+            <Loader2 className="h-12 w-12 animate-spin text-[#170C79] mb-4" />
             <p className="text-slate-600 font-medium">Please complete the payment in the secure overlay...</p>
             <button 
               onClick={() => { setPaymentSessionId(null); setIsUpgrading(false); }}
-              className="mt-6 text-sm font-semibold text-[#4a40e0] hover:underline"
+              className="mt-6 text-sm font-semibold text-[#170C79] hover:underline"
             >
               ← Back to plans
             </button>
@@ -169,7 +169,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                 value={requirements}
                 onChange={(e) => setRequirements(e.target.value)}
                 placeholder="Example: We need support for 5000 students, custom exam branding, and dedicated account manager..."
-                className="w-full min-h-[200px] rounded-2xl border-2 border-slate-200 p-4 text-slate-900 focus:border-[#4a40e0] focus:ring-4 focus:ring-[#4a40e0]/10 transition-all outline-none"
+                className="w-full min-h-[200px] rounded-2xl border-2 border-slate-200 p-4 text-slate-900 focus:border-[#170C79] focus:ring-4 focus:ring-[#170C79]/10 transition-all outline-none"
                 required
               />
             </div>
@@ -183,7 +183,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="your-email@institution.com"
-                className="w-full rounded-2xl border-2 border-slate-200 p-4 text-slate-900 focus:border-[#4a40e0] focus:ring-4 focus:ring-[#4a40e0]/10 transition-all outline-none"
+                className="w-full rounded-2xl border-2 border-slate-200 p-4 text-slate-900 focus:border-[#170C79] focus:ring-4 focus:ring-[#170C79]/10 transition-all outline-none"
               />
               <p className="text-xs text-slate-500">We'll use your account email if left blank.</p>
             </div>
@@ -199,7 +199,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
               <button
                 type="submit"
                 disabled={isSubmittingRequirements}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-8 py-3 font-semibold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-xl disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-8 py-3 font-semibold text-white shadow-lg shadow-[#170C79]/20 transition hover:shadow-xl disabled:opacity-50"
               >
                 {isSubmittingRequirements ? (
                   <>
@@ -220,7 +220,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
             <div className="grid gap-6 md:grid-cols-2">
               {isLoadingPlans ? (
                 <div className="col-span-full flex h-64 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#4a40e0]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#170C79]" />
                 </div>
               ) : (
                 plans.map((plan) => (
@@ -229,14 +229,14 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                     onClick={() => setSelectedPlan(plan.name.toLowerCase())}
                     className={`relative flex flex-col cursor-pointer overflow-hidden rounded-2xl border-2 p-8 transition-all h-full min-h-[450px] ${
                       selectedPlan === plan.name.toLowerCase()
-                        ? 'border-[#4a40e0] bg-indigo-50/30 ring-2 ring-[#4a40e0]/20'
+                        ? 'border-[#170C79] bg-indigo-50/30 ring-2 ring-[#170C79]/20'
                         : plan.is_featured
                           ? 'border-indigo-200 bg-white shadow-md'
                           : 'border-slate-200 bg-white hover:border-slate-300 shadow-sm'
                     }`}
                   >
                     {plan.is_featured && (
-                      <div className="absolute right-0 top-0 rounded-bl-xl bg-[#4a40e0] px-4 py-1.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                      <div className="absolute right-0 top-0 rounded-bl-xl bg-[#170C79] px-4 py-1.5 text-[10px] font-bold text-white uppercase tracking-wider">
                         Recommended
                       </div>
                     )}
@@ -244,7 +244,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                     <div className="flex justify-between items-start mb-4">
                       <h3 className="text-3xl font-black text-slate-900 capitalize">{plan.name}</h3>
                       {selectedPlan === plan.name.toLowerCase() && (
-                        <CheckCircle2 className="h-7 w-7 text-[#4a40e0]" />
+                        <CheckCircle2 className="h-7 w-7 text-[#170C79]" />
                       )}
                     </div>
 
@@ -275,7 +275,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
                       <ul className="space-y-4">
                         {plan.features.map((feature) => (
                           <li key={feature} className="flex items-start gap-3 text-sm text-slate-700">
-                            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#4a40e0]" />
+                            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#170C79]" />
                             <span className="leading-snug">{feature}</span>
                           </li>
                         ))}
@@ -296,7 +296,7 @@ function PlanUpgradeModal({ isOpen, onClose, currentPlan, onUpgradeSuccess }) {
               <button
                 onClick={handleUpgrade}
                 disabled={!selectedPlan || isUpgrading}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-6 py-3 font-semibold text-white disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-6 py-3 font-semibold text-white disabled:opacity-50"
               >
                 {isUpgrading ? (
                   <>

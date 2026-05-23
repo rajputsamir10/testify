@@ -57,13 +57,13 @@ const loginSchema = z.object({
 function Input({ label, type = 'text', register, name, error, placeholder, icon: Icon }) {
   return (
     <label className="block space-y-2">
-      <span className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">{label}</span>
+      <span className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">{label}</span>
       <div className="group relative">
-        {Icon ? <Icon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" /> : null}
+        {Icon ? <Icon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" /> : null}
         <input
           type={type}
           placeholder={placeholder}
-          className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-sm text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+          className="auth-input w-full rounded-xl border-none bg-[#8ACBD0] py-4 pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-[#475569] transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
           {...register(name)}
         />
       </div>
@@ -295,16 +295,16 @@ function AdminAuth() {
   }
 
   return (
-    <div className="auth-page min-h-screen bg-[#f4f6ff] font-body text-[#242f41]">
+    <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A]">
       <div className="flex min-h-screen flex-col lg:flex-row">
-        <section className="relative flex items-center justify-center overflow-hidden bg-[#4a40e0] p-8 text-white lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
+        <section className="relative flex items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
           <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
           <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
 
           <div className="relative z-10 w-full max-w-xl">
             <div className="mb-16 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-lg">
-                <GraduationCap className="h-7 w-7 text-[#4a40e0]" />
+                <GraduationCap className="h-7 w-7 text-[#170C79]" />
               </div>
               <span className="font-headline text-3xl font-extrabold tracking-tight">Testify</span>
             </div>
@@ -322,7 +322,7 @@ function AdminAuth() {
 
             <div className="mt-16 grid gap-6">
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#4a40e0]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -332,7 +332,7 @@ function AdminAuth() {
               </div>
 
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#4a40e0]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
                   <Activity className="h-5 w-5" />
                 </div>
                 <div>
@@ -342,7 +342,7 @@ function AdminAuth() {
               </div>
 
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#4a40e0]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
                   <UserCog className="h-5 w-5" />
                 </div>
                 <div>
@@ -356,20 +356,20 @@ function AdminAuth() {
 
         <main
           className={[
-            'auth-panel flex flex-col items-center bg-[#f4f6ff] p-8 lg:min-h-screen lg:w-1/2 lg:p-16',
+            'auth-panel flex flex-col items-center bg-[#8ACBD0] p-8 lg:min-h-screen lg:w-1/2 lg:p-16',
             tab === 'signup' ? 'lg:justify-start lg:overflow-visible' : 'lg:justify-center lg:overflow-visible',
           ].join(' ')}
         >
           <div className="mb-8 flex w-full justify-end lg:hidden">
-            <span className="font-headline text-xl font-extrabold text-[#4a40e0]">Testify</span>
+            <span className="font-headline text-xl font-extrabold text-[#170C79]">Testify</span>
           </div>
 
           <div className="w-full max-w-md">
             <div className="mb-10">
-              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#242f41]">
+              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A]">
                 {requires2FA ? 'Two-Factor Auth' : 'Admin Portal'}
               </h1>
-              <p className="font-medium text-[#515c70]">
+              <p className="font-medium text-[#475569]">
                 {requires2FA ? 'Enter the code from your authenticator app.' : 'Please authenticate to access the cockpit.'}
               </p>
             </div>
@@ -377,13 +377,13 @@ function AdminAuth() {
             {requires2FA ? (
               <form className="space-y-6" onSubmit={onVerify2FA}>
                 <div className="space-y-2">
-                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#515c70]">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">
                     Verification Code
                   </label>
                   <div className="group relative">
-                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a2adc4] transition-colors group-focus-within:text-[#4a40e0]" />
+                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
                     <input
-                      className="auth-input w-full rounded-xl border-none bg-[#ecf1ff] py-4 pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] placeholder:text-[#a2adc4] transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                      className="auth-input w-full rounded-xl border-none bg-[#8ACBD0] py-4 pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] placeholder:text-[#475569] transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
                       placeholder="000000"
                       maxLength={6}
                       value={twoFactorToken}
@@ -395,7 +395,7 @@ function AdminAuth() {
                 <button
                   type="submit"
                   disabled={verifying2FA || twoFactorToken.length < 6}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] disabled:opacity-50"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] disabled:opacity-50"
                 >
                   {verifying2FA ? (
                     <>
@@ -413,19 +413,19 @@ function AdminAuth() {
                 <button
                   type="button"
                   onClick={() => setRequires2FA(false)}
-                  className="w-full text-center text-sm font-bold text-[#6c778c] hover:text-[#4a40e0]"
+                  className="w-full text-center text-sm font-bold text-[#475569] hover:text-[#170C79]"
                 >
                   Back to Login
                 </button>
               </form>
             ) : (
               <>
-                <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-[#d7deef] bg-[#ecf1ff] p-1">
+                <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-[#8ACBD0] bg-[#8ACBD0] p-1">
                   <button
                     type="button"
                     className={[
                       'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                      tab === 'login' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
+                      tab === 'login' ? 'bg-white text-[#0F172A] shadow' : 'text-[#475569]',
                     ].join(' ')}
                     onClick={() => setTab('login')}
                   >
@@ -435,7 +435,7 @@ function AdminAuth() {
                     type="button"
                     className={[
                       'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                      tab === 'signup' ? 'bg-white text-[#242f41] shadow' : 'text-[#6c778c]',
+                      tab === 'signup' ? 'bg-white text-[#0F172A] shadow' : 'text-[#475569]',
                     ].join(' ')}
                     onClick={() => setTab('signup')}
                   >
@@ -468,7 +468,7 @@ function AdminAuth() {
                     <button
                       type="submit"
                       disabled={loginForm.formState.isSubmitting}
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 active:scale-[0.98]"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 active:scale-[0.98]"
                     >
                       {loginForm.formState.isSubmitting ? (
                         <>
@@ -507,7 +507,7 @@ function AdminAuth() {
                       type="button"
                       onClick={onSendSignupOtp}
                       disabled={otpBusy || !signupEmail || otpResendSeconds > 0 || !!emailExistsError}
-                      className="w-full rounded-xl border border-[#4a40e0]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-[#ecf1ff] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-xl border border-[#170C79]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#170C79] transition-colors hover:bg-[#8ACBD0] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {otpResendSeconds > 0
                         ? `Resend Verification Code (${otpResendSeconds}s)`
@@ -530,7 +530,7 @@ function AdminAuth() {
                           type="button"
                           onClick={onVerifySignupOtp}
                           disabled={otpBusy || otpVerified}
-                          className="w-full rounded-xl border border-[#4a40e0]/25 bg-[#ecf1ff] px-4 py-2.5 text-sm font-bold text-[#4a40e0] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                          className="w-full rounded-xl border border-[#170C79]/25 bg-[#8ACBD0] px-4 py-2.5 text-sm font-bold text-[#170C79] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {otpVerified ? 'Email Verified' : 'Verify Code'}
                         </button>
@@ -576,7 +576,7 @@ function AdminAuth() {
                     <button
                       type="submit"
                       disabled={disableSignupSubmit || signupForm.formState.isSubmitting}
-                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4a40e0] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#4a40e0]/20 transition-all hover:bg-[#3d30d4] hover:shadow-[#4a40e0]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {signupForm.formState.isSubmitting ? (
                         <>
@@ -596,17 +596,17 @@ function AdminAuth() {
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password" className="text-sm font-semibold text-[#4a40e0] transition-colors hover:text-[#3d30d4]">
+              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] transition-colors hover:text-[#11085c]">
                 Forgot Password?
               </Link>
               <div className="flex gap-4">
-                <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#6c778c] transition-colors hover:text-[#242f41]">
+                <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]">
                   <CircleHelp className="h-4 w-4" />
                   Need Help?
                 </button>
                 <button
                   type="button"
-                  className="flex items-center gap-1 text-sm font-semibold text-[#6c778c] transition-colors hover:text-[#242f41]"
+                  className="flex items-center gap-1 text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]"
                   onClick={() => router.push('/login-selection')}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -615,24 +615,24 @@ function AdminAuth() {
               </div>
             </div>
 
-            <div className="auth-support-card mt-12 flex items-center gap-4 rounded-xl border border-[#a2adc4]/20 bg-[#ecf1ff] p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#4a40e0]/10">
-                <ShieldCheck className="h-5 w-5 text-[#4a40e0]" />
+            <div className="auth-support-card mt-12 flex items-center gap-4 rounded-xl border border-[#475569]/20 bg-[#8ACBD0] p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#170C79]/10">
+                <ShieldCheck className="h-5 w-5 text-[#170C79]" />
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#242f41]">Secure Access</h3>
-                <p className="mt-0.5 text-[11px] text-[#515c70]">Admin sessions are monitored for security and compliance.</p>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">Secure Access</h3>
+                <p className="mt-0.5 text-[11px] text-[#475569]">Admin sessions are monitored for security and compliance.</p>
               </div>
             </div>
           </div>
 
           <div className="mt-auto w-full max-w-md pt-16">
-            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#a2adc4] sm:flex-row">
+            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] sm:flex-row">
               <span>© 2026Testify Rajput's Project</span>
               <div className="flex gap-4">
-                <button type="button" className="transition-colors hover:text-[#4a40e0]">Privacy</button>
-                <button type="button" className="transition-colors hover:text-[#4a40e0]">Terms</button>
-                <button type="button" className="transition-colors hover:text-[#4a40e0]">Status</button>
+                <button type="button" className="transition-colors hover:text-[#170C79]">Privacy</button>
+                <button type="button" className="transition-colors hover:text-[#170C79]">Terms</button>
+                <button type="button" className="transition-colors hover:text-[#170C79]">Status</button>
               </div>
             </div>
           </div>

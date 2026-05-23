@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/teacher_repository.dart';
@@ -28,7 +29,7 @@ class _StudentEvaluationScreenState extends ConsumerState<StudentEvaluationScree
     final answersAsync = ref.watch(attemptAnswersProvider(widget.attemptId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Evaluate Answers'), backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('Evaluate Answers'), backgroundColor: AppColors.primary, foregroundColor: Colors.white),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(attemptAnswersProvider(widget.attemptId)),
         child: answersAsync.when(
@@ -62,12 +63,12 @@ class _StudentEvaluationScreenState extends ConsumerState<StudentEvaluationScree
                         Text('Q${index + 1}: ${answer['question_text']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 8),
                         if (answer['question_type'] == 'mcq' && answer['selected_option'] != null)
-                          Text('Selected Option: ${answer['selected_option_text'] ?? answer['selected_option']}', style: const TextStyle(color: Colors.blueGrey))
+                          Text('Selected Option: ${answer['selected_option_text'] ?? answer['selected_option']}', style: const TextStyle(color: AppColors.secondaryText))
                         else if (answer['question_type'] == 'subjective')
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: AppColors.secondaryUi, borderRadius: BorderRadius.circular(4)),
                             child: Text(answer['text_answer'] ?? answer['code_answer'] ?? 'No Answer Provided'),
                           ),
                         const SizedBox(height: 16),
@@ -75,7 +76,7 @@ class _StudentEvaluationScreenState extends ConsumerState<StudentEvaluationScree
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Auto-Graded (MCQ)', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                              const Text('Auto-Graded (MCQ)', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold)),
                               Text('${answer['marks_awarded']} / $maxMarks Marks', style: const TextStyle(fontWeight: FontWeight.bold)),
                             ],
                           )
@@ -94,7 +95,7 @@ class _StudentEvaluationScreenState extends ConsumerState<StudentEvaluationScree
                               ),
                               const SizedBox(width: 16),
                               ElevatedButton(
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+                                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                                 onPressed: _isSaving ? null : () async {
                                   final marksText = _scoreControllers[answer['id'].toString()]?.text;
                                   if (marksText == null || marksText.isEmpty) return;

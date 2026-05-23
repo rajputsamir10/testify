@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/student_provider.dart';
@@ -34,7 +35,7 @@ class StudentExamsTab extends ConsumerWidget {
                           title: Text(exam['title'] ?? 'Exam'),
                           subtitle: Text('Duration: ${exam['duration_minutes']} mins'),
                           trailing: ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                             onPressed: () {
                               Navigator.push(context, MaterialPageRoute(builder: (context) => StudentExamScreen(examId: exam['id'].toString())));
                             },
@@ -45,7 +46,7 @@ class StudentExamsTab extends ConsumerWidget {
                     },
                   ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, stack) => Text('Error loading exams: $err', style: const TextStyle(color: Colors.red)),
+            error: (err, stack) => Text('Error loading exams: $err', style: const TextStyle(color: AppColors.error)),
           ),
         ],
       ),

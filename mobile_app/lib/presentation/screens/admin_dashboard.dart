@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/admin_provider.dart';
@@ -23,10 +24,10 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     super.initState();
     _paymentService.onVerify = (orderId) {
       ref.read(paymentProvider.notifier).verifyPayment(orderId);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment Successful! Plan Activated.'), backgroundColor: Colors.green));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment Successful! Plan Activated.'), backgroundColor: AppColors.success));
     };
     _paymentService.onError = (error) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Payment Failed: ${error.getMessage() ?? 'Unknown error'}'), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Payment Failed: ${error.getMessage() ?? 'Unknown error'}'), backgroundColor: AppColors.error));
     };
   }
 
@@ -35,7 +36,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Organization Admin'),
-        backgroundColor: const Color(0xFF1A73E8),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
@@ -65,7 +66,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        selectedItemColor: const Color(0xFF1A73E8),
+        selectedItemColor: AppColors.primary,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.domain), label: 'Departments'),
           BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Users'),
@@ -124,11 +125,11 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Icon(icon, size: 32, color: const Color(0xFF1A73E8)),
+            Icon(icon, size: 32, color: AppColors.primary),
             const SizedBox(height: 8),
             Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(title, style: const TextStyle(color: Colors.grey)),
+            Text(title, style: const TextStyle(color: AppColors.secondaryText)),
           ],
         ),
       ),
@@ -186,13 +187,13 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                 TextButton(onPressed: () async {
                                   await ref.read(adminRepositoryProvider).deleteDepartment(dept['id'].toString());
                                   if (ctx.mounted) Navigator.pop(ctx, true);
-                                }, style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Delete')),
+                                }, style: TextButton.styleFrom(foregroundColor: AppColors.error), child: const Text('Delete')),
                               ],
                             ));
                             if (result == true) ref.invalidate(adminDepartmentsProvider);
                           },
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          label: const Text('Delete', style: TextStyle(color: Colors.red)),
+                          icon: const Icon(Icons.delete, color: AppColors.error),
+                          label: const Text('Delete', style: TextStyle(color: AppColors.error)),
                         ),
                         TextButton.icon(
                           onPressed: () async {
@@ -227,11 +228,11 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           itemBuilder: (context, index) {
             final user = list[index];
             return ListTile(
-              leading: CircleAvatar(backgroundColor: const Color(0xFF1A73E8), child: Text(user['role']?.substring(0, 1).toUpperCase() ?? 'U', style: const TextStyle(color: Colors.white))),
+              leading: CircleAvatar(backgroundColor: AppColors.primary, child: Text(user['role']?.substring(0, 1).toUpperCase() ?? 'U', style: const TextStyle(color: Colors.white))),
               title: Text(user['email'] ?? 'No Email'),
               subtitle: Text(user['role'] ?? 'Unknown Role'),
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                icon: const Icon(Icons.delete_outline, color: AppColors.error),
                 onPressed: () async {
                   final result = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
                     title: const Text('Delete User?'),
@@ -241,7 +242,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                       TextButton(onPressed: () async {
                         await ref.read(adminRepositoryProvider).deleteUser(user['id'].toString());
                         if (ctx.mounted) Navigator.pop(ctx, true);
-                      }, style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Delete')),
+                      }, style: TextButton.styleFrom(foregroundColor: AppColors.error), child: const Text('Delete')),
                     ],
                   ));
                   if (result == true) ref.invalidate(adminUsersProvider);
@@ -279,21 +280,21 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               margin: const EdgeInsets.fromLTRB(16, 24, 16, 8),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A73E8).withOpacity(0.1),
+                color: AppColors.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF1A73E8).withOpacity(0.5)),
+                border: Border.all(color: AppColors.primary.withOpacity(0.5)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.star, color: Color(0xFF1A73E8), size: 32),
+                  const Icon(Icons.star, color: AppColors.primary, size: 32),
                   const SizedBox(width: 16),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Current Plan', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-                      Text((planName == 'null' ? 'Free' : planName).toString().toUpperCase(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1A73E8))),
+                      const Text('Current Plan', style: TextStyle(color: AppColors.secondaryText, fontWeight: FontWeight.bold)),
+                      Text((planName == 'null' ? 'Free' : planName).toString().toUpperCase(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary)),
                       if (expiryText.isNotEmpty)
-                        Text(expiryText, style: const TextStyle(fontSize: 12, color: Colors.red)),
+                        Text(expiryText, style: const TextStyle(fontSize: 12, color: AppColors.error)),
                     ],
                   ),
                 ],
@@ -309,7 +310,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0),
-          child: Text('Swipe to compare available plans for your organization.', style: TextStyle(color: Colors.grey)),
+          child: Text('Swipe to compare available plans for your organization.', style: TextStyle(color: AppColors.secondaryText)),
         ),
         const SizedBox(height: 16),
         Expanded(
@@ -335,7 +336,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                  return const Center(
                    child: Padding(
                      padding: EdgeInsets.all(32.0),
-                     child: Text('You are on the highest tier.\nContact support for modifications.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 16)),
+                     child: Text('You are on the highest tier.\nContact support for modifications.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryText, fontSize: 16)),
                    )
                  );
               }
@@ -368,9 +369,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                     decoration: BoxDecoration(
-                      color: isEnterprise ? Colors.grey.shade900 : Colors.white,
+                      color: isEnterprise ? AppColors.primaryText : Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: isFeatured ? Border.all(color: const Color(0xFF1A73E8), width: 2) : null,
+                      border: isFeatured ? Border.all(color: AppColors.primary, width: 2) : null,
                       boxShadow: [
                         BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4)),
                       ],
@@ -390,14 +391,14 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                   margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1A73E8).withOpacity(0.1),
+                                    color: AppColors.primary.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: const Text('RECOMMENDED', style: TextStyle(color: Color(0xFF1A73E8), fontSize: 12, fontWeight: FontWeight.bold)),
+                                  child: const Text('RECOMMENDED', style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold)),
                                 ),
                               Text(
                                 (plan['name'] ?? '').toUpperCase(),
-                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isEnterprise ? Colors.white : Colors.black87),
+                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isEnterprise ? Colors.white : AppColors.primaryText),
                               ),
                               const SizedBox(height: 8),
                               Row(
@@ -405,16 +406,16 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                 children: [
                                   Text(
                                     isEnterprise ? 'Custom' : '₹${plan['price_inr']}',
-                                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: isEnterprise ? Colors.amber : const Color(0xFF1A73E8)),
+                                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: isEnterprise ? AppColors.warning : AppColors.primary),
                                   ),
                                   if (!isEnterprise) ...[
                                     const SizedBox(width: 4),
-                                    Text('/ ${plan['period_type']}', style: TextStyle(fontSize: 16, color: isEnterprise ? Colors.grey : Colors.grey.shade600)),
+                                    Text('/ ${plan['period_type']}', style: TextStyle(fontSize: 16, color: isEnterprise ? AppColors.secondaryText : AppColors.secondaryText)),
                                   ]
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Text(plan['description'] ?? '', style: TextStyle(color: isEnterprise ? Colors.grey.shade300 : Colors.grey.shade700)),
+                              Text(plan['description'] ?? '', style: TextStyle(color: isEnterprise ? AppColors.secondaryText.shade300 : AppColors.secondaryText.shade700)),
                               const SizedBox(height: 24),
                               Expanded(
                                 child: ListView.builder(
@@ -424,9 +425,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                       padding: const EdgeInsets.only(bottom: 12.0),
                                       child: Row(
                                         children: [
-                                          Icon(Icons.check_circle, color: isEnterprise ? Colors.amber : Colors.green, size: 20),
+                                          Icon(Icons.check_circle, color: isEnterprise ? AppColors.warning : AppColors.success, size: 20),
                                           const SizedBox(width: 12),
-                                          Expanded(child: Text(plan['features'][i].toString(), style: TextStyle(color: isEnterprise ? Colors.white : Colors.black87))),
+                                          Expanded(child: Text(plan['features'][i].toString(), style: TextStyle(color: isEnterprise ? Colors.white : AppColors.primaryText))),
                                         ],
                                       ),
                                     );
@@ -438,7 +439,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                 width: double.infinity,
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: isEnterprise ? Colors.amber : const Color(0xFF1A73E8),
+                                    backgroundColor: isEnterprise ? AppColors.warning : AppColors.primary,
                                     foregroundColor: isEnterprise ? Colors.black : Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 16),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -492,7 +493,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
             onPressed: () async {
               if (reqController.text.isEmpty || emailController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all fields')));

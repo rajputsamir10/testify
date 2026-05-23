@@ -15,7 +15,7 @@ function StudentLayout({ children }) {
   return (
     <AppShell
       roleLabel="student"
-      accentClass="bg-gradient-to-br from-[#4a40e0] to-[#702ae1]"
+      accentClass="bg-gradient-to-br from-[#170C79] to-[#56B6C6]"
       brandSubtitle="Digital Curator"
       searchPlaceholder="Search exams, results, or modules..."
       links={links}

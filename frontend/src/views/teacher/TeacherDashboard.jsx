@@ -21,9 +21,9 @@ function StatCard({ title, value, badge, icon, orbClass, iconClass, dotClass = '
         </div>
         <span className="teacher-dashboard-badge">{badge}</span>
       </div>
-      <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">{title}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">{title}</p>
       <div className="mt-1.5 flex items-end gap-2">
-        <p className="font-heading text-4xl font-black text-[#242f41]">{value}</p>
+        <p className="font-heading text-4xl font-black text-[#0F172A]">{value}</p>
         <span className={`mb-3 h-2 w-2 rounded-full ${dotClass}`} />
       </div>
     </div>
@@ -72,17 +72,17 @@ function TeacherDashboard() {
           value={exams.length}
           badge="Library"
           icon={ClipboardCheck}
-          orbClass="bg-[#4a40e0]/5"
-          iconClass="bg-indigo-50 text-[#4a40e0] group-hover:bg-[#4a40e0] group-hover:text-white"
+          orbClass="bg-[#170C79]/5"
+          iconClass="bg-indigo-50 text-[#170C79] group-hover:bg-[#170C79] group-hover:text-white"
         />
         <StatCard
           title="Published Exams"
           value={exams.filter((exam) => exam.is_published).length}
           badge="Live"
           icon={FileText}
-          orbClass="bg-[#702ae1]/5"
-          iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
-          dotClass="bg-[#702ae1]"
+          orbClass="bg-[#56B6C6]/5"
+          iconClass="bg-purple-50 text-[#56B6C6] group-hover:bg-[#56B6C6] group-hover:text-white"
+          dotClass="bg-[#56B6C6]"
         />
         <StatCard
           title="Top Student Records"
@@ -97,17 +97,17 @@ function TeacherDashboard() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
-          <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+          <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">Recent exams</h2>
-              <Link href="/teacher/create-exam" className="text-sm font-semibold text-[#4a40e0] hover:underline">
+              <Link href="/teacher/create-exam" className="text-sm font-semibold text-[#170C79] hover:underline">
                 Create exam
               </Link>
             </div>
             <div className="space-y-2">
               {exams.slice(0, 5).map((exam) => (
-                <div key={exam.id} className="rounded-xl border border-slate-200 p-3 transition-all hover:border-[#4a40e0]/35 hover:bg-white/80">
+                <div key={exam.id} className="rounded-xl border border-slate-200 p-3 transition-all hover:border-[#170C79]/35 hover:bg-white/80">
                   <p className="font-semibold text-slate-800">{exam.title}</p>
                   <p className="text-xs text-slate-500">{exam.department_name || 'Department'}</p>
                   <div className="mt-2 flex gap-2">
@@ -129,7 +129,7 @@ function TeacherDashboard() {
               {performance.map((row) => (
                 <div
                   key={row.student_id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition-all hover:border-[#4a40e0]/35 hover:bg-white/80"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 p-3 transition-all hover:border-[#170C79]/35 hover:bg-white/80"
                 >
                   <p className="text-sm font-semibold text-slate-800">{row.student__full_name || 'Student'}</p>
                   <p className="text-sm text-slate-600">Avg {Number(row.avg_percentage || 0).toFixed(2)}%</p>

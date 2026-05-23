@@ -121,19 +121,19 @@ function Landing() {
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
         <nav className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-slate-900">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4a40e0] to-[#702ae1] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white">
               <BarChart3 className="h-5 w-5" />
             </div>
             <span>Testify</span>
           </div>
           <div className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
-            <a href="#features" className="transition hover:text-[#4a40e0]">Features</a>
-            <a href="#pricing" className="transition hover:text-[#4a40e0]">Pricing</a>
-            <a href="#how-it-works" className="transition hover:text-[#4a40e0]">How it works</a>
+            <a href="#features" className="transition hover:text-[#170C79]">Features</a>
+            <a href="#pricing" className="transition hover:text-[#170C79]">Pricing</a>
+            <a href="#how-it-works" className="transition hover:text-[#170C79]">How it works</a>
           </div>
           <Link
             href="/login-selection"
-            className="rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#4a40e0]/20 transition hover:shadow-lg hover:shadow-[#4a40e0]/30"
+            className="rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#170C79]/20 transition hover:shadow-lg hover:shadow-[#170C79]/30"
           >
             Login
           </Link>
@@ -142,18 +142,18 @@ function Landing() {
 
       <main>
         <section className="relative overflow-hidden px-6 py-28">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#4a40e0]/5 blur-3xl" />
-          <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[#702ae1]/5 blur-3xl" />
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#170C79]/5 blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[#56B6C6]/5 blur-3xl" />
 
           <div className="mx-auto grid w-full max-w-7xl items-center gap-16 lg:grid-cols-2">
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79]">
                 <Sparkles className="h-3 w-3" />
                 Redefining Digital Assessments
               </div>
               
               <h1 className="mt-8 text-5xl font-black leading-tight md:text-6xl lg:text-7xl">
-                Secure Exams, <span className="bg-gradient-to-r from-[#4a40e0] to-[#702ae1] bg-clip-text text-transparent">Made Simple</span>
+                Secure Exams, <span className="bg-gradient-to-r from-[#170C79] to-[#56B6C6] bg-clip-text text-transparent">Made Simple</span>
               </h1>
               
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
@@ -163,13 +163,13 @@ function Landing() {
               <div className="mt-10 flex flex-wrap gap-3">
                 <Link
                   href="/login-selection"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-8 py-4 text-base font-bold text-white shadow-lg shadow-[#4a40e0]/25 transition hover:shadow-xl hover:shadow-[#4a40e0]/40"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-8 py-4 text-base font-bold text-white shadow-lg shadow-[#170C79]/25 transition hover:shadow-xl hover:shadow-[#170C79]/40"
                 >
                   Get Started <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-900 transition hover:border-[#4a40e0] hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-900 transition hover:border-[#170C79] hover:bg-slate-50"
                 >
                   <GraduationCap className="h-5 w-5" />
                   Sign In
@@ -179,7 +179,7 @@ function Landing() {
 
             <div className="relative z-10">
               <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl transition-all duration-500 hover:-translate-y-2">
-                <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+                <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10 space-y-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Exam Dashboard</p>
@@ -192,7 +192,7 @@ function Landing() {
                   
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#4a40e0]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#170C79]">
                         <BookOpenCheck className="h-4 w-4" />
                       </div>
                       <div className="flex-1">
@@ -209,7 +209,7 @@ function Landing() {
                       </div>
                       <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                         <p className="text-xs font-semibold text-slate-600">Success Rate</p>
-                        <p className="mt-1 text-2xl font-black text-[#4a40e0]">87%</p>
+                        <p className="mt-1 text-2xl font-black text-[#170C79]">87%</p>
                       </div>
                     </div>
                   </div>
@@ -222,7 +222,7 @@ function Landing() {
         <section id="features" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
             <div className="mb-16 text-center">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79]">
                 <ShieldCheck className="h-3 w-3" />
                 Key Features
               </div>
@@ -233,8 +233,8 @@ function Landing() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {featureCards.map((card) => {
                 const colorMap = {
-                  indigo: { bg: 'bg-indigo-50', icon: 'text-[#4a40e0]', orb: 'bg-indigo-500/5' },
-                  purple: { bg: 'bg-purple-50', icon: 'text-[#702ae1]', orb: 'bg-purple-500/5' },
+                  indigo: { bg: 'bg-indigo-50', icon: 'text-[#170C79]', orb: 'bg-indigo-500/5' },
+                  purple: { bg: 'bg-purple-50', icon: 'text-[#56B6C6]', orb: 'bg-purple-500/5' },
                   blue: { bg: 'bg-blue-50', icon: 'text-blue-600', orb: 'bg-blue-500/5' },
                   emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-600', orb: 'bg-emerald-500/5' },
                 }
@@ -258,7 +258,7 @@ function Landing() {
         <section id="how-it-works" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
             <div className="mb-16 text-center">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79]">
                 <Zap className="h-3 w-3" />
                 Quick Start
               </div>
@@ -270,7 +270,7 @@ function Landing() {
               <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                 <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-indigo-500/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4a40e0]">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#170C79]">
                     <Building2 className="h-6 w-6" />
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">1. Create Organization</h3>
@@ -281,7 +281,7 @@ function Landing() {
               <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                 <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-purple-500/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-[#702ae1]">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-[#56B6C6]">
                     <Layers className="h-6 w-6" />
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">2. Build Exams</h3>
@@ -306,7 +306,7 @@ function Landing() {
         <section id="pricing" className="px-6 py-28">
           <div className="mx-auto w-full max-w-7xl">
             <div className="mb-16 text-center">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#4a40e0]">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79]">
                 <BarChart3 className="h-3 w-3" />
                 Transparent Pricing
               </div>
@@ -320,16 +320,16 @@ function Landing() {
                   key={plan.name}
                   className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-500 ${
                     plan.is_featured
-                      ? 'scale-[1.02] border border-[#4a40e0] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#4a40e0]/15'
+                      ? 'scale-[1.02] border border-[#170C79] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#170C79]/15'
                       : 'border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg'
                   }`}
                 >
                   {plan.is_featured && (
-                    <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#4a40e0]/5" />
+                    <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#170C79]/5" />
                   )}
                   <div className="relative z-10">
                     {plan.is_featured && (
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#4a40e0] bg-indigo-50 px-3 py-1 text-xs font-bold text-[#4a40e0]">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#170C79] bg-indigo-50 px-3 py-1 text-xs font-bold text-[#170C79]">
                         <Sparkles className="h-3 w-3" />
                         Most Popular
                       </span>
@@ -347,7 +347,7 @@ function Landing() {
                     <ul className="mt-8 space-y-3">
                       {(plan.features || []).map((feature) => (
                         <li key={feature} className="flex items-center gap-3 text-sm text-slate-700">
-                          <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#4a40e0]" />
+                          <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#170C79]" />
                           {feature}
                         </li>
                       ))}
@@ -358,8 +358,8 @@ function Landing() {
                       onClick={() => handlePremiumClick(plan.name)}
                       className={`mt-10 w-full rounded-xl py-3.5 text-sm font-bold transition ${
                         plan.is_featured
-                          ? 'bg-gradient-to-r from-[#4a40e0] to-[#702ae1] text-white hover:shadow-lg hover:shadow-[#4a40e0]/30'
-                          : 'border border-slate-300 bg-white text-slate-900 hover:border-[#4a40e0] hover:bg-indigo-50'
+                          ? 'bg-gradient-to-r from-[#170C79] to-[#56B6C6] text-white hover:shadow-lg hover:shadow-[#170C79]/30'
+                          : 'border border-slate-300 bg-white text-slate-900 hover:border-[#170C79] hover:bg-indigo-50'
                       }`}
                     >
                       {plan.cta_text}
@@ -373,8 +373,8 @@ function Landing() {
 
         <section className="px-6 py-28">
           <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50 p-12 text-center shadow-xl md:p-16">
-            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#4a40e0]/5 blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#702ae1]/5 blur-3xl" />
+            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#170C79]/5 blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#56B6C6]/5 blur-3xl" />
             <div className="relative z-10">
               <h2 className="text-4xl font-black md:text-5xl">Ready to Transform Your Exams?</h2>
               <p className="relative mx-auto mt-6 max-w-2xl text-lg text-slate-600">
@@ -384,13 +384,13 @@ function Landing() {
               <div className="relative mt-10 flex flex-col justify-center gap-4 sm:flex-row">
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#702ae1] px-8 py-4 text-lg font-bold text-white shadow-lg shadow-[#4a40e0]/25 transition hover:shadow-xl hover:shadow-[#4a40e0]/40"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-8 py-4 text-lg font-bold text-white shadow-lg shadow-[#170C79]/25 transition hover:shadow-xl hover:shadow-[#170C79]/40"
                 >
                   Get Started <ArrowRight className="h-5 w-5" />
                 </Link>
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-bold text-slate-900 transition hover:border-[#4a40e0] hover:bg-indigo-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-bold text-slate-900 transition hover:border-[#170C79] hover:bg-indigo-50"
                 >
                   <Users2 className="h-5 w-5" />
                   Sign In
@@ -405,7 +405,7 @@ function Landing() {
         <div className="mx-auto grid w-full max-w-7xl gap-10 md:grid-cols-4">
           <div>
             <div className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4a40e0] to-[#702ae1] text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white">
                 <BarChart3 className="h-4 w-4" />
               </div>
               Testify
@@ -417,32 +417,32 @@ function Landing() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Product</h4>
             <div className="mt-4 space-y-3 text-sm text-slate-600">
-              <a href="#features" className="transition hover:text-[#4a40e0]">Features</a>
-              <a href="#pricing" className="transition hover:text-[#4a40e0]">Pricing</a>
-              <a href="#how-it-works" className="transition hover:text-[#4a40e0]">How it works</a>
+              <a href="#features" className="transition hover:text-[#170C79]">Features</a>
+              <a href="#pricing" className="transition hover:text-[#170C79]">Pricing</a>
+              <a href="#how-it-works" className="transition hover:text-[#170C79]">How it works</a>
             </div>
           </div>
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Legal</h4>
             <div className="mt-4 space-y-3 text-sm text-slate-600">
-              <a href="#" className="transition hover:text-[#4a40e0]">Privacy Policy</a>
-              <a href="#" className="transition hover:text-[#4a40e0]">Terms of Service</a>
-              <a href="#" className="transition hover:text-[#4a40e0]">Contact</a>
+              <a href="#" className="transition hover:text-[#170C79]">Privacy Policy</a>
+              <a href="#" className="transition hover:text-[#170C79]">Terms of Service</a>
+              <a href="#" className="transition hover:text-[#170C79]">Contact</a>
             </div>
           </div>
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900">Resources</h4>
             <div className="mt-4 space-y-3 text-sm text-slate-600">
-              <a href="#" className="transition hover:text-[#4a40e0]">Documentation</a>
-              <a href="#" className="transition hover:text-[#4a40e0]">Support</a>
-              <a href="#" className="transition hover:text-[#4a40e0]">Status</a>
+              <a href="#" className="transition hover:text-[#170C79]">Documentation</a>
+              <a href="#" className="transition hover:text-[#170C79]">Support</a>
+              <a href="#" className="transition hover:text-[#170C79]">Status</a>
             </div>
           </div>
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-3 border-t border-slate-200 pt-8 text-xs text-slate-600 md:flex-row">
           <p>© 2026 Testify. All rights reserved.</p>
-          <div className="inline-flex items-center gap-2 font-semibold text-[#4a40e0]">
+          <div className="inline-flex items-center gap-2 font-semibold text-[#170C79]">
             <CheckCircle2 className="h-4 w-4" />
             Secure & Scalable Assessments
           </div>

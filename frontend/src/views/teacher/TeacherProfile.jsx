@@ -180,8 +180,8 @@ function TeacherProfile() {
           footer={
             <div className="mt-8 space-y-3 border-t border-slate-200/70 pt-5">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a96ad]">Profile Photo</p>
-                <span className="rounded-full bg-[#ecf1ff] px-3 py-1 text-[10px] font-bold text-[#4a40e0]">Optional</span>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#475569]">Profile Photo</p>
+                <span className="rounded-full bg-[#8ACBD0] px-3 py-1 text-[10px] font-bold text-[#170C79]">Optional</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -207,7 +207,7 @@ function TeacherProfile() {
                   <button
                     type="button"
                     onClick={onUploadPhoto}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#7d7bf0] px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_22px_-14px_rgba(74,64,224,0.9)] transition-all hover:brightness-105"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_22px_-14px_rgba(74,64,224,0.9)] transition-all hover:brightness-105"
                   >
                     <ImagePlus className="h-4 w-4" />
                     Upload photo
@@ -252,11 +252,11 @@ function TeacherProfile() {
           </div>
 
           <div className="w-full space-y-2">
-            <label className="text-xs font-bold text-[#515c70]">Verification Code</label>
+            <label className="text-xs font-bold text-[#475569]">Verification Code</label>
             <input
               type="text"
               placeholder="Enter 6-digit code"
-              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
               value={verificationToken}
               onChange={(e) => setVerificationToken(e.target.value)}
               maxLength={6}
@@ -266,7 +266,7 @@ function TeacherProfile() {
           <button
             onClick={onVerify2FA}
             disabled={isVerifying || verificationToken.length < 6}
-            className="w-full rounded-xl bg-[#4a40e0] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#3d30d4] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#170C79] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#11085c] disabled:opacity-50"
           >
             {isVerifying ? 'Verifying...' : 'Activate 2FA'}
           </button>
@@ -284,11 +284,11 @@ function TeacherProfile() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#515c70]">CONFIRM PASSWORD</label>
+            <label className="text-xs font-bold text-[#475569]">CONFIRM PASSWORD</label>
             <input
               type="password"
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-sm text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />

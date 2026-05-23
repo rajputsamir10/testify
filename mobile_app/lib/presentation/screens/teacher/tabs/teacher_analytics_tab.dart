@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +26,7 @@ class TeacherAnalyticsTab extends ConsumerWidget {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                        icon: const Icon(Icons.picture_as_pdf, color: AppColors.error),
                         tooltip: 'Export to PDF',
                         onPressed: () {
                           ExportService.exportToPdf('Class_Report', [
@@ -35,7 +36,7 @@ class TeacherAnalyticsTab extends ConsumerWidget {
                         },
                       ),
                       IconButton(
-                        icon: const Icon(Icons.table_chart, color: Colors.green),
+                        icon: const Icon(Icons.table_chart, color: AppColors.success),
                         tooltip: 'Export to Excel',
                         onPressed: () {
                           ExportService.exportToExcel('Class_Report', [
@@ -67,9 +68,9 @@ class TeacherAnalyticsTab extends ConsumerWidget {
                     borderData: FlBorderData(show: false),
                     barGroups: [
                       // Dummy data mapping (should be mapped from `data` in real scenario)
-                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 85, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
-                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 70, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
-                      BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 92, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 85, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 70, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 92, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
                     ],
                   ),
                 ),

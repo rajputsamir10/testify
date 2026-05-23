@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -25,11 +26,11 @@ class _VerifyOTPScreenState extends ConsumerState<VerifyOTPScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.mark_email_read, size: 64, color: Color(0xFF1A73E8)),
+              const Icon(Icons.mark_email_read, size: 64, color: AppColors.primary),
               const SizedBox(height: 24),
               const Text('Enter Verification Code', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              Text('We sent a 6-digit code to ${widget.email}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54)),
+              Text('We sent a 6-digit code to ${widget.email}', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.secondaryText)),
               const SizedBox(height: 32),
               TextField(
                 controller: _otpController,
@@ -62,7 +63,7 @@ class _VerifyOTPScreenState extends ConsumerState<VerifyOTPScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A73E8),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),

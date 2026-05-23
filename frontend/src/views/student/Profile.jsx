@@ -162,7 +162,7 @@ function Profile() {
             <button 
               type="button" 
               onClick={() => setIsEditingProfile(!isEditingProfile)}
-              className="flex items-center gap-1.5 text-sm font-bold text-[#4a40e0] transition-colors hover:text-[#3d30d4]"
+              className="flex items-center gap-1.5 text-sm font-bold text-[#170C79] transition-colors hover:text-[#11085c]"
             >
               {isEditingProfile ? <><X className="h-4 w-4"/> Cancel</> : <><Pencil className="h-3.5 w-3.5"/> Edit Profile</>}
             </button>
@@ -174,7 +174,7 @@ function Profile() {
                 label="Full Name" 
                 value={isEditingProfile ? (
                   <input 
-                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#ecf1ff] px-3 py-2 text-sm font-bold text-[#242f41] outline-none focus:bg-white focus:ring-2 focus:ring-[#4a40e0]/20"
+                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#8ACBD0] px-3 py-2 text-sm font-bold text-[#0F172A] outline-none focus:bg-white focus:ring-2 focus:ring-[#170C79]/20"
                     {...profileForm.register('full_name', { required: true })}
                   />
                 ) : (profile?.full_name || '-')} 
@@ -192,7 +192,7 @@ function Profile() {
               <div className="mt-6 flex gap-2">
                 <button
                   type="submit"
-                  className="flex items-center gap-2 rounded-xl bg-[#4a40e0] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#3d30d4]"
+                  className="flex items-center gap-2 rounded-xl bg-[#170C79] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#11085c]"
                 >
                   <Save className="h-4 w-4"/> Update Profile
                 </button>
@@ -234,11 +234,11 @@ function Profile() {
           </div>
 
           <div className="w-full space-y-2">
-            <label className="text-xs font-bold text-[#515c70]">Verification Code</label>
+            <label className="text-xs font-bold text-[#475569]">Verification Code</label>
             <input
               type="text"
               placeholder="Enter 6-digit code"
-              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
               value={verificationToken}
               onChange={(e) => setVerificationToken(e.target.value)}
               maxLength={6}
@@ -248,7 +248,7 @@ function Profile() {
           <button
             onClick={onVerify2FA}
             disabled={isVerifying || verificationToken.length < 6}
-            className="w-full rounded-xl bg-[#4a40e0] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#3d30d4] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#170C79] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#11085c] disabled:opacity-50"
           >
             {isVerifying ? 'Verifying...' : 'Activate 2FA'}
           </button>
@@ -266,11 +266,11 @@ function Profile() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#515c70]">CONFIRM PASSWORD</label>
+            <label className="text-xs font-bold text-[#475569]">CONFIRM PASSWORD</label>
             <input
               type="password"
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-sm text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />

@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/teacher_repository.dart';
@@ -20,7 +21,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
     final attemptsAsync = ref.watch(examAttemptsProvider(widget.examId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Review Submissions'), backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('Review Submissions'), backgroundColor: AppColors.primary, foregroundColor: Colors.white),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(examAttemptsProvider(widget.examId)),
         child: attemptsAsync.when(
@@ -33,7 +34,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
               itemBuilder: (context, index) {
                 final attempt = attempts[index];
                 return ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFF1A73E8), child: Icon(Icons.person, color: Colors.white)),
+                  leading: const CircleAvatar(backgroundColor: AppColors.primary, child: Icon(Icons.person, color: Colors.white)),
                   title: Text(attempt['student_name'] ?? 'Unknown Student', style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text('Status: ${attempt['status']?.toUpperCase() ?? 'UNKNOWN'}'),
                   trailing: const Icon(Icons.arrow_forward_ios),
@@ -51,7 +52,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16)),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16)),
           onPressed: _isPublishing
               ? null
               : () async {

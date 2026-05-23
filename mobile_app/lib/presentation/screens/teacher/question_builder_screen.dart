@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/exam_builder_provider.dart';
@@ -16,7 +17,7 @@ class _QuestionBuilderScreenState extends ConsumerState<QuestionBuilderScreen> {
     final notifier = ref.read(examBuilderProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Question Builder'), backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('Question Builder'), backgroundColor: AppColors.primary, foregroundColor: Colors.white),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: examDraft.questions.length,
@@ -34,7 +35,7 @@ class _QuestionBuilderScreenState extends ConsumerState<QuestionBuilderScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Question ${index + 1}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                      IconButton(icon: const Icon(Icons.delete, color: Colors.red), onPressed: () => notifier.removeQuestion(index)),
+                      IconButton(icon: const Icon(Icons.delete, color: AppColors.error), onPressed: () => notifier.removeQuestion(index)),
                     ],
                   ),
                   DropdownButton<QuestionType>(
@@ -99,7 +100,7 @@ class _QuestionBuilderScreenState extends ConsumerState<QuestionBuilderScreen> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.success, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
           onPressed: examDraft.isSaving
               ? null
               : () async {

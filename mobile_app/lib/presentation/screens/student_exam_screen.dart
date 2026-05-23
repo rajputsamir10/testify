@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +80,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
     setState(() => _violationCount++);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('PROCTORING ALERT: $reason'),
-      backgroundColor: Colors.red,
+      backgroundColor: AppColors.error,
       duration: const Duration(seconds: 3),
     ));
     if (_attemptId != null) {
@@ -120,7 +121,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
     return Scaffold(
       appBar: AppBar(
         title: const Text('Taking Exam'),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.error,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
       ),
@@ -128,7 +129,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            color: Colors.red.shade100,
+            color: AppColors.error.withOpacity(0.2),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -136,16 +137,16 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
                   children: [
                     Icon(
                       _faceCount == 1 ? Icons.face : Icons.warning,
-                      color: _faceCount == 1 ? Colors.green : Colors.red,
+                      color: _faceCount == 1 ? AppColors.success : AppColors.error,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       _faceCount == 0 ? 'No Face Detected' : (_faceCount > 1 ? 'Multiple Faces Detected' : 'Face Detected'),
-                      style: TextStyle(color: _faceCount == 1 ? Colors.green : Colors.red, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: _faceCount == 1 ? AppColors.success : AppColors.error, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
-                Text('Violations: $_violationCount', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                Text('Violations: $_violationCount', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.error)),
               ],
             ),
           ),
@@ -197,7 +198,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF1A73E8),
+        backgroundColor: AppColors.primary,
         onPressed: () async {
            bool confirm = await showDialog(context: context, builder: (ctx) => AlertDialog(
              title: const Text('Submit Exam?'),
@@ -227,7 +228,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Question ${index + 1} of ${_answers.length}', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text('Question ${index + 1} of ${_answers.length}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.secondaryText)),
           const SizedBox(height: 8),
           Text(answer['question_text'] ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
@@ -297,23 +298,23 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
            const SizedBox(height: 16),
         ],
         Container(
-          color: Colors.grey.shade900,
+          color: AppColors.primaryText,
           child: TextField(
             controller: _textControllers[aId],
             maxLines: 12,
-            style: const TextStyle(color: Colors.greenAccent, fontFamily: 'monospace'),
+            style: const TextStyle(color: AppColors.success, fontFamily: 'monospace'),
             decoration: const InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.all(12),
               hintText: '# Write your code here',
-              hintStyle: TextStyle(color: Colors.grey),
+              hintStyle: TextStyle(color: AppColors.secondaryText),
             ),
             onChanged: (val) => _saveAnswer(aId, {'code_answer': val}),
           ),
         ),
         const SizedBox(height: 16),
         ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.success, foregroundColor: Colors.white),
           onPressed: () async {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Executing Code...')));
             try {
@@ -330,11 +331,11 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
         if (execResult != null)
            Container(
              padding: const EdgeInsets.all(12),
-             color: Colors.black87,
+             color: AppColors.primaryText,
              child: Column(
                crossAxisAlignment: CrossAxisAlignment.start,
                children: [
-                 Text('Status: ${execResult['status']}', style: TextStyle(color: execResult['status'] == 'Passed' ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
+                 Text('Status: ${execResult['status']}', style: TextStyle(color: execResult['status'] == 'Passed' ? AppColors.success : AppColors.error, fontWeight: FontWeight.bold)),
                  const SizedBox(height: 8),
                  Text('Output:\n${execResult['output'] ?? ''}', style: const TextStyle(color: Colors.white, fontFamily: 'monospace')),
                ],

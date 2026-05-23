@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
@@ -33,11 +34,11 @@ class _Verify2FALoginScreenState extends ConsumerState<Verify2FALoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.security, size: 64, color: Color(0xFF1A73E8)),
+              const Icon(Icons.security, size: 64, color: AppColors.primary),
               const SizedBox(height: 24),
               const Text('Enter Authenticator Code', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              const Text('Open your authenticator app and enter the 6-digit code for your account.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
+              const Text('Open your authenticator app and enter the 6-digit code for your account.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryText)),
               const SizedBox(height: 32),
               TextField(
                 controller: _tokenController,
@@ -61,7 +62,7 @@ class _Verify2FALoginScreenState extends ConsumerState<Verify2FALoginScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A73E8),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),

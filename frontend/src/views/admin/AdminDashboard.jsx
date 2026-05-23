@@ -25,9 +25,9 @@ function StatTile({ title, value, badge, icon, orbClass, iconClass, onClick, dot
         </div>
         <span className="admin-dashboard-badge">{badge}</span>
       </div>
-      <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">{title}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">{title}</p>
       <div className="mt-1.5 flex items-end gap-2">
-        <p className="font-heading text-4xl font-black text-[#242f41]">{value}</p>
+        <p className="font-heading text-4xl font-black text-[#0F172A]">{value}</p>
         <span className={`mb-3 h-2 w-2 rounded-full ${dotClass}`} />
       </div>
     </div>
@@ -444,8 +444,8 @@ function AdminDashboard() {
           value={stats?.users_total || 0}
           badge="People"
           icon={Users2}
-          orbClass="bg-[#4a40e0]/5"
-          iconClass="bg-indigo-50 text-[#4a40e0] group-hover:bg-[#4a40e0] group-hover:text-white"
+          orbClass="bg-[#170C79]/5"
+          iconClass="bg-indigo-50 text-[#170C79] group-hover:bg-[#170C79] group-hover:text-white"
           onClick={() => router.push('/admin/users')}
         />
         <StatTile
@@ -463,9 +463,9 @@ function AdminDashboard() {
           value={stats?.courses_total || 0}
           badge="Catalog"
           icon={LibraryBig}
-          orbClass="bg-[#702ae1]/5"
-          iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
-          dotClass="bg-[#702ae1]"
+          orbClass="bg-[#56B6C6]/5"
+          iconClass="bg-purple-50 text-[#56B6C6] group-hover:bg-[#56B6C6] group-hover:text-white"
+          dotClass="bg-[#56B6C6]"
           onClick={() => router.push('/admin/courses')}
         />
         <StatTile
@@ -482,12 +482,12 @@ function AdminDashboard() {
 
       <div className="grid gap-4 lg:grid-cols-3 items-start">
         <div className="lg:col-span-1 h-fit group relative overflow-hidden card rounded-[1.8rem] p-4 transition-all duration-500 hover:-translate-y-1">
-          <div className="absolute -right-6 -bottom-8 h-28 w-28 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+          <div className="absolute -right-6 -bottom-8 h-28 w-28 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10 flex flex-col">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Organization Details</h2>
               <div className="flex gap-2">
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-indigo-50 text-[#4a40e0] border border-indigo-100">
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-indigo-50 text-[#170C79] border border-indigo-100">
                   {plan?.plan || 'free'}
                 </span>
                 <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg ${plan?.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}>

@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,7 @@ class TeacherAnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Class Analytics'),
-        backgroundColor: const Color(0xFF1A73E8),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
@@ -63,9 +64,9 @@ class TeacherAnalyticsScreen extends ConsumerWidget {
                     borderData: FlBorderData(show: false),
                     barGroups: [
                       // Dummy data mapping (should be mapped from `data` in real scenario)
-                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 85, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
-                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 70, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
-                      BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 92, color: const Color(0xFF1A73E8), width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 85, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 70, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
+                      BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 92, color: AppColors.primary, width: 20, borderRadius: BorderRadius.circular(4))]),
                     ],
                   ),
                 ),

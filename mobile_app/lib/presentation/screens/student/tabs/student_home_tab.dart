@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../playground_generate_screen.dart';
@@ -18,10 +19,10 @@ class StudentHomeTab extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 24),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF6A11CB), Color(0xFF2575FC)]),
+              gradient: const LinearGradient(colors: [AppColors.primary, AppColors.accent]),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
-                BoxShadow(color: const Color(0xFF2575FC).withOpacity(0.4), blurRadius: 10, offset: const Offset(0, 4)),
+                BoxShadow(color: AppColors.accent.withOpacity(0.4), blurRadius: 10, offset: const Offset(0, 4)),
               ],
             ),
             child: Column(
@@ -29,7 +30,7 @@ class StudentHomeTab extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.auto_awesome, color: Colors.amber, size: 28),
+                    Icon(Icons.auto_awesome, color: AppColors.warning, size: 28),
                     SizedBox(width: 8),
                     Text('AI Playground', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
                   ],
@@ -42,7 +43,7 @@ class StudentHomeTab extends ConsumerWidget {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF2575FC),
+                      foregroundColor: AppColors.accent,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -74,11 +75,11 @@ class StudentHomeTab extends ConsumerWidget {
                         elevation: 2,
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
-                          leading: const Icon(Icons.auto_awesome, color: Color(0xFF6A11CB)),
+                          leading: const Icon(Icons.auto_awesome, color: AppColors.primary),
                           title: Text(session['topic'] ?? 'Custom Quiz', style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text('Status: ${session['status']} • Difficulty: ${session['difficulty']}'),
                           trailing: ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6A11CB), foregroundColor: Colors.white),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Session playback coming soon!')));
                             },

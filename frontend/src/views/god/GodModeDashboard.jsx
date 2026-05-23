@@ -1143,7 +1143,7 @@ function GodModeDashboard() {
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
                             type="checkbox"
-                            className="rounded text-[#4a40e0]"
+                            className="rounded text-[#170C79]"
                             checked={planDrafts[plan.id]?.limits?.exports ?? plan.limits?.exports ?? false}
                             onChange={(e) => updatePlanDraft(plan.id, { 
                               limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), exports: e.target.checked } 
@@ -1154,7 +1154,7 @@ function GodModeDashboard() {
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
                             type="checkbox"
-                            className="rounded text-[#4a40e0]"
+                            className="rounded text-[#170C79]"
                             checked={planDrafts[plan.id]?.limits?.white_label ?? plan.limits?.white_label ?? false}
                             onChange={(e) => updatePlanDraft(plan.id, { 
                               limits: { ...(planDrafts[plan.id]?.limits || plan.limits || {}), white_label: e.target.checked } 

@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/student_provider.dart';
@@ -37,7 +38,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_titles[_currentIndex], style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF1A73E8),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: RefreshIndicator(
@@ -56,8 +57,8 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
           });
         },
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF1A73E8),
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.secondaryText,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Playground'),
           BottomNavigationBarItem(icon: Icon(Icons.event_note), label: 'Exams'),

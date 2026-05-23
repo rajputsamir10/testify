@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,11 +39,11 @@ class StudentResultsTab extends ConsumerWidget {
                         child: ListTile(
                           title: Text(result['exam_title'] ?? 'Exam', style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: isPublished 
-                            ? Text('Score: ${result['percentage']}%', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green))
-                            : const Text('Pending Evaluation', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange)),
+                            ? Text('Score: ${result['percentage']}%', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success))
+                            : const Text('Pending Evaluation', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.warning)),
                           trailing: isPublished 
                             ? IconButton(
-                                icon: const Icon(Icons.download, color: Color(0xFF1A73E8)),
+                                icon: const Icon(Icons.download, color: AppColors.primary),
                                 onPressed: () async {
                                   try {
                                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Downloading Certificate...')));
@@ -64,7 +65,7 @@ class StudentResultsTab extends ConsumerWidget {
                     },
                   ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, stack) => Text('Error loading results: $err', style: const TextStyle(color: Colors.red)),
+            error: (err, stack) => Text('Error loading results: $err', style: const TextStyle(color: AppColors.error)),
           ),
         ],
       ),

@@ -55,7 +55,7 @@ function ManageExams() {
           <h1 className="text-2xl font-bold text-slate-900">Manage Organization Exams</h1>
           <p className="text-sm text-slate-600">Monitor and manage all assessment activities across your institution.</p>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4a40e0]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#170C79]">
           <BookOpenCheck className="h-6 w-6" />
         </div>
       </div>

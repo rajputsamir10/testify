@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/god_provider.dart';
@@ -21,7 +22,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Superadmin Dashboard'),
-        backgroundColor: Colors.black87, // Dark theme for God mode
+        backgroundColor: AppColors.primaryText, // Dark theme for God mode
         foregroundColor: Colors.white,
         actions: [
           IconButton(
@@ -45,8 +46,8 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        backgroundColor: Colors.black87,
-        selectedItemColor: Colors.amber,
+        backgroundColor: AppColors.primaryText,
+        selectedItemColor: AppColors.warning,
         unselectedItemColor: Colors.white54,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.business), label: 'Organizations'),
@@ -87,7 +88,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
                         Text(org['name'] ?? 'Unnamed Org', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                         Chip(
                           label: Text(org['status'] ?? 'Active', style: const TextStyle(color: Colors.white)),
-                          backgroundColor: org['status'] == 'Suspended' ? Colors.red : Colors.green,
+                          backgroundColor: org['status'] == 'Suspended' ? AppColors.error : AppColors.success,
                         ),
                       ],
                     ),
@@ -102,7 +103,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
           },
         ),
         loading: () => const Center(child: CircularProgressIndicator(color: Colors.black)),
-        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.error))),
       ),
     );
   }
@@ -124,7 +125,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
               child: ListTile(
                 leading: Icon(
                   status == 'SUCCESS' ? Icons.check_circle : (status == 'FAILED' ? Icons.error : Icons.hourglass_empty),
-                  color: status == 'SUCCESS' ? Colors.green : (status == 'FAILED' ? Colors.red : Colors.orange),
+                  color: status == 'SUCCESS' ? AppColors.success : (status == 'FAILED' ? AppColors.error : AppColors.warning),
                   size: 32,
                 ),
                 title: Text(txn['order_id'] ?? 'Unknown Order', style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -136,7 +137,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
           },
         ),
         loading: () => const Center(child: CircularProgressIndicator(color: Colors.black)),
-        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.error))),
       ),
     );
   }
@@ -154,7 +155,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
             final bool isPaid = req['status'] == 'PAID';
             return Card(
               elevation: 4,
-              color: isPaid ? Colors.amber.shade50 : Colors.white,
+              color: isPaid ? AppColors.warning.withOpacity(0.1) : Colors.white,
               margin: const EdgeInsets.only(bottom: 16),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -173,7 +174,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
                         child: ElevatedButton.icon(
                           icon: _isFulfilling ? const CircularProgressIndicator() : const Icon(Icons.flash_on),
                           label: const Text('POWER: Fulfill & Upgrade Plan'),
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16)),
+                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16)),
                           onPressed: _isFulfilling ? null : () async {
                             setState(() => _isFulfilling = true);
                             try {
@@ -199,7 +200,7 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
           },
         ),
         loading: () => const Center(child: CircularProgressIndicator(color: Colors.black)),
-        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.error))),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'core/utils/notification_service.dart';
+import 'core/theme/app_theme.dart';
 import 'presentation/screens/login_screen.dart';
 import 'presentation/screens/student_dashboard.dart';
 import 'presentation/screens/teacher_dashboard.dart';
@@ -68,8 +69,14 @@ class TestifyApp extends ConsumerWidget {
     final authState = ref.watch(authProvider);
 
     return systemStatusAsync.when(
-      loading: () => const MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator()))),
-      error: (e, st) => const MaterialApp(home: Scaffold(body: Center(child: Text('Initialization Error')))),
+      loading: () => MaterialApp(
+        theme: AppTheme.themeData,
+        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      error: (e, st) => MaterialApp(
+        theme: AppTheme.themeData,
+        home: const Scaffold(body: Center(child: Text('Initialization Error'))),
+      ),
       data: (statusData) {
         final isMaintenance = statusData['maintenance_mode'] == true;
         final message = statusData['message'] ?? 'Under Maintenance';
@@ -78,6 +85,7 @@ class TestifyApp extends ConsumerWidget {
           return MaterialApp(
             title: 'Testify Mobile',
             debugShowCheckedModeBanner: false,
+            theme: AppTheme.themeData,
             home: MaintenanceScreen(message: message),
           );
         }
@@ -98,10 +106,7 @@ class TestifyApp extends ConsumerWidget {
         return MaterialApp(
           title: 'Testify Mobile',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A73E8)),
-            useMaterial3: true,
-          ),
+          theme: AppTheme.themeData,
           home: homeWidget,
         );
       },

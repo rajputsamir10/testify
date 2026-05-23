@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/playground_repository.dart';
@@ -52,7 +53,7 @@ class _PlaygroundGenerateScreenState extends ConsumerState<PlaygroundGenerateScr
     return Scaffold(
       appBar: AppBar(
         title: const Text('AI Playground'),
-        backgroundColor: const Color(0xFF6A11CB),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -95,21 +96,21 @@ class _PlaygroundGenerateScreenState extends ConsumerState<PlaygroundGenerateScr
               max: 20,
               divisions: 3,
               label: _questionCount.round().toString(),
-              activeColor: const Color(0xFF6A11CB),
+              activeColor: AppColors.primary,
               onChanged: (value) {
                 setState(() {
                   _questionCount = value.round();
                 });
               },
             ),
-            Center(child: Text('$_questionCount Questions', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey))),
+            Center(child: Text('$_questionCount Questions', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
             
             const SizedBox(height: 48),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A11CB),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

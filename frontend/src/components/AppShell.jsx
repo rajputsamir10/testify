@@ -49,7 +49,7 @@ function AppShell({
   const isExamAttempt = pathname?.includes('/attempt')
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,_#f4f6ff_0%,_#ecf1ff_100%)] text-[#242f41] app-shell-root">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,_#8ACBD0_0%,_#8ACBD0_100%)] text-[#0F172A] app-shell-root">
       <div className="lg:min-h-screen">
         {!isExamAttempt && (
           <aside
@@ -62,14 +62,14 @@ function AppShell({
               <div
                 className={[
                   'flex h-10 w-10 items-center justify-center rounded-xl text-[#f4f1ff] shadow-[0_10px_20px_-10px_rgba(74,64,224,0.6)]',
-                  accentClass || 'bg-gradient-to-br from-[#4a40e0] to-[#702ae1]',
+                  accentClass || 'bg-gradient-to-br from-[#170C79] to-[#56B6C6]',
                 ].join(' ')}
               >
                 <BarChart2 className="h-4.5 w-4.5" />
               </div>
               <div>
-                <p className="font-heading text-2xl font-extrabold leading-none tracking-tight text-[#4a40e0]">Testify</p>
-                <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#515c70]">{subtitle}</p>
+                <p className="font-heading text-2xl font-extrabold leading-none tracking-tight text-[#170C79]">Testify</p>
+                <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#475569]">{subtitle}</p>
               </div>
             </div>
 
@@ -85,8 +85,8 @@ function AppShell({
                     className={[
                       'group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold transition-all',
                       isActive
-                        ? 'bg-gradient-to-r from-[#4a40e0] to-[#6a5ef0] font-bold text-white shadow-[0_14px_24px_-18px_rgba(74,64,224,0.9)] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.25),0_18px_30px_-20px_rgba(74,64,224,0.9)]'
-                        : 'text-[#6c778c] hover:bg-white/40 hover:text-[#4a40e0] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.2),0_18px_30px_-20px_rgba(74,64,224,0.8)]',
+                        ? 'bg-gradient-to-r from-[#170C79] to-[#6a5ef0] font-bold text-white shadow-[0_14px_24px_-18px_rgba(74,64,224,0.9)] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.25),0_18px_30px_-20px_rgba(74,64,224,0.9)]'
+                        : 'text-[#475569] hover:bg-white/40 hover:text-[#170C79] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.2),0_18px_30px_-20px_rgba(74,64,224,0.8)]',
                     ].join(' ')}
                   >
                     <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
@@ -110,8 +110,8 @@ function AppShell({
                       className={[
                         'group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold transition-all',
                         isActive
-                          ? 'bg-gradient-to-r from-[#4a40e0] to-[#6a5ef0] font-bold text-white shadow-[0_14px_24px_-18px_rgba(74,64,224,0.9)] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.25),0_18px_30px_-20px_rgba(74,64,224,0.9)]'
-                          : 'text-[#6c778c] hover:bg-white/40 hover:text-[#4a40e0] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.2),0_18px_30px_-20px_rgba(74,64,224,0.8)]',
+                          ? 'bg-gradient-to-r from-[#170C79] to-[#6a5ef0] font-bold text-white shadow-[0_14px_24px_-18px_rgba(74,64,224,0.9)] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.25),0_18px_30px_-20px_rgba(74,64,224,0.9)]'
+                          : 'text-[#475569] hover:bg-white/40 hover:text-[#170C79] hover:shadow-[0_0_0_1px_rgba(74,64,224,0.2),0_18px_30px_-20px_rgba(74,64,224,0.8)]',
                       ].join(' ')}
                     >
                       <Icon className="h-4 w-4" />
@@ -124,7 +124,7 @@ function AppShell({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold text-[#6c778c] transition-all hover:bg-[#f74b6d]/10 hover:text-[#b41340]"
+                    className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold text-[#475569] transition-all hover:bg-[#f74b6d]/10 hover:text-[#b41340]"
                   >
                     <LogOut className="h-4 w-4" />
                     Logout
@@ -148,26 +148,26 @@ function AppShell({
           "relative flex min-h-screen flex-col overflow-x-hidden",
           !isExamAttempt ? "lg:ml-[15.5rem]" : ""
         ].join(' ')}>
-          <div className="pointer-events-none absolute -right-28 -top-20 hidden h-[28rem] w-[28rem] rounded-full bg-[#4a40e0]/10 blur-[110px] lg:block" />
-          <div className="pointer-events-none absolute bottom-10 left-0 hidden h-64 w-64 rounded-full bg-[#702ae1]/10 blur-[95px] lg:block" />
+          <div className="pointer-events-none absolute -right-28 -top-20 hidden h-[28rem] w-[28rem] rounded-full bg-[#170C79]/10 blur-[110px] lg:block" />
+          <div className="pointer-events-none absolute bottom-10 left-0 hidden h-64 w-64 rounded-full bg-[#56B6C6]/10 blur-[95px] lg:block" />
 
           {!isExamAttempt && (
             <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/20 bg-white/40 px-4 backdrop-blur-2xl sm:px-5 lg:px-7">
               <button
                 type="button"
-                className="rounded-xl border border-slate-200/70 bg-white p-2 text-[#515c70] lg:hidden"
+                className="rounded-xl border border-slate-200/70 bg-white p-2 text-[#475569] lg:hidden"
                 onClick={() => setOpen(true)}
                 aria-label="Open sidebar"
               >
                 <Menu className="h-5 w-5" />
               </button>
 
-              <div className="hidden max-w-md flex-1 items-center rounded-2xl border border-slate-200/60 bg-white/80 px-4 py-2.5 shadow-sm transition-all focus-within:border-[#4a40e0]/40 focus-within:ring-4 focus-within:ring-[#4a40e0]/5 sm:flex">
-                <Search className="mr-3 h-5 w-5 text-[#6c778c]" />
+              <div className="hidden max-w-md flex-1 items-center rounded-2xl border border-slate-200/60 bg-white/80 px-4 py-2.5 shadow-sm transition-all focus-within:border-[#170C79]/40 focus-within:ring-4 focus-within:ring-[#170C79]/5 sm:flex">
+                <Search className="mr-3 h-5 w-5 text-[#475569]" />
                 <input
                   type="text"
                   placeholder={resolvedSearchPlaceholder}
-                  className="w-full border-none bg-transparent text-sm font-medium text-[#242f41] outline-none placeholder:text-[#6c778c]/80"
+                  className="w-full border-none bg-transparent text-sm font-medium text-[#0F172A] outline-none placeholder:text-[#475569]/80"
                 />
               </div>
 
@@ -177,7 +177,7 @@ function AppShell({
 
                 <button
                   type="button"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/60 bg-white text-[#6c778c] transition-all hover:border-[#4a40e0]/30 hover:text-[#4a40e0]"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/60 bg-white text-[#475569] transition-all hover:border-[#170C79]/30 hover:text-[#170C79]"
                   aria-label="Help"
                 >
                   <CircleHelp className="h-4 w-4" />
@@ -185,17 +185,17 @@ function AppShell({
 
                 <div className="hidden h-10 w-px bg-slate-200 lg:block" />
 
-                <div className="hidden rounded-2xl border border-white/70 bg-white/60 px-4 py-2 text-sm font-bold text-[#4a40e0] shadow-sm md:flex md:items-center md:gap-2">
+                <div className="hidden rounded-2xl border border-white/70 bg-white/60 px-4 py-2 text-sm font-bold text-[#170C79] shadow-sm md:flex md:items-center md:gap-2">
                   <CalendarDays className="h-4 w-4" />
                   {displayDate}
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="hidden text-right sm:block">
-                    <p className="font-heading text-[15px] font-bold leading-tight text-[#242f41]">{user?.full_name || 'User'}</p>
-                    <p className="text-[11px] font-bold capitalize tracking-tight text-[#4a40e0]">{user?.role || roleLabel} workspace</p>
+                    <p className="font-heading text-[15px] font-bold leading-tight text-[#0F172A]">{user?.full_name || 'User'}</p>
+                    <p className="text-[11px] font-bold capitalize tracking-tight text-[#170C79]">{user?.role || roleLabel} workspace</p>
                   </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-[#6e8cff] to-[#4a40e0] text-xs font-extrabold text-white shadow-md">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-[#6e8cff] to-[#170C79] text-xs font-extrabold text-white shadow-md">
                     {initials || 'US'}
                   </div>
                 </div>

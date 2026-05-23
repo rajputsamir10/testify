@@ -105,9 +105,9 @@ function PlaygroundStatCard({ title, value, badge, icon, orbClass, iconClass, do
         </div>
         <span className="playground-badge">{badge}</span>
       </div>
-      <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">{title}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">{title}</p>
       <div className="mt-1.5 flex items-end gap-2">
-        <p className="font-heading text-4xl font-black text-[#242f41]">{value}</p>
+        <p className="font-heading text-4xl font-black text-[#0F172A]">{value}</p>
         <span className={`mb-3 h-2 w-2 rounded-full ${dotClass}`} />
       </div>
     </div>
@@ -304,8 +304,8 @@ function Playground() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#242f41]">Playground</h1>
-          <p className="mt-1.5 text-sm font-medium text-[#515c70]">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#0F172A]">Playground</h1>
+          <p className="mt-1.5 text-sm font-medium text-[#475569]">
             AI-generated practice tests based on your enrolled course and the topic you enter.
           </p>
         </div>
@@ -314,21 +314,21 @@ function Playground() {
           <button
             type="button"
             onClick={() => setIsHistoryOpen((current) => !current)}
-            className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white/70 px-4 py-2.5 text-sm font-bold text-[#242f41] shadow-[0_14px_28px_-22px_rgba(15,23,42,0.9)] transition-all hover:border-[#4a40e0]/35 sm:w-[280px]"
+            className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white/70 px-4 py-2.5 text-sm font-bold text-[#0F172A] shadow-[0_14px_28px_-22px_rgba(15,23,42,0.9)] transition-all hover:border-[#170C79]/35 sm:w-[280px]"
             aria-expanded={isHistoryOpen}
             aria-label="Toggle playground history"
           >
             <span className="inline-flex items-center gap-2">
-              <Clock3 className="h-4.5 w-4.5 text-[#4a40e0]" />
+              <Clock3 className="h-4.5 w-4.5 text-[#170C79]" />
               Playground History
             </span>
-            <ChevronDown className={`h-4 w-4 text-[#6c778c] transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-4 w-4 text-[#475569] transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isHistoryOpen ? (
             <div className="absolute right-0 z-30 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200/70 bg-white/95 p-2 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.85)] backdrop-blur sm:w-[360px]">
               {sessions.length === 0 ? (
-                <p className="px-2 py-3 text-sm text-[#6c778c]">No playground tests yet.</p>
+                <p className="px-2 py-3 text-sm text-[#475569]">No playground tests yet.</p>
               ) : (
                 <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
                   {sessions.slice(0, 10).map((session) => (
@@ -339,10 +339,10 @@ function Playground() {
                         setIsHistoryOpen(false)
                         void onOpenSession(session.id)
                       }}
-                      className="w-full rounded-xl border border-slate-200/70 bg-white px-3 py-2.5 text-left transition-all hover:border-[#4a40e0]/35 hover:shadow-[0_12px_24px_-20px_rgba(74,64,224,0.8)]"
+                      className="w-full rounded-xl border border-slate-200/70 bg-white px-3 py-2.5 text-left transition-all hover:border-[#170C79]/35 hover:shadow-[0_12px_24px_-20px_rgba(74,64,224,0.8)]"
                     >
-                      <p className="truncate text-sm font-bold text-[#242f41]">{session.topic}</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#6c778c]">
+                      <p className="truncate text-sm font-bold text-[#0F172A]">{session.topic}</p>
+                      <p className="mt-1 text-[11px] font-semibold text-[#475569]">
                         {session.status === 'submitted'
                           ? `Score ${session.score_percent}% • ${formatDate(session.submitted_at)}`
                           : `Generated • ${formatDate(session.created_at)}`}
@@ -362,8 +362,8 @@ function Playground() {
           value={summary.total_tests || 0}
           badge="Sessions"
           icon={BrainCircuit}
-          orbClass="bg-[#4a40e0]/5"
-          iconClass="bg-indigo-50 text-[#4a40e0] group-hover:bg-[#4a40e0] group-hover:text-white"
+          orbClass="bg-[#170C79]/5"
+          iconClass="bg-indigo-50 text-[#170C79] group-hover:bg-[#170C79] group-hover:text-white"
         />
         <PlaygroundStatCard
           title="Submitted Tests"
@@ -388,39 +388,39 @@ function Playground() {
           value={`${summary.average_score || '0.00'}%`}
           badge="Performance"
           icon={Sparkles}
-          orbClass="bg-[#702ae1]/5"
-          iconClass="bg-purple-50 text-[#702ae1] group-hover:bg-[#702ae1] group-hover:text-white"
-          dotClass="bg-[#702ae1]"
+          orbClass="bg-[#56B6C6]/5"
+          iconClass="bg-purple-50 text-[#56B6C6] group-hover:bg-[#56B6C6] group-hover:text-white"
+          dotClass="bg-[#56B6C6]"
         />
       </section>
 
       <section className="grid grid-cols-1 gap-5">
         <div className="space-y-5">
           <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
-            <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+            <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
             <div className="relative z-10">
               <div className="mb-4 flex items-center gap-2">
-                <BrainCircuit className="h-4.5 w-4.5 text-[#4a40e0]" />
-                <h2 className="font-heading text-xl font-extrabold text-[#242f41]">Generate Practice Test</h2>
+                <BrainCircuit className="h-4.5 w-4.5 text-[#170C79]" />
+                <h2 className="font-heading text-xl font-extrabold text-[#0F172A]">Generate Practice Test</h2>
               </div>
 
               <label className="block space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#515c70]">Topic</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#475569]">Topic</span>
                 <textarea
                   rows={3}
                   value={topic}
                   onChange={(event) => setTopic(event.target.value)}
                   placeholder="Type a topic, for example: Maddani method"
-                  className="w-full rounded-2xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-sm text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                  className="w-full rounded-2xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-sm text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
                 />
               </label>
 
               <label className="mt-4 block space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#515c70]">Question Type</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#475569]">Question Type</span>
                 <select
                   value={generateQuestionType}
                   onChange={(event) => setGenerateQuestionType(event.target.value)}
-                  className="w-full rounded-2xl border border-transparent bg-[#ecf1ff] px-4 py-3 text-sm font-semibold text-[#242f41] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#4a40e0]/10"
+                  className="w-full rounded-2xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-sm font-semibold text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
                 >
                   {GENERATE_QUESTION_TYPE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -434,7 +434,7 @@ function Playground() {
                 type="button"
                 onClick={() => void onGenerate()}
                 disabled={generating}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4a40e0] to-[#7d7bf0] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_22px_-14px_rgba(74,64,224,0.9)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_22px_-14px_rgba(74,64,224,0.9)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {generating ? (
                   <>
@@ -452,12 +452,12 @@ function Playground() {
           </div>
 
           <div className="group relative overflow-hidden card rounded-[1.8rem] p-5 transition-all duration-500 hover:-translate-y-1">
-            <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-[#702ae1]/5 transition-transform duration-700 group-hover:scale-150" />
+            <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-[#56B6C6]/5 transition-transform duration-700 group-hover:scale-150" />
             <div className="relative z-10">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-heading text-xl font-extrabold text-[#242f41]">Current Playground Test</h2>
-                  <p className="text-xs font-medium text-[#6c778c]">
+                  <h2 className="font-heading text-xl font-extrabold text-[#0F172A]">Current Playground Test</h2>
+                  <p className="text-xs font-medium text-[#475569]">
                     {activeSession
                       ? `${activeSession.topic} • ${activeSession.status}`
                       : 'Generate or open a practice session to begin.'}
@@ -488,14 +488,14 @@ function Playground() {
                         className="card rounded-2xl p-4"
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a96ad]">
+                          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#475569]">
                             Question {question.order}
                           </p>
                           <span className="chip text-[11px]">
                             {QUESTION_TYPE_LABELS[questionType] || 'MCQ'}
                           </span>
                         </div>
-                        <p className="playground-generated-question mt-2 text-sm font-semibold text-[#242f41]">{question.question_text}</p>
+                        <p className="playground-generated-question mt-2 text-sm font-semibold text-[#0F172A]">{question.question_text}</p>
 
                         {questionType === 'mcq' ? (
                           <div className="mt-3 space-y-2">
@@ -523,8 +523,8 @@ function Playground() {
                                       : showWrong
                                         ? 'playground-option-wrong border-rose-400 bg-rose-50 text-rose-700'
                                         : isSelected
-                                          ? 'playground-option-selected border-[#4a40e0] bg-[#ecf1ff] text-[#242f41]'
-                                          : 'playground-option-default border-slate-200 bg-white text-[#475569] hover:border-[#4a40e0]/40',
+                                          ? 'playground-option-selected border-[#170C79] bg-[#8ACBD0] text-[#0F172A]'
+                                          : 'playground-option-default border-slate-200 bg-white text-[#475569] hover:border-[#170C79]/40',
                                   ].join(' ')}
                                 >
                                   {optionText}
@@ -546,7 +546,7 @@ function Playground() {
                               }}
                               disabled={isSubmitted}
                               placeholder="Type your subjective answer here"
-                              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#242f41] outline-none transition-all focus:border-[#4a40e0]/30 focus:ring-4 focus:ring-[#4a40e0]/10 disabled:cursor-not-allowed disabled:bg-slate-50"
+                              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#0F172A] outline-none transition-all focus:border-[#170C79]/30 focus:ring-4 focus:ring-[#170C79]/10 disabled:cursor-not-allowed disabled:bg-slate-50"
                             />
 
                             {isSubmitted && question.expected_answer ? (
@@ -569,7 +569,7 @@ function Playground() {
 
                             <div className="space-y-2">
                               <div className="flex flex-wrap items-center gap-2">
-                                <Code2 className="h-4 w-4 text-[#4a40e0]" />
+                                <Code2 className="h-4 w-4 text-[#170C79]" />
                                 <span className="rounded-full border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                                   Language: {getLanguageLabel(question.coding_language || 'python')}
                                 </span>
@@ -635,8 +635,8 @@ function Playground() {
                         ) : null}
 
                         {isSubmitted ? (
-                          <div className="playground-generated-explanation mt-3 rounded-xl bg-[#f8faff] p-3 text-xs text-[#51607a]">
-                            <p className="playground-generated-question font-bold text-[#242f41]">
+                          <div className="playground-generated-explanation mt-3 rounded-xl bg-[#EFE3CA] p-3 text-xs text-[#51607a]">
+                            <p className="playground-generated-question font-bold text-[#0F172A]">
                               {question.is_correct ? 'Correct answer' : 'Incorrect answer'}
                             </p>
                             {question.explanation ? <p className="playground-generated-question mt-1">{question.explanation}</p> : null}
@@ -651,7 +651,7 @@ function Playground() {
                       type="button"
                       onClick={() => void onSubmit()}
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#4a40e0] px-5 py-3 text-sm font-bold text-white transition-all hover:bg-[#3d30d4] disabled:cursor-not-allowed disabled:opacity-70"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#170C79] px-5 py-3 text-sm font-bold text-white transition-all hover:bg-[#11085c] disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {submitting ? (
                         <>
@@ -673,7 +673,7 @@ function Playground() {
                   )}
                 </div>
               ) : (
-                <div className="card rounded-2xl p-6 text-center text-sm font-medium text-[#6c778c]">
+                <div className="card rounded-2xl p-6 text-center text-sm font-medium text-[#475569]">
                   No active playground test. Generate one from the topic box above.
                 </div>
               )}

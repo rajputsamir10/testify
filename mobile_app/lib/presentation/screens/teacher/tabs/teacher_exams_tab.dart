@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/teacher_provider.dart';
@@ -26,7 +27,7 @@ class TeacherExamsTab extends ConsumerWidget {
                         title: Text(exam['title'] ?? 'Untitled Exam', style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text('Status: ${exam['is_published'] == true ? 'Published' : 'Draft'}'),
                         trailing: IconButton(
-                          icon: const Icon(Icons.edit, color: Color(0xFF1A73E8)),
+                          icon: const Icon(Icons.edit, color: AppColors.primary),
                           onPressed: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => ExamReviewScreen(examId: exam['id'].toString())));
                           },
@@ -36,7 +37,7 @@ class TeacherExamsTab extends ConsumerWidget {
                   },
                 ),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+          error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.error))),
         ),
       ),
     );

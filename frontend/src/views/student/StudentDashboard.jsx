@@ -76,10 +76,10 @@ function StudentDashboard() {
     <div className="space-y-5">
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#242f41] lg:text-[2rem]">Student Dashboard</h1>
-          <p className="mt-1.5 text-sm font-medium text-[#515c70]">Welcome back. Here&apos;s your academic summary.</p>
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#0F172A] lg:text-[2rem]">Student Dashboard</h1>
+          <p className="mt-1.5 text-sm font-medium text-[#475569]">Welcome back. Here&apos;s your academic summary.</p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-2xl border border-white/60 bg-white/60 px-3.5 py-2 text-xs font-bold text-[#4a40e0] shadow-sm">
+        <div className="inline-flex items-center gap-2 rounded-2xl border border-white/60 bg-white/60 px-3.5 py-2 text-xs font-bold text-[#170C79] shadow-sm">
           <CalendarDays className="h-4 w-4" />
           {displayDate}
         </div>
@@ -88,45 +88,45 @@ function StudentDashboard() {
       <section className="grid gap-3.5 md:grid-cols-3">
         <Link
           href="/student/exams"
-          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4a40e0]/20"
+          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#170C79]/20"
           aria-label="Open available exams"
         >
-          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#4a40e0]/5 transition-transform duration-700 group-hover:scale-150" />
+          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10 mb-4 flex items-center justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-[#4a40e0] transition-all group-hover:bg-[#4a40e0] group-hover:text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-[#170C79] transition-all group-hover:bg-[#170C79] group-hover:text-white">
               <ClipboardList className="h-5 w-5" />
             </div>
             <span className="student-dashboard-badge">Live Status</span>
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">Available Exams</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">Available Exams</p>
           <div className="mt-1.5 flex items-end gap-2">
-            <p className="font-heading text-4xl font-black text-[#242f41]">{availableExams.length}</p>
+            <p className="font-heading text-4xl font-black text-[#0F172A]">{availableExams.length}</p>
             <span className="mb-3 h-2 w-2 rounded-full bg-slate-300" />
           </div>
         </Link>
 
         <Link
           href="/student/results"
-          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4a40e0]/20"
+          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#170C79]/20"
           aria-label="Open published results"
         >
-          <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-[#702ae1]/5 transition-transform duration-700 group-hover:scale-150" />
+          <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-[#56B6C6]/5 transition-transform duration-700 group-hover:scale-150" />
           <div className="relative z-10 mb-4 flex items-center justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-50 text-[#702ae1] transition-all group-hover:bg-[#702ae1] group-hover:text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-50 text-[#56B6C6] transition-all group-hover:bg-[#56B6C6] group-hover:text-white">
               <FileText className="h-5 w-5" />
             </div>
             <span className="student-dashboard-badge">Academic</span>
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">Published Results</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">Published Results</p>
           <div className="mt-1.5 flex items-end gap-2">
-            <p className="font-heading text-4xl font-black text-[#242f41]">{results.length}</p>
-            <span className="mb-3 h-2 w-2 rounded-full bg-[#702ae1]" />
+            <p className="font-heading text-4xl font-black text-[#0F172A]">{results.length}</p>
+            <span className="mb-3 h-2 w-2 rounded-full bg-[#56B6C6]" />
           </div>
         </Link>
 
         <Link
           href="/student/results"
-          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4a40e0]/20"
+          className="group relative block overflow-hidden card rounded-3xl p-4 transition-all duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#170C79]/20"
           aria-label="Open result summary"
         >
           <div className="relative z-10 mb-4 flex items-center justify-between">
@@ -135,9 +135,9 @@ function StudentDashboard() {
             </div>
             <span className="student-dashboard-badge">Success Rate</span>
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#515c70]">Pass Count</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#475569]">Pass Count</p>
           <div className="mt-1.5 flex items-end gap-2">
-            <p className="font-heading text-4xl font-black text-[#242f41]">{passCount}</p>
+            <p className="font-heading text-4xl font-black text-[#0F172A]">{passCount}</p>
             <span className="mb-3 h-2 w-2 rounded-full bg-emerald-500" />
           </div>
         </Link>
@@ -147,33 +147,33 @@ function StudentDashboard() {
         <div className="space-y-4 xl:col-span-7">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="h-7 w-1.5 rounded-full bg-[#4a40e0] shadow-[0_0_20px_rgba(74,64,224,0.2)]" />
-              <h2 className="font-heading text-xl font-extrabold text-[#242f41]">Upcoming Exams</h2>
+              <span className="h-7 w-1.5 rounded-full bg-[#170C79] shadow-[0_0_20px_rgba(74,64,224,0.2)]" />
+              <h2 className="font-heading text-xl font-extrabold text-[#0F172A]">Upcoming Exams</h2>
             </div>
-            <Link href="/student/exams" className="group inline-flex items-center gap-2 text-sm font-bold text-[#4a40e0] hover:underline">
+            <Link href="/student/exams" className="group inline-flex items-center gap-2 text-sm font-bold text-[#170C79] hover:underline">
               Open Schedule
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
 
           {availableExams.length === 0 ? (
-            <div className="group flex flex-col items-center justify-center space-y-4 rounded-[2rem] border-2 border-dashed border-slate-300/60 bg-white/35 px-7 py-8 text-center transition-colors hover:border-[#4a40e0]/35">
+            <div className="group flex flex-col items-center justify-center space-y-4 rounded-[2rem] border-2 border-dashed border-slate-300/60 bg-white/35 px-7 py-8 text-center transition-colors hover:border-[#170C79]/35">
               <div className="relative">
-                <div className="absolute inset-0 scale-150 rounded-full bg-[#4a40e0]/12 opacity-0 blur-2xl transition-opacity group-hover:opacity-100" />
-                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-100 bg-white text-slate-300 shadow-xl transition-all duration-500 group-hover:rotate-6 group-hover:text-[#4a40e0]">
+                <div className="absolute inset-0 scale-150 rounded-full bg-[#170C79]/12 opacity-0 blur-2xl transition-opacity group-hover:opacity-100" />
+                <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-100 bg-white text-slate-300 shadow-xl transition-all duration-500 group-hover:rotate-6 group-hover:text-[#170C79]">
                   <CalendarDays className="h-7 w-7" />
                 </div>
               </div>
               <div className="space-y-2">
-                <p className="text-lg font-bold text-[#242f41]">You&apos;re all caught up!</p>
-                <p className="mx-auto max-w-sm text-xs font-medium text-[#515c70] sm:text-sm">
+                <p className="text-lg font-bold text-[#0F172A]">You&apos;re all caught up!</p>
+                <p className="mx-auto max-w-sm text-xs font-medium text-[#475569] sm:text-sm">
                   There are no exams scheduled for you at this moment. Take a break or review your past results.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => void loadDashboard()}
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#4a40e0]/25 px-5 py-2 text-xs font-bold text-[#4a40e0] transition-all hover:bg-[#4a40e0] hover:text-white sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#170C79]/25 px-5 py-2 text-xs font-bold text-[#170C79] transition-all hover:bg-[#170C79] hover:text-white sm:text-sm"
               >
                 <RefreshCw className="h-4 w-4" />
                 Refresh Schedule
@@ -189,19 +189,19 @@ function StudentDashboard() {
                   aria-label={`Open instructions for ${exam.title}`}
                 >
                   <div className="mb-1.5 flex items-start justify-between gap-3">
-                    <p className="font-heading text-sm font-extrabold text-[#242f41] sm:text-base">{exam.title}</p>
-                    <span className="rounded-full bg-[#ecf1ff] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#4a40e0]">
+                    <p className="font-heading text-sm font-extrabold text-[#0F172A] sm:text-base">{exam.title}</p>
+                    <span className="rounded-full bg-[#8ACBD0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#170C79]">
                       {exam.duration_minutes} mins
                     </span>
                   </div>
-                  <p className="line-clamp-2 text-xs font-medium text-[#515c70] sm:text-sm">{exam.description || 'No description provided.'}</p>
+                  <p className="line-clamp-2 text-xs font-medium text-[#475569] sm:text-sm">{exam.description || 'No description provided.'}</p>
                 </Link>
               ))}
 
               <button
                 type="button"
                 onClick={() => void loadDashboard()}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#4a40e0]/20 bg-white px-4 py-1.5 text-xs font-bold text-[#4a40e0] transition-colors hover:bg-[#4a40e0] hover:text-white sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#170C79]/20 bg-white px-4 py-1.5 text-xs font-bold text-[#170C79] transition-colors hover:bg-[#170C79] hover:text-white sm:text-sm"
               >
                 <RefreshCw className="h-4 w-4" />
                 Refresh Schedule
@@ -212,19 +212,19 @@ function StudentDashboard() {
 
         <div className="space-y-4 xl:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-xl font-extrabold text-[#242f41]">Recent Results</h2>
-            <Link href="/student/results" className="text-sm font-bold text-[#4a40e0] hover:underline">
+            <h2 className="font-heading text-xl font-extrabold text-[#0F172A]">Recent Results</h2>
+            <Link href="/student/results" className="text-sm font-bold text-[#170C79] hover:underline">
               View all
             </Link>
           </div>
 
           {latestResult ? (
             <div className="group relative overflow-hidden card rounded-[2rem] p-4 transition-all duration-500 hover:-translate-y-1.5">
-              <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[#4a40e0]/8 blur-3xl transition-colors group-hover:bg-[#4a40e0]/14" />
+              <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[#170C79]/8 blur-3xl transition-colors group-hover:bg-[#170C79]/14" />
               <div className="relative z-10 mb-4 flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-lg font-extrabold tracking-tight text-[#242f41]">{latestResult.exam_title || 'Exam Result'}</h3>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#515c70]/80">Final Assessment</p>
+                  <h3 className="font-heading text-lg font-extrabold tracking-tight text-[#0F172A]">{latestResult.exam_title || 'Exam Result'}</h3>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#475569]/80">Final Assessment</p>
                 </div>
                 <span
                   className={[
@@ -242,13 +242,13 @@ function StudentDashboard() {
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <div className="flex items-baseline gap-1">
-                      <span className="font-heading text-4xl font-black text-[#4a40e0]">{latestPercentageLabel}</span>
-                      <span className="font-heading text-xl font-extrabold text-[#4a40e0]/65">%</span>
+                      <span className="font-heading text-4xl font-black text-[#170C79]">{latestPercentageLabel}</span>
+                      <span className="font-heading text-xl font-extrabold text-[#170C79]/65">%</span>
                     </div>
                   </div>
                   <Link
                     href="/student/results"
-                    className="group/btn flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-100 bg-white text-[#242f41] shadow-sm transition-all hover:bg-[#4a40e0] hover:text-white hover:shadow-lg hover:shadow-[#4a40e0]/25"
+                    className="group/btn flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-100 bg-white text-[#0F172A] shadow-sm transition-all hover:bg-[#170C79] hover:text-white hover:shadow-lg hover:shadow-[#170C79]/25"
                     aria-label="View result details"
                   >
                     <Eye className="h-4 w-4" />
@@ -257,13 +257,13 @@ function StudentDashboard() {
 
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#4a40e0]">
+                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[#170C79]">
                       {latestResult.is_passed ? 'Perfect Score' : 'Needs Improvement'}
                     </span>
-                    <span className="text-[11px] font-bold text-[#6c778c]">{formatResultDate(latestResult)}</span>
+                    <span className="text-[11px] font-bold text-[#475569]">{formatResultDate(latestResult)}</span>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100/90 p-0.5">
-                    <div className="relative h-full rounded-full bg-gradient-to-r from-[#4a40e0] to-[#702ae1]" style={{ width: `${latestPercentageClamped}%` }}>
+                    <div className="relative h-full rounded-full bg-gradient-to-r from-[#170C79] to-[#56B6C6]" style={{ width: `${latestPercentageClamped}%` }}>
                       <div className="absolute inset-0 animate-pulse bg-white/20" />
                     </div>
                   </div>
@@ -271,7 +271,7 @@ function StudentDashboard() {
               </div>
             </div>
           ) : (
-            <div className="card rounded-[2rem] p-6 text-center text-sm font-medium text-[#6c778c]">
+            <div className="card rounded-[2rem] p-6 text-center text-sm font-medium text-[#475569]">
               No published results yet.
             </div>
           )}
@@ -285,21 +285,21 @@ function StudentDashboard() {
                   className="card flex items-center gap-3 rounded-2xl p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-24px_rgba(74,64,224,0.6)]"
                   aria-label={`Open results page for ${result.exam_title || 'exam result'}`}
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ecf1ff] text-[#4a40e0]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#8ACBD0] text-[#170C79]">
                     <Trophy className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-heading text-base font-bold text-[#242f41]">{result.exam_title || 'Exam Result'}</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#6c778c]">{formatResultDate(result)}</p>
+                    <p className="truncate font-heading text-base font-bold text-[#0F172A]">{result.exam_title || 'Exam Result'}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">{formatResultDate(result)}</p>
                   </div>
-                  <span className="rounded-full bg-[#ecf1ff] px-3 py-1 text-xs font-black text-[#4a40e0]">
+                  <span className="rounded-full bg-[#8ACBD0] px-3 py-1 text-xs font-black text-[#170C79]">
                     {Number(result.percentage || 0).toFixed(1)}%
                   </span>
                 </Link>
               ))}
             </div>
           ) : (
-            <div className="card rounded-[2rem] p-6 text-center text-sm font-medium text-[#6c778c]">
+            <div className="card rounded-[2rem] p-6 text-center text-sm font-medium text-[#475569]">
               No more recent results to show right now.
             </div>
           )}

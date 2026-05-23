@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'login_screen.dart';
@@ -34,7 +35,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: AppColors.background,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32.0),
@@ -43,18 +44,18 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen> {
             children: [
               GestureDetector(
                 onTap: _handleHiddenTap,
-                child: const Icon(Icons.build_circle, size: 100, color: Colors.amber),
+                child: const Icon(Icons.build_circle, size: 100, color: AppColors.warning),
               ),
               const SizedBox(height: 24),
               const Text(
                 'Under Maintenance',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.primaryText),
               ),
               const SizedBox(height: 16),
               Text(
                 widget.message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: Colors.black54),
+                style: const TextStyle(fontSize: 16, color: AppColors.secondaryText),
               ),
             ],
           ),

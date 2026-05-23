@@ -13,7 +13,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
       />
       <div className={`relative w-full ${maxWidth} overflow-hidden rounded-[1.6rem] border border-slate-200/70 bg-white p-6 shadow-2xl transition-all`}>
         <div className="mb-5 flex items-center justify-between">
-          <h3 className="text-xl font-bold text-[#242f41]">{title}</h3>
+          <h3 className="text-xl font-bold text-[#0F172A]">{title}</h3>
           <button 
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700"

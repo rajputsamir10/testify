@@ -1,3 +1,4 @@
+import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/exam_builder_provider.dart';
@@ -41,7 +42,7 @@ class _CreateExamScreenState extends ConsumerState<CreateExamScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Exam Structure'), backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('Create Exam Structure'), backgroundColor: AppColors.primary, foregroundColor: Colors.white),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
@@ -58,21 +59,21 @@ class _CreateExamScreenState extends ConsumerState<CreateExamScreen> {
             ),
             const SizedBox(height: 24),
             ListTile(
-              shape: RoundedRectangleBorder(side: const BorderSide(color: Colors.grey), borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(side: const BorderSide(color: AppColors.secondaryText), borderRadius: BorderRadius.circular(4)),
               title: Text(_startTime == null ? 'Select Start Time' : 'Start: ${_startTime.toString()}'),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _pickDateTime(true),
             ),
             const SizedBox(height: 16),
             ListTile(
-              shape: RoundedRectangleBorder(side: const BorderSide(color: Colors.grey), borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(side: const BorderSide(color: AppColors.secondaryText), borderRadius: BorderRadius.circular(4)),
               title: Text(_endTime == null ? 'Select End Time' : 'End: ${_endTime.toString()}'),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _pickDateTime(false),
             ),
             const SizedBox(height: 32),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A73E8), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
               onPressed: () {
                 if (_titleController.text.isEmpty || _startTime == null || _endTime == null) {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all fields')));
