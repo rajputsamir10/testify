@@ -7,6 +7,7 @@ import '../providers/payment_provider.dart';
 import '../../core/utils/payment_service.dart';
 import '../../data/repositories/admin_repository.dart';
 import 'admin_dialogs.dart';
+import 'login_screen.dart';
 
 class AdminDashboard extends ConsumerStatefulWidget {
   const AdminDashboard({super.key});
@@ -57,6 +58,11 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             icon: const Icon(Icons.logout),
             onPressed: () {
               ref.read(authProvider.notifier).logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => LoginScreen()),
+                (route) => false,
+              );
             },
           )
         ],
@@ -415,7 +421,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Text(plan['description'] ?? '', style: TextStyle(color: isEnterprise ? AppColors.secondaryText.shade300 : AppColors.secondaryText.shade700)),
+                              Text(plan['description'] ?? '', style: TextStyle(color: isEnterprise ? AppColors.secondaryText.withOpacity(0.7) : AppColors.secondaryText)),
                               const SizedBox(height: 24),
                               Expanded(
                                 child: ListView.builder(

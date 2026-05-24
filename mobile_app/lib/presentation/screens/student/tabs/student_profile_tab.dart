@@ -1,8 +1,9 @@
 import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../providers/auth_provider.dart';
-import '../../../providers/student_provider.dart';
+import 'package:mobile_app/presentation/providers/auth_provider.dart';
+import 'package:mobile_app/presentation/screens/login_screen.dart';
+import 'package:mobile_app/presentation/providers/student_provider.dart';
 
 class StudentProfileTab extends ConsumerWidget {
   const StudentProfileTab({super.key});
@@ -59,6 +60,11 @@ class StudentProfileTab extends ConsumerWidget {
             title: const Text('Logout', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
             onTap: () {
               ref.read(authProvider.notifier).logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => LoginScreen()),
+                (route) => false,
+              );
             },
           ),
         ],

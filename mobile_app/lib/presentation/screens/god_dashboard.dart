@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/god_provider.dart';
 import '../providers/auth_provider.dart';
 import '../../data/repositories/god_repository.dart';
+import 'login_screen.dart';
+import 'god/enterprise_inquiries_tab.dart';
 
 class GodDashboard extends ConsumerStatefulWidget {
   const GodDashboard({super.key});
@@ -38,11 +40,23 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
             icon: const Icon(Icons.logout),
             onPressed: () {
               ref.read(authProvider.notifier).logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => LoginScreen()),
+                (route) => false,
+              );
             },
           )
         ],
       ),
-      body: _buildBody(),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildOrganizationsTab(),
+          _buildTransactionsTab(),
+          const EnterpriseInquiriesTab(),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
@@ -52,16 +66,10 @@ class _GodDashboardState extends ConsumerState<GodDashboard> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.business), label: 'Organizations'),
           BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: 'Transactions'),
-          BottomNavigationBarItem(icon: Icon(Icons.local_shipping), label: 'Enterprise'),
+          BottomNavigationBarItem(icon: Icon(Icons.forum), label: 'Inquiries'),
         ],
       ),
     );
-  }
-
-  Widget _buildBody() {
-    if (_selectedIndex == 0) return _buildOrganizationsTab();
-    if (_selectedIndex == 1) return _buildTransactionsTab();
-    return _buildEnterpriseTab();
   }
 
   Widget _buildOrganizationsTab() {

@@ -2,6 +2,7 @@ import 'package:mobile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../core/utils/error_handler.dart';
 import 'verify_otp_screen.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -53,7 +54,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => VerifyOTPScreen(email: email)));
                       }
                     } catch (e) {
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorHandler.getErrorMessage(e))));
                     } finally {
                       if (mounted) setState(() => _isLoading = false);
                     }

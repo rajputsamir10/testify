@@ -40,7 +40,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       
       // Card Theme
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 2,
         shadowColor: AppColors.primaryText.withOpacity(0.08),
@@ -171,7 +171,6 @@ class AppTheme {
       // Progress Indicator Theme
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
-        refreshIndicatorColor: AppColors.primary,
       ),
     );
   }

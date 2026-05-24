@@ -6,6 +6,8 @@ import 'package:camera/camera.dart';
 import '../../core/utils/proctoring_service.dart';
 import '../providers/student_provider.dart';
 import '../../data/repositories/student_repository.dart';
+import '../../core/utils/error_handler.dart';
+import 'package:flutter_windowmanager/flutter_windowmanager.dart';
 
 class StudentExamScreen extends ConsumerStatefulWidget {
   final String examId;
@@ -20,6 +22,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
   CameraController? _cameraController;
   int _faceCount = 1;
   int _violationCount = 0;
+  bool _isRequestingPermissions = true;
 
   String? _attemptId;
   List<dynamic> _answers = [];
@@ -30,11 +33,17 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
   final Map<String, TextEditingController> _textControllers = {};
   final Map<String, Map<String, dynamic>> _executionResults = {};
 
+  void _secureScreen() async {
+    try {
+      await FlutterWindowManager.addFlags(FlutterWindowManager.FLAG_SECURE);
+    } catch (_) {}
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _initializeProctoring();
+    _secureScreen();
     _startExam();
   }
 
@@ -50,9 +59,10 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
           _answers = answersData;
           _isLoading = false;
         });
+        _initializeProctoring();
       }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) setState(() { _error = ErrorHandler.getErrorMessage(e); _isLoading = false; });
     }
   }
 
@@ -66,13 +76,20 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
       }
     };
     final controller = await _proctoringService.initializeCamera();
-    if (mounted) setState(() => _cameraController = controller);
+    if (mounted) {
+      setState(() {
+        _cameraController = controller;
+        _isRequestingPermissions = false;
+      });
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      _recordViolation('Browser/App tab switched.');
+      if (!_isRequestingPermissions) {
+        _recordViolation('Browser/App tab switched.');
+      }
     }
   }
 
@@ -93,6 +110,9 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    try {
+      FlutterWindowManager.clearFlags(FlutterWindowManager.FLAG_SECURE);
+    } catch (_) {}
     _proctoringService.dispose();
     _pageController.dispose();
     for (var controller in _textControllers.values) {
@@ -105,7 +125,7 @@ class _StudentExamScreenState extends ConsumerState<StudentExamScreen> with Widg
     try {
       await ref.read(studentRepositoryProvider).updateAnswer(answerId, payload);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to save answer: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to save answer: ${ErrorHandler.getErrorMessage(e)}')));
     }
   }
 

@@ -3,6 +3,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/api/api_client.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:dio/dio.dart';
+import '../../core/utils/error_handler.dart';
 
 enum AuthStatus { initial, authenticated, unauthenticated, loading, error, requires2fa }
 
@@ -63,16 +64,9 @@ class AuthNotifier extends Notifier<AuthState> {
       }
 
       state = state.copyWith(status: AuthStatus.authenticated, role: role);
-    } on DioException catch (e) {
-      String msg = 'Login failed';
-      if (e.response != null && e.response?.data != null) {
-        msg = e.response?.data.toString() ?? msg;
-      } else {
-        msg = e.message ?? msg;
-      }
-      state = state.copyWith(status: AuthStatus.error, errorMessage: msg);
     } catch (e) {
-      state = state.copyWith(status: AuthStatus.error, errorMessage: e.toString());
+      final msg = ErrorHandler.getErrorMessage(e);
+      state = state.copyWith(status: AuthStatus.error, errorMessage: msg);
     }
   }
 
@@ -91,7 +85,8 @@ class AuthNotifier extends Notifier<AuthState> {
 
       state = AuthState(status: AuthStatus.authenticated, role: response['user']['role']);
     } catch (e) {
-      state = AuthState(status: AuthStatus.error, errorMessage: e.toString());
+      final msg = ErrorHandler.getErrorMessage(e);
+      state = AuthState(status: AuthStatus.error, errorMessage: msg);
     }
   }
 

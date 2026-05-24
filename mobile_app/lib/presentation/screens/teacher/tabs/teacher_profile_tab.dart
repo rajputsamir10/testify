@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/teacher_provider.dart';
+import '../../login_screen.dart';
 
 class TeacherProfileTab extends ConsumerWidget {
   const TeacherProfileTab({super.key});
@@ -88,6 +89,11 @@ class TeacherProfileTab extends ConsumerWidget {
                   title: const Text('Logout', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
                   onTap: () {
                     ref.read(authProvider.notifier).logout();
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (_) => LoginScreen()),
+                      (route) => false,
+                    );
                   },
                 ),
               ],
