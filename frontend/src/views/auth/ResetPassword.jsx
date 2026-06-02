@@ -67,7 +67,7 @@ function ResetPassword() {
       sessionStorage.removeItem('reset_token')
       sessionStorage.removeItem('reset_role')
       toast.success('Password reset successful')
-      router.push('/login/admin')
+      router.push('/login-selection')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Password reset failed'))
     }
