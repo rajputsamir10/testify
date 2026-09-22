@@ -100,6 +100,7 @@ function AdminAuth() {
   const [otpBusy, setOtpBusy] = useState(false)
   const [otpResendSeconds, setOtpResendSeconds] = useState(0)
   const [emailExistsError, setEmailExistsError] = useState('')
+  const [emailInactiveWarning, setEmailInactiveWarning] = useState(false)
   const previousSignupEmailRef = useRef('')
 
   // 2FA States
