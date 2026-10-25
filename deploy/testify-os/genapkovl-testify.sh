@@ -7,6 +7,7 @@
 
 HOSTNAME="${1:-testify-os}"
 tmp="$(mktemp -d)"
+chmod 755 "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 
 rc_add() {
@@ -28,6 +29,7 @@ rc_add hostname boot
 rc_add bootmisc boot
 rc_add syslog boot
 rc_add networking boot
+rc_add wpa_supplicant boot
 rc_add dbus default
 rc_add mount-ro shutdown
 rc_add killprocs shutdown
@@ -164,8 +166,12 @@ curl
 tzdata
 EOF
 
+mkdir -p "$tmp"/home
+chmod 755 "$tmp"/home
 chmod 755 "$tmp"/home/student
+chown -R 1000:1000 "$tmp"/home/student
 chmod 644 "$tmp"/home/student/.profile
+chmod 755 "$tmp"/home/student/.xinitrc
 
 # 9. Pack into apkovl archive
 tar -C "$tmp" -c -z -f "$1.apkovl.tar.gz" .
