@@ -56,6 +56,16 @@ class StartExamView(APIView):
     permission_classes = [IsStudent]
 
     def post(self, request, exam_id):
+        if getattr(settings, "EXAM_REQUIRE_SECURE_CLIENT", False):
+            client = request.META.get("HTTP_X_TESTIFY_CLIENT", "")
+            if client not in ("android-app-v1", "os-kiosk-v1"):
+                return Response(
+                    {
+                        "detail": "Exams must be taken via Testify OS (Bootable Live USB) or the Testify Android App. Standard web browsers are prohibited.",
+                        "code": "SECURE_CLIENT_REQUIRED",
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
         attempt = services.start_exam(request.user, exam_id)
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_201_CREATED)
 

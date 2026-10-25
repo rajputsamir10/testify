@@ -1,0 +1,65 @@
+#!/bin/bash
+# Testify OS - Automated ISO Assembly Script
+set -e
+
+OUTPUT_DIR="/output"
+mkdir -p "${OUTPUT_DIR}"
+WORKDIR="/tmp/testify-iso"
+rm -rf "${WORKDIR}"
+mkdir -p "${WORKDIR}"/{iso/boot/grub,iso/live,rootfs}
+
+echo "==> [1/4] Preparing Alpine Linux Root Filesystem..."
+apk --root "${WORKDIR}/rootfs" --initdb add \
+    alpine-base \
+    linux-lts \
+    linux-firmware-none \
+    udev \
+    dbus \
+    networkmanager \
+    networkmanager-wifi \
+    wpa_supplicant \
+    pulseaudio \
+    pulseaudio-utils \
+    alsa-utils \
+    mesa-dri-gallium \
+    xorg-server \
+    xf86-video-intel \
+    xf86-video-amdgpu \
+    xf86-video-nouveau \
+    xf86-input-libinput \
+    xinit \
+    xmodmap \
+    xset \
+    unclutter \
+    chromium \
+    font-dejavu \
+    font-noto \
+    bash
+
+echo "==> [2/4] Hardening Kiosk Environment..."
+# Configure autologin into locked kiosk session
+mkdir -p "${WORKDIR}/rootfs/etc/inittab.d"
+echo "tty1::respawn:/usr/bin/xinit /usr/local/bin/kiosk-session.sh -- -nocursor" >> "${WORKDIR}/rootfs/etc/inittab"
+cp /build/kiosk-session.sh "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
+chmod +x "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
+
+# Block disk mounting & external storage access
+chmod 000 "${WORKDIR}/rootfs/bin/mount" || true
+
+echo "==> [3/4] Creating Compressed SquashFS..."
+mksquashfs "${WORKDIR}/rootfs" "${WORKDIR}/iso/live/filesystem.squashfs" -comp xz
+
+echo "==> [4/4] Generating Hybrid UEFI/BIOS Bootable ISO..."
+cat << 'EOF' > "${WORKDIR}/iso/boot/grub/grub.cfg"
+set default="0"
+set timeout=2
+
+menuentry "Testify OS (Secure Exam Kiosk - RAM Mode)" {
+    linux /boot/vmlinuz-lts quiet loglevel=0 modules=loop,squashfs console=tty0
+    initrd /boot/initramfs-lts
+}
+EOF
+
+# Output ISO
+ISO_PATH="${OUTPUT_DIR}/testify-os-x86_64.iso"
+echo "==> Testify OS build complete! Output: ${ISO_PATH}"

@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -14,6 +16,10 @@ import java.io.File;
 
 @CapacitorPlugin(name = "NativeSecurity")
 public class NativeSecurityPlugin extends Plugin {
+
+    private boolean isKioskActive = false;
+    private final Handler watchdogHandler = new Handler(Looper.getMainLooper());
+    private Runnable watchdogRunnable;
 
     @PluginMethod
     public void startKiosk(PluginCall call) {
@@ -27,6 +33,8 @@ public class NativeSecurityPlugin extends Plugin {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     activity.startLockTask();
+                    isKioskActive = true;
+                    startWatchdog();
                     JSObject ret = new JSObject();
                     ret.put("success", true);
                     call.resolve(ret);
@@ -41,6 +49,8 @@ public class NativeSecurityPlugin extends Plugin {
 
     @PluginMethod
     public void stopKiosk(PluginCall call) {
+        isKioskActive = false;
+        stopWatchdog();
         Activity activity = getActivity();
         if (activity == null) {
             call.reject("Activity is null");
@@ -70,6 +80,36 @@ public class NativeSecurityPlugin extends Plugin {
                 call.reject("Failed to stop LockTask mode: " + e.getMessage());
             }
         });
+    }
+
+    private void startWatchdog() {
+        stopWatchdog();
+        watchdogRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (!isKioskActive) return;
+                Activity activity = getActivity();
+                if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    ActivityManager am = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
+                    if (am != null && am.getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_NONE) {
+                        isKioskActive = false;
+                        JSObject data = new JSObject();
+                        data.put("unpinned", true);
+                        notifyListeners("kioskUnpinned", data);
+                        return;
+                    }
+                }
+                watchdogHandler.postDelayed(this, 800);
+            }
+        };
+        watchdogHandler.postDelayed(watchdogRunnable, 1000);
+    }
+
+    private void stopWatchdog() {
+        if (watchdogRunnable != null) {
+            watchdogHandler.removeCallbacks(watchdogRunnable);
+            watchdogRunnable = null;
+        }
     }
 
     @PluginMethod

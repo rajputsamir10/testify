@@ -43,6 +43,7 @@ function isPublicPath(pathname = '') {
 }
 
 import { getDeviceFingerprint } from '../utils/security'
+import { Capacitor } from '@capacitor/core'
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -54,6 +55,19 @@ api.interceptors.request.use(
     const fingerprint = getDeviceFingerprint()
     if (fingerprint) {
       config.headers['X-Device-Fingerprint'] = fingerprint
+    }
+
+    if (typeof window !== 'undefined') {
+      if (window.__TESTIFY_OS__ || navigator.userAgent.includes('TestifyOS')) {
+        config.headers['X-Testify-Client'] = 'os-kiosk-v1'
+      } else if (
+        (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform()) ||
+        Boolean(window?.Capacitor?.isNativePlatform?.()) ||
+        window?.location?.protocol === 'capacitor:' ||
+        window?.location?.protocol === 'ionic:'
+      ) {
+        config.headers['X-Testify-Client'] = 'android-app-v1'
+      }
     }
 
     return config

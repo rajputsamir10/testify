@@ -54,3 +54,24 @@ export async function stopKioskMode() {
     return false
   }
 }
+
+/**
+ * Listens for hardware unpin events (when cadet executes Back+Overview unpin gesture).
+ * Returns an unsubscribe cleanup function.
+ */
+export function onKioskUnpinned(callback) {
+  if (!Capacitor.isNativePlatform()) {
+    return () => {}
+  }
+
+  let cleanup = () => {}
+  NativeSecurity.addListener('kioskUnpinned', (data) => {
+    callback(data)
+  }).then((handle) => {
+    cleanup = () => handle.remove()
+  }).catch((err) => {
+    console.warn('[NativeSecurity] Failed to attach kioskUnpinned listener:', err)
+  })
+
+  return () => cleanup()
+}

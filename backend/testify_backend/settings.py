@@ -270,7 +270,11 @@ CORS_ALLOW_CREDENTIALS = True
 from corsheaders.defaults import default_headers
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-device-fingerprint",
+    "x-testify-client",
 ]
+
+# Client verification gatekeeper (enforce Testify OS / Testify Android App for exams)
+EXAM_REQUIRE_SECURE_CLIENT = env.bool("EXAM_REQUIRE_SECURE_CLIENT", default=False)
 
 # Keep local web clients working in development even if .env origins are stale.
 if DEBUG:

@@ -16,7 +16,7 @@ import { getErrorMessage } from '../../utils/errors'
 import { getLanguageLabel } from '../../utils/codeTemplates'
 import ExamWatermark from '../../components/ExamWatermark'
 import { useAuth } from '../../context/AuthContext'
-import { checkDeviceIntegrity, startKioskMode, stopKioskMode } from '../../utils/securityNative'
+import { checkDeviceIntegrity, startKioskMode, stopKioskMode, onKioskUnpinned } from '../../utils/securityNative'
 
 function isMobileDevice() {
   if (typeof navigator === 'undefined') return false
@@ -96,6 +96,8 @@ function ExamInterface() {
       setLockOverlayMessage('Exam auto-submitted due to repeated proctoring violations.')
     } else if (reason === 'network_violation') {
       setLockOverlayMessage('Exam auto-submitted due to prolonged network disconnection.')
+    } else if (reason === 'kiosk_unpinned_escape') {
+      setLockOverlayMessage('Exam auto-submitted due to exiting kiosk lockdown mode.')
     } else {
       setLockOverlayMessage('Exam auto-submitted due to repeated tab switching.')
     }
@@ -226,15 +228,26 @@ function ExamInterface() {
     return () => { active = false }
   }, [])
 
-  // Native Kiosk / LockTask Mode on Android
+  // Native Kiosk / LockTask Mode & Unpin Tripwire on Android
   useEffect(() => {
     if (!loading && attemptId && !securityBlockReason && !redirectScheduled) {
       void startKioskMode()
+
+      const unsubscribe = onKioskUnpinned(() => {
+        toast.error('⚠️ Kiosk mode unpinned! Exam auto-submitted due to security violation.', {
+          autoClose: false,
+          closeOnClick: false,
+        })
+        handleViolationAutoSubmit('kiosk_unpinned_escape')
+        void studentAPI.recordViolation(attemptId, { reason: 'kiosk_unpinned_escape' })
+      })
+
+      return () => {
+        unsubscribe()
+        void stopKioskMode()
+      }
     }
-    return () => {
-      void stopKioskMode()
-    }
-  }, [loading, attemptId, securityBlockReason, redirectScheduled])
+  }, [loading, attemptId, securityBlockReason, redirectScheduled, handleViolationAutoSubmit])
 
   // Full-Screen Enforcement
   useEffect(() => {
