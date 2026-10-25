@@ -2,6 +2,7 @@
   "appId": "com.testify.app",
   "appName": "Testify",
   "webDir": "public",
+  "backgroundColor": "#0F172A",
   "server": {
     "url": "https://testify.software",
     "cleartext": false
