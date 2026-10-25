@@ -22,9 +22,9 @@ const strongPasswordSchema = z
 
 const schema = z
   .object({
-    email: z.string().email(),
+    email: z.string().email('Please enter a valid email address'),
     new_password: strongPasswordSchema,
-    confirm_password: z.string().min(8),
+    confirm_password: z.string().min(8, 'Please confirm your password'),
   })
   .refine((value) => value.new_password === value.confirm_password, {
     path: ['confirm_password'],

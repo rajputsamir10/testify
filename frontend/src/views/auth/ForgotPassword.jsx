@@ -10,7 +10,7 @@ import { authAPI } from '../../api/authAPI'
 import { getErrorMessage } from '../../utils/errors'
 
 const schema = z.object({
-  identifier: z.string().min(2),
+  identifier: z.string().min(1, 'Please enter your email, roll number, or teacher ID'),
 })
 
 function ForgotPassword() {

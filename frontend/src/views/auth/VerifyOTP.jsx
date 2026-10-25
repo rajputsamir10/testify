@@ -10,8 +10,8 @@ import { authAPI } from '../../api/authAPI'
 import { getErrorMessage } from '../../utils/errors'
 
 const schema = z.object({
-  email: z.string().email(),
-  otp: z.string().length(6),
+  email: z.string().email('Please enter a valid email address'),
+  otp: z.string().length(6, 'Please enter the 6-digit verification code'),
 })
 
 function VerifyOTP() {

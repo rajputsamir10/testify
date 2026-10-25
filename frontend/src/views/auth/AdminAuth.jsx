@@ -36,13 +36,13 @@ const strongPasswordSchema = z
 
 const signupSchema = z
   .object({
-    full_name: z.string().min(2),
-    email: z.string().email(),
+    full_name: z.string().min(2, 'Please enter your full name'),
+    email: z.string().email('Please enter a valid email address'),
     otp: z.string().optional(),
     password: strongPasswordSchema,
-    confirm_password: z.string().min(8),
-    organization_name: z.string().min(2),
-    organization_email: z.string().email(),
+    confirm_password: z.string().min(8, 'Please confirm your password'),
+    organization_name: z.string().min(2, 'Please enter your organization name'),
+    organization_email: z.string().email('Please enter a valid organization email'),
   })
   .refine((value) => value.password === value.confirm_password, {
     path: ['confirm_password'],
@@ -50,8 +50,8 @@ const signupSchema = z
   })
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(1, 'Please enter your password'),
 })
 
 function Input({ label, type = 'text', register, name, error, placeholder, icon: Icon }) {

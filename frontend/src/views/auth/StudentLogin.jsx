@@ -24,8 +24,8 @@ import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
 
 const schema = z.object({
-  roll_number: z.string().min(1),
-  password: z.string().min(1),
+  roll_number: z.string().min(1, 'Please enter your roll number'),
+  password: z.string().min(1, 'Please enter your password'),
 })
 
 function StudentLogin() {

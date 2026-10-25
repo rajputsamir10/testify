@@ -12,8 +12,8 @@ import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
 
 const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(1, 'Please enter your password'),
   access_key: z.string().min(1, 'God access key is required'),
 })
 
