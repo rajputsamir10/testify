@@ -118,19 +118,19 @@ function Landing() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-[#070d18] dark:text-[#e8efff] transition-colors duration-200">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0b1322]/95">
         <nav className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-slate-900">
+          <div className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white">
               <BarChart3 className="h-5 w-5" />
             </div>
             <span>Testify</span>
           </div>
-          <div className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
-            <a href="#features" className="transition hover:text-[#170C79]">Features</a>
-            <a href="#pricing" className="transition hover:text-[#170C79]">Pricing</a>
-            <a href="#how-it-works" className="transition hover:text-[#170C79]">How it works</a>
+          <div className="hidden items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300 md:flex">
+            <a href="#features" className="transition hover:text-[#170C79] dark:hover:text-[#8ACBD0]">Features</a>
+            <a href="#pricing" className="transition hover:text-[#170C79] dark:hover:text-[#8ACBD0]">Pricing</a>
+            <a href="#how-it-works" className="transition hover:text-[#170C79] dark:hover:text-[#8ACBD0]">How it works</a>
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggleButton compact />
@@ -151,7 +151,7 @@ function Landing() {
 
           <div className="mx-auto grid w-full max-w-7xl items-center gap-16 lg:grid-cols-2">
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79]">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#170C79] dark:border-slate-800 dark:bg-slate-900 dark:text-[#8ACBD0]">
                 <Sparkles className="h-3 w-3" />
                 Redefining Digital Assessments
               </div>
@@ -160,7 +160,7 @@ function Landing() {
                 Secure Exams, <span className="bg-gradient-to-r from-[#170C79] to-[#56B6C6] bg-clip-text text-transparent">Made Simple</span>
               </h1>
               
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
                 The ultimate platform for organizations to deliver secure, scalable, and intelligent online examinations with real-time proctoring and AI-powered evaluation.
               </p>
 
@@ -173,7 +173,7 @@ function Landing() {
                 </Link>
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-900 transition hover:border-[#170C79] hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-900 transition hover:border-[#170C79] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
                 >
                   <GraduationCap className="h-5 w-5" />
                   Sign In
@@ -182,7 +182,7 @@ function Landing() {
             </div>
 
             <div className="relative z-10">
-              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl transition-all duration-500 hover:-translate-y-2">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl transition-all duration-500 hover:-translate-y-2 dark:border-slate-800 dark:bg-[#111e33]">
                 <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#170C79]/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10 space-y-4">
                   <div className="flex items-center justify-between">
@@ -195,13 +195,13 @@ function Landing() {
                   </div>
                   
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#170C79]">
                         <BookOpenCheck className="h-4 w-4" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-xs font-semibold text-slate-900">Active Exams</p>
-                        <p className="text-lg font-black text-slate-900">24</p>
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white">Active Exams</p>
+                        <p className="text-lg font-black text-slate-900 dark:text-white">24</p>
                       </div>
                       <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">+15%</span>
                     </div>
@@ -245,13 +245,13 @@ function Landing() {
                 const colors = colorMap[card.color]
 
                 return (
-                  <article key={card.title} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                  <article key={card.title} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#111e33]">
                     <div className={`absolute -right-12 -top-12 h-32 w-32 rounded-full ${colors.orb} transition-transform duration-700 group-hover:scale-150`} />
                     <div className={`relative z-10 mb-5 inline-flex rounded-2xl ${colors.bg} p-3 ${colors.icon}`}>
                       <card.icon className="h-6 w-6" />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900">{card.title}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{card.description}</p>
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{card.description}</p>
                   </article>
                 )
               })}
@@ -271,35 +271,35 @@ function Landing() {
             </div>
 
             <div className="grid gap-8 md:grid-cols-3">
-              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#111e33]">
                 <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-indigo-500/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#170C79]">
                     <Building2 className="h-6 w-6" />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900">1. Create Organization</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">1. Create Organization</h3>
                   <p className="mt-3 text-slate-600">Set up your institution and invite admins to manage the platform.</p>
                 </div>
               </div>
 
-              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#111e33]">
                 <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-purple-500/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-[#56B6C6]">
                     <Layers className="h-6 w-6" />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900">2. Build Exams</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">2. Build Exams</h3>
                   <p className="mt-3 text-slate-600">Create exams with AI assistance or use pre-built question banks.</p>
                 </div>
               </div>
 
-              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#111e33]">
                 <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-emerald-500/5 transition-transform duration-700 group-hover:scale-150" />
                 <div className="relative z-10">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900">3. Deliver & Evaluate</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">3. Deliver & Evaluate</h3>
                   <p className="mt-3 text-slate-600">Administer exams with proctoring and get instant AI-powered results.</p>
                 </div>
               </div>
@@ -324,8 +324,8 @@ function Landing() {
                   key={plan.name}
                   className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-500 ${
                     plan.is_featured
-                      ? 'scale-[1.02] border border-[#170C79] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#170C79]/15'
-                      : 'border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg'
+                      ? 'scale-[1.02] border border-[#170C79] bg-gradient-to-br from-white to-indigo-50 shadow-2xl shadow-[#170C79]/15 dark:from-[#111e33] dark:to-[#170C79]/30 dark:border-indigo-500'
+                      : 'border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#111e33]'
                   }`}
                 >
                   {plan.is_featured && (
@@ -339,9 +339,9 @@ function Landing() {
                       </span>
                     )}
                     
-                    <h3 className="mt-4 text-2xl font-bold capitalize text-slate-900">{plan.name}</h3>
+                    <h3 className="mt-4 text-2xl font-bold capitalize text-slate-900 dark:text-white">{plan.name}</h3>
                     <div className="mt-4 flex items-baseline gap-2">
-                      <span className="text-5xl font-black text-slate-900">
+                      <span className="text-5xl font-black text-slate-900 dark:text-white">
                         {plan.price_inr > 0 ? `₹${plan.price_inr.toLocaleString()}` : (plan.name === 'enterprise' ? 'Custom' : 'Free')}
                       </span>
                       <span className="text-sm font-semibold text-slate-600">{plan.period}</span>
@@ -376,7 +376,7 @@ function Landing() {
         </section>
 
         <section className="px-6 py-28">
-          <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50 p-12 text-center shadow-xl md:p-16">
+          <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50 p-12 text-center shadow-xl md:p-16 dark:border-slate-800 dark:from-[#111e33] dark:to-[#170C79]/20">
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#170C79]/5 blur-3xl" />
             <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#56B6C6]/5 blur-3xl" />
             <div className="relative z-10">
@@ -405,10 +405,10 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white px-6 py-14">
+      <footer className="border-t border-slate-200 bg-white px-6 py-14 dark:border-slate-800 dark:bg-[#070d18]">
         <div className="mx-auto grid w-full max-w-7xl gap-10 md:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+            <div className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 dark:text-white">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white">
                 <BarChart3 className="h-4 w-4" />
               </div>

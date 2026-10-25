@@ -62,21 +62,23 @@ function StudentLogin() {
       }
 
       login(data.user || data.access, data.refresh)
-      toast.success('Student login successful')
+      toast.success('Login successful')
       router.push('/student')
     } catch (error) {
-      console.error('Login error:', error)
-      toast.error(getErrorMessage(error, 'Student login failed'))
+      toast.error(getErrorMessage(error, 'Login failed'))
     }
   }
 
   const onVerify2FA = async (e) => {
     e.preventDefault()
-    if (twoFactorToken.length < 6) return
-    
-    setVerifying2FA(true)
+    if (!twoFactorToken || twoFactorToken.length < 6) {
+      toast.error('Please enter a valid 6-digit 2FA code')
+      return
+    }
+
     try {
-      const { data } = await authAPI.loginVerify2FA({
+      setVerifying2FA(true)
+      const { data } = await authAPI.verify2FALogin({
         user_id: tempUserData.user_id,
         token: twoFactorToken
       })
@@ -92,7 +94,7 @@ function StudentLogin() {
   }
 
   return (
-    <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A]">
+    <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A] transition-colors duration-200">
       <div className="flex min-h-screen flex-col lg:flex-row">
         <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:w-1/2 lg:p-16">
           <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
@@ -151,9 +153,12 @@ function StudentLogin() {
           </div>
         </section>
 
-        <main className="auth-panel flex min-h-screen flex-col items-center justify-center bg-[#8ACBD0] p-6 sm:p-8 lg:w-1/2 lg:p-16">
+        <main className="auth-panel flex min-h-screen flex-col items-center justify-center bg-[#8ACBD0] p-4 sm:p-8 lg:w-1/2 lg:p-16">
           <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
-            <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
+            >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Link>
@@ -161,16 +166,16 @@ function StudentLogin() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <span className="font-headline text-lg font-black tracking-tight text-[#170C79]">Testify</span>
+              <span className="font-headline text-lg font-black tracking-tight text-[#170C79] dark:text-[#8ACBD0]">Testify</span>
             </div>
           </div>
 
-          <div className="w-full max-w-md">
-            <div className="mb-10">
-              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+          <div className="auth-frame-card w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl sm:p-8 backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111e33]/95">
+            <div className="mb-8">
+              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-white">
                 {requires2FA ? 'Two-Factor Auth' : 'Student Login'}
               </h1>
-              <p className="font-medium text-[#475569]">
+              <p className="font-medium text-[#475569] dark:text-slate-300">
                 {requires2FA ? 'Enter the code from your authenticator app.' : 'Please enter your credentials to continue.'}
               </p>
             </div>
@@ -178,13 +183,13 @@ function StudentLogin() {
             {requires2FA ? (
               <form className="space-y-6" onSubmit={onVerify2FA}>
                 <div className="space-y-2">
-                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569] dark:text-slate-300">
                     Verification Code
                   </label>
                   <div className="group relative">
-                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
+                    <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" />
                     <input
-                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15 dark:bg-[#1a2945] dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-[#8ACBD0] dark:focus:ring-[#8ACBD0]/20"
                       placeholder="000000"
                       maxLength={6}
                       value={twoFactorToken}
@@ -196,7 +201,7 @@ function StudentLogin() {
                 <button
                   type="submit"
                   disabled={verifying2FA || twoFactorToken.length < 6}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] disabled:opacity-50"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                 >
                   {verifying2FA ? (
                     <>
@@ -214,7 +219,7 @@ function StudentLogin() {
                 <button
                   type="button"
                   onClick={() => setRequires2FA(false)}
-                  className="w-full text-center text-sm font-bold text-[#475569] hover:text-[#170C79]"
+                  className="w-full text-center text-sm font-bold text-[#475569] dark:text-slate-300 hover:text-[#170C79] dark:hover:text-[#8ACBD0]"
                 >
                   Back to Login
                 </button>
@@ -222,13 +227,13 @@ function StudentLogin() {
             ) : (
               <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
                 <div className="space-y-2">
-                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569] dark:text-slate-300">
                     Roll Number
                   </label>
                   <div className="group relative">
-                    <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
+                    <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" />
                     <input
-                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15 dark:bg-[#1a2945] dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-[#8ACBD0] dark:focus:ring-[#8ACBD0]/20"
                       placeholder="e.g. 2024-ST-001"
                       {...form.register('roll_number')}
                     />
@@ -239,14 +244,14 @@ function StudentLogin() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">
+                  <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569] dark:text-slate-300">
                     Password
                   </label>
                   <div className="group relative">
-                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
+                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" />
                     <input
                       type="password"
-                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15 dark:bg-[#1a2945] dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-[#8ACBD0] dark:focus:ring-[#8ACBD0]/20"
                       placeholder="••••••••"
                       {...form.register('password')}
                     />
@@ -257,8 +262,8 @@ function StudentLogin() {
                 </div>
 
                 {alreadyLoggedIn && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-                    <p className="text-sm font-medium text-rose-800">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-800 dark:bg-rose-950/40">
+                    <p className="text-sm font-medium text-rose-800 dark:text-rose-200">
                       You are currently logged in on another device. Would you like to logout from there and login here?
                     </p>
                     <button
@@ -271,7 +276,7 @@ function StudentLogin() {
                     <button
                       type="button"
                       onClick={() => setAlreadyLoggedIn(false)}
-                      className="mt-2 w-full text-xs font-bold text-rose-600 underline"
+                      className="mt-2 w-full text-xs font-bold text-rose-600 dark:text-rose-400 underline"
                     >
                       Cancel
                     </button>
@@ -282,7 +287,7 @@ function StudentLogin() {
                   <button
                     type="submit"
                     disabled={form.formState.isSubmitting}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 active:scale-[0.98]"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 active:scale-[0.98] dark:bg-indigo-600 dark:hover:bg-indigo-500"
                   >
                     {form.formState.isSubmitting ? (
                       <>
@@ -301,32 +306,32 @@ function StudentLogin() {
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] transition-colors hover:text-[#11085c]">
+              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] dark:text-[#8ACBD0] transition-colors hover:underline">
                 Forgot Password?
               </Link>
 
-              <button type="button" className="text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]">
+              <button type="button" className="text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white">
                 Need Help?
               </button>
             </div>
+          </div>
 
-            <div className="auth-support-card mt-12 flex items-center gap-4 rounded-xl border border-[#475569]/20 bg-[#8ACBD0] p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#170C79]/10">
-                <ShieldCheck className="h-5 w-5 text-[#170C79]" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">Secure Connection</h3>
-                <p className="mt-0.5 text-[11px] text-[#475569]">Your assessment session is encrypted and monitored.</p>
-              </div>
+          <div className="auth-support-card mt-6 flex w-full max-w-md items-center gap-4 rounded-xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-[#111e33]/80">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#170C79]/10 text-[#170C79] dark:bg-indigo-500/15 dark:text-[#8ACBD0]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-white">Secure Connection</h3>
+              <p className="mt-0.5 text-[11px] text-[#475569] dark:text-slate-300">Your assessment session is encrypted and monitored.</p>
             </div>
           </div>
 
-          <div className="mt-auto w-full max-w-md pt-16">
-            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] sm:flex-row">
-              <span>© 2026Testify Rajput's Project</span>
+          <div className="mt-auto w-full max-w-md pt-12 pb-4">
+            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] dark:text-slate-400 sm:flex-row">
+              <span>© 2026 Testify Secure Systems</span>
               <div className="flex gap-4">
-                <button type="button" className="transition-colors hover:text-[#170C79]">Privacy</button>
-                <button type="button" className="transition-colors hover:text-[#170C79]">Terms</button>
+                <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Privacy</button>
+                <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Terms</button>
               </div>
             </div>
           </div>

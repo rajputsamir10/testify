@@ -57,13 +57,13 @@ const loginSchema = z.object({
 function Input({ label, type = 'text', register, name, error, placeholder, icon: Icon }) {
   return (
     <label className="block space-y-2">
-      <span className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569]">{label}</span>
+      <span className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569] dark:text-slate-300">{label}</span>
       <div className="group relative">
-        {Icon ? <Icon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" /> : null}
+        {Icon ? <Icon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" /> : null}
         <input
           type={type}
           placeholder={placeholder}
-          className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
+          className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15 dark:bg-[#1a2945] dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-[#8ACBD0] dark:focus:ring-[#8ACBD0]/20"
           {...register(name)}
         />
       </div>
@@ -362,7 +362,10 @@ function AdminAuth() {
           ].join(' ')}
         >
           <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
-            <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
+            >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Link>
@@ -370,16 +373,16 @@ function AdminAuth() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <span className="font-headline text-lg font-black tracking-tight text-[#170C79]">Testify</span>
+              <span className="font-headline text-lg font-black tracking-tight text-[#170C79] dark:text-[#8ACBD0]">Testify</span>
             </div>
           </div>
 
-          <div className="w-full max-w-md">
-            <div className="mb-10">
-              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+          <div className="auth-frame-card w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl sm:p-8 backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111e33]/95">
+            <div className="mb-8">
+              <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-white">
                 {requires2FA ? 'Two-Factor Auth' : 'Admin Portal'}
               </h1>
-              <p className="font-medium text-[#475569]">
+              <p className="font-medium text-[#475569] dark:text-slate-300">
                 {requires2FA ? 'Enter the code from your authenticator app.' : 'Please authenticate to access the cockpit.'}
               </p>
             </div>
@@ -430,12 +433,12 @@ function AdminAuth() {
               </form>
             ) : (
               <>
-                <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-[#8ACBD0] bg-[#8ACBD0] p-1">
+                <div className="auth-tabs mb-6 grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
                   <button
                     type="button"
                     className={[
                       'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                      tab === 'login' ? 'bg-white text-[#0F172A] shadow' : 'text-[#475569]',
+                      tab === 'login' ? 'bg-white text-[#0F172A] shadow dark:bg-slate-900 dark:text-white' : 'text-[#475569] dark:text-slate-400',
                     ].join(' ')}
                     onClick={() => setTab('login')}
                   >
@@ -445,7 +448,7 @@ function AdminAuth() {
                     type="button"
                     className={[
                       'rounded-lg px-3 py-2 text-sm font-semibold transition',
-                      tab === 'signup' ? 'bg-white text-[#0F172A] shadow' : 'text-[#475569]',
+                      tab === 'signup' ? 'bg-white text-[#0F172A] shadow dark:bg-slate-900 dark:text-white' : 'text-[#475569] dark:text-slate-400',
                     ].join(' ')}
                     onClick={() => setTab('signup')}
                   >
@@ -606,17 +609,17 @@ function AdminAuth() {
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] transition-colors hover:text-[#11085c]">
+              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] dark:text-[#8ACBD0] transition-colors hover:underline">
                 Forgot Password?
               </Link>
               <div className="flex gap-4">
-                <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]">
+                <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white">
                   <CircleHelp className="h-4 w-4" />
                   Need Help?
                 </button>
                 <button
                   type="button"
-                  className="flex items-center gap-1 text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]"
+                  className="flex items-center gap-1 text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white"
                   onClick={() => router.push('/')}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -624,15 +627,15 @@ function AdminAuth() {
                 </button>
               </div>
             </div>
+          </div>
 
-            <div className="auth-support-card mt-12 flex items-center gap-4 rounded-xl border border-[#475569]/20 bg-[#8ACBD0] p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#170C79]/10">
-                <ShieldCheck className="h-5 w-5 text-[#170C79]" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">Secure Access</h3>
-                <p className="mt-0.5 text-[11px] text-[#475569]">Admin sessions are monitored for security and compliance.</p>
-              </div>
+          <div className="auth-support-card mt-6 flex w-full max-w-md items-center gap-4 rounded-xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-[#111e33]/80">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#170C79]/10 text-[#170C79] dark:bg-indigo-500/15 dark:text-[#8ACBD0]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-white">Secure Access</h3>
+              <p className="mt-0.5 text-[11px] text-[#475569] dark:text-slate-300">Admin sessions are monitored for security and compliance.</p>
             </div>
           </div>
 

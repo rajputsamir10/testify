@@ -22,7 +22,8 @@
   --ember: #ef4444;
 }
 
-html.theme-dark {
+html.theme-dark,
+html.dark {
   --page-bg: radial-gradient(circle at 18% 18%, #15133c 0%, #0a091a 48%, #040409 100%);
   --panel-bg: rgba(21, 19, 60, 0.75);
   --panel-strong: rgba(28, 25, 78, 0.85);

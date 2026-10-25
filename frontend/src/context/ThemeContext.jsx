@@ -26,6 +26,8 @@ function ThemeProvider({ children }) {
     const root = document.documentElement
     const isDark = theme === 'dark'
 
+    // Toggle both standard Tailwind 'dark' class and custom 'theme-dark'
+    root.classList.toggle('dark', isDark)
     root.classList.toggle('theme-dark', isDark)
     root.classList.toggle('theme-light', !isDark)
     root.style.colorScheme = isDark ? 'dark' : 'light'
@@ -59,3 +61,4 @@ const useTheme = () => {
 }
 
 export { ThemeProvider, useTheme }
+export default ThemeProvider
