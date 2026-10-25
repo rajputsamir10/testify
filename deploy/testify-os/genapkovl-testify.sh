@@ -121,10 +121,12 @@ xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
 xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools)
 
 # Target Exam Portal
-EXAM_URL="${TARGET_URL:-https://testify.software/student-login}"
+EXAM_URL="${TARGET_URL:-https://testify.software/student-login?kiosk=1}"
 
 # Launch locked full-screen Chromium
 exec chromium-browser \\
+    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \\
+    --no-first-run \\
     --no-sandbox \\
     --kiosk \\
     --incognito \\

@@ -63,7 +63,7 @@ function StudentLogin() {
 
       login(data.user || data.access, data.refresh)
       toast.success('Login successful')
-      router.push('/student')
+      router.push('/student/exams')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Login failed'))
     }
@@ -85,7 +85,7 @@ function StudentLogin() {
       
       login(data.user || data.access, data.refresh)
       toast.success('Login verified')
-      router.push('/student')
+      router.push('/student/exams')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Invalid 2FA code'))
     } finally {

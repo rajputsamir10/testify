@@ -11,7 +11,7 @@ import { Capacitor } from '@capacitor/core'
 const ROLE_HOME_MAP = {
   admin: '/admin',
   teacher: '/teacher',
-  student: '/student',
+  student: '/student/exams',
   god: '/god',
 }
 
