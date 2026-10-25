@@ -298,7 +298,7 @@ function AdminAuth() {
   return (
     <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A]">
       <div className="flex min-h-screen flex-col lg:flex-row">
-        <section className="relative flex items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
+        <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
           <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
           <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
 
@@ -361,8 +361,17 @@ function AdminAuth() {
             tab === 'signup' ? 'lg:justify-start lg:overflow-visible' : 'lg:justify-center lg:overflow-visible',
           ].join(' ')}
         >
-          <div className="mb-8 flex w-full justify-end lg:hidden">
-            <span className="font-headline text-xl font-extrabold text-[#170C79]">Testify</span>
+          <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
+            <Link href="/login-selection" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
+                <GraduationCap className="h-5 w-5" />
+              </div>
+              <span className="font-headline text-lg font-black tracking-tight text-[#170C79]">Testify</span>
+            </div>
           </div>
 
           <div className="w-full max-w-md">
