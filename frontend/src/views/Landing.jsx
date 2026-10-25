@@ -22,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { godAPI } from '../api/godAPI'
+import ThemeToggleButton from '../components/ThemeToggleButton'
 
 const featureCards = [
   {
@@ -131,12 +132,15 @@ function Landing() {
             <a href="#pricing" className="transition hover:text-[#170C79]">Pricing</a>
             <a href="#how-it-works" className="transition hover:text-[#170C79]">How it works</a>
           </div>
+          <div className="flex items-center gap-3">
+            <ThemeToggleButton compact />
           <Link
             href="/login-selection"
             className="rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#170C79]/20 transition hover:shadow-lg hover:shadow-[#170C79]/30"
           >
             Login
           </Link>
+          </div>
         </nav>
       </header>
 
