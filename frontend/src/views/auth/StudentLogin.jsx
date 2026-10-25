@@ -153,7 +153,7 @@ function StudentLogin() {
 
         <main className="auth-panel flex min-h-screen flex-col items-center justify-center bg-[#8ACBD0] p-6 sm:p-8 lg:w-1/2 lg:p-16">
           <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
-            <Link href="/login-selection" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
+            <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Link>

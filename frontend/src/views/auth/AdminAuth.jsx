@@ -362,7 +362,7 @@ function AdminAuth() {
           ].join(' ')}
         >
           <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
-            <Link href="/login-selection" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
+            <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white">
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Link>
@@ -617,7 +617,7 @@ function AdminAuth() {
                 <button
                   type="button"
                   className="flex items-center gap-1 text-sm font-semibold text-[#475569] transition-colors hover:text-[#0F172A]"
-                  onClick={() => router.push('/login-selection')}
+                  onClick={() => router.push('/')}
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Back
