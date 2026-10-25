@@ -110,7 +110,7 @@ xset -dpms
 xset s noblank
 
 # Hide mouse cursor when idle
-unclutter -idle 2 -root &
+unclutter-xfixes --timeout 2 &
 
 # Trap and disable cheating shortcuts
 xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Windows / Super key
@@ -154,7 +154,7 @@ xf86-input-libinput
 xinit
 xmodmap
 xset
-unclutter
+unclutter-xfixes
 chromium
 font-dejavu
 font-noto

@@ -25,7 +25,7 @@ profile_testify() {
         xinit
         xmodmap
         xset
-        unclutter
+        unclutter-xfixes
         chromium
         font-dejavu
         font-noto
