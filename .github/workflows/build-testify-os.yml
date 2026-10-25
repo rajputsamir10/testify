@@ -8,13 +8,13 @@ on:
         required: true
         default: 'https://testify.software/student-login'
       wifi_ssid:
-        description: 'Optional Wi-Fi SSID (leave empty if using Ethernet)'
+        description: 'Wi-Fi SSID (leave empty if using Ethernet)'
         required: false
-        default: ''
+        default: 'jugni'
       wifi_password:
-        description: 'Optional Wi-Fi Password'
+        description: 'Wi-Fi Password'
         required: false
-        default: ''
+        default: 'gur@12345'
   push:
     paths:
       - 'deploy/testify-os/**'

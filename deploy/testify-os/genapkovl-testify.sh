@@ -39,16 +39,22 @@ rc_add savecache shutdown
 mkdir -p "$tmp"/etc
 echo "$HOSTNAME" > "$tmp"/etc/hostname
 
-# 3. Networking (Ethernet + Wi-Fi auto-DHCP)
+# 3. Networking (Ethernet + USB Tethering + Wi-Fi auto-DHCP)
 mkdir -p "$tmp"/etc/network
 cat > "$tmp"/etc/network/interfaces << 'EOF'
 auto lo
 iface lo inet loopback
 
 auto eth0
+allow-hotplug eth0
 iface eth0 inet dhcp
 
+auto usb0
+allow-hotplug usb0
+iface usb0 inet dhcp
+
 auto wlan0
+allow-hotplug wlan0
 iface wlan0 inet dhcp
     wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
 EOF
@@ -120,16 +126,39 @@ xmodmap -e "keycode 64 = NoSymbol" 2>/dev/null || true  # Left Alt
 xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
 xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools)
 
+# Automatically detect display and stretch to 100% full screen
+xrandr --auto 2>/dev/null || true
+RES=$(xrandr 2>/dev/null | grep -m1 '\*' | awk '{print $1}')
+WIDTH=$(echo "$RES" | cut -d'x' -f1)
+HEIGHT=$(echo "$RES" | cut -d'x' -f2)
+
+if [ -z "$WIDTH" ] || [ -z "$HEIGHT" ]; then
+    WIDTH=1920
+    HEIGHT=1080
+fi
+
+# Wait up to 10 seconds for network (Wi-Fi, Ethernet, or USB Tethering)
+for _ in $(seq 1 10); do
+    if ping -c 1 -W 1 1.1.1.1 >/dev/null 2>&1 || ping -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+
 # Target Exam Portal
 EXAM_URL="${TARGET_URL:-https://testify.software/student-login?kiosk=1}"
 
-# Launch locked full-screen Chromium
+# Launch locked full-screen Chromium covering 100% of physical display
 exec chromium-browser \\
     --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \\
     --no-first-run \\
     --no-sandbox \\
     --kiosk \\
+    --start-fullscreen \\
+    --window-position=0,0 \\
+    --window-size=${WIDTH},${HEIGHT} \\
     --incognito \\
+    --noerrdialogs \\
     --disable-infobars \\
     --disable-session-crashed-bubble \\
     --disable-features=TranslateUI \\
@@ -156,6 +185,7 @@ xf86-video-nouveau
 xf86-video-vesa
 xf86-input-libinput
 xinit
+xrandr
 xmodmap
 xset
 unclutter-xfixes

@@ -23,6 +23,7 @@ profile_testify() {
         xf86-video-vesa
         xf86-input-libinput
         xinit
+        xrandr
         xmodmap
         xset
         unclutter-xfixes
