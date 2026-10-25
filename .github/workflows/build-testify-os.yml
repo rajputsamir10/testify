@@ -57,10 +57,13 @@ jobs:
             dosfstools \
             git \
             bash \
+            doas \
             tzdata
 
           echo "==> [2/5] Initializing build keys..."
-          abuild-keygen -i -a -n -q
+          mkdir -p /root/.abuild /etc/apk/keys
+          abuild-keygen -a -n -q
+          cp /root/.abuild/*.rsa.pub /etc/apk/keys/ 2>/dev/null || true
 
           echo "==> [3/5] Fetching official Alpine aports repository..."
           git clone --depth=1 -b 3.20-stable https://gitlab.alpinelinux.org/alpine/aports.git /tmp/aports
