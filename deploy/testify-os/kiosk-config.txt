@@ -1,0 +1,36 @@
+# ==============================================================================
+# TESTIFY OS - PRE-BAKED KIOSK CONFIGURATION
+# Hardened, zero-escape operating system configuration for online examinations
+# ==============================================================================
+
+# Network & Connectivity
+connection=wifi
+browser=chrome
+
+# Target URL (Direct to Student Login)
+homepage=https://testify.software/student-login
+browser_preferences=https://testify.software/student-login
+
+# Lockdown & Interface Controls
+disable_address_bar=yes
+disable_navigation_bar=yes
+hide_mouse=3
+allow_virtual_keyboard=no
+timezone=Asia/Kolkata
+
+# Anti-Cheat Restrictions
+disable_new_tabs=yes
+block_downloads=yes
+disable_zoom=yes
+disable_shortcuts=yes
+disable_system_keys=yes
+
+# Hardware Proctoring Permissions (Auto-Grant Webcam & Mic)
+webcam=yes
+microphone=yes
+audio_volume=100%
+
+# Session Integrity & Storage Blocking
+persistence=none
+screen_blank=none
+shutdown_combination=ctrl+alt+shift+s

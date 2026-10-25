@@ -1,0 +1,82 @@
+name: Build Pre-Baked Testify OS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Exam Homepage URL'
+        required: true
+        default: 'https://testify.software/student-login'
+      wifi_ssid:
+        description: 'Optional Wi-Fi SSID (leave empty to let student select on boot)'
+        required: false
+        default: ''
+      wifi_password:
+        description: 'Optional Wi-Fi Password'
+        required: false
+        default: ''
+  push:
+    paths:
+      - 'deploy/testify-os/**'
+      - '.github/workflows/build-testify-os.yml'
+
+jobs:
+  build-iso:
+    name: Remaster Porteus Kiosk ISO
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ISO Remastering Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso isolinux syslinux-utils curl
+
+      - name: Apply Custom Kiosk Configuration
+        shell: bash
+        run: |
+          TARGET_URL="${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}"
+          WIFI_SSID="${{ github.event.inputs.wifi_ssid }}"
+          WIFI_PASS="${{ github.event.inputs.wifi_password }}"
+          
+          CONFIG_FILE="deploy/testify-os/kiosk-config.txt"
+          
+          echo "Setting target URL to: ${TARGET_URL}"
+          sed -i "s|homepage=.*|homepage=${TARGET_URL}|" "${CONFIG_FILE}"
+          sed -i "s|browser_preferences=.*|browser_preferences=${TARGET_URL}|" "${CONFIG_FILE}"
+          
+          if [ -n "${WIFI_SSID}" ]; then
+            echo "Pre-baking Wi-Fi network: ${WIFI_SSID}"
+            echo "wifi_ssid=${WIFI_SSID}" >> "${CONFIG_FILE}"
+            if [ -n "${WIFI_PASS}" ]; then
+              echo "wifi_password=${WIFI_PASS}" >> "${CONFIG_FILE}"
+            fi
+          fi
+          
+          echo "Final kiosk-config.txt content:"
+          cat "${CONFIG_FILE}"
+
+      - name: Build Pre-Baked Testify OS ISO
+        shell: bash
+        run: |
+          chmod +x deploy/testify-os/remaster-porteus-iso.sh
+          ./deploy/testify-os/remaster-porteus-iso.sh
+
+      - name: Generate Checksums
+        shell: bash
+        run: |
+          cd deploy/testify-os/out
+          sha256sum testify-kiosk-x86_64.iso > SHA256SUMS.txt
+          echo "SHA256 Checksum:"
+          cat SHA256SUMS.txt
+
+      - name: Upload Testify OS ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: testify-kiosk-os-x86_64
+          path: |
+            deploy/testify-os/out/testify-kiosk-x86_64.iso
+            deploy/testify-os/out/SHA256SUMS.txt
+          retention-days: 90
