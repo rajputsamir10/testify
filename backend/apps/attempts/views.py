@@ -122,7 +122,8 @@ class ViolationView(APIView):
     def post(self, request, attempt_id):
         attempt = services.get_attempt_for_student(request.user, attempt_id)
         self.check_object_permissions(request, attempt)
-        result = services.record_violation(request.user, attempt_id, attempt=attempt)
+        reason = request.data.get("reason", "proctoring_violation")
+        result = services.record_violation(request.user, attempt_id, reason=reason, attempt=attempt)
         return Response(result, status=status.HTTP_200_OK)
 
 

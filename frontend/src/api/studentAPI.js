@@ -16,5 +16,5 @@ export const studentAPI = {
   runCodingAnswer: (answerId, payload) => api.post(`/student/answers/${answerId}/run-code/`, payload),
   submitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/submit/`),
   autoSubmitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/auto-submit/`),
-  recordViolation: (attemptId) => api.post(`/student/attempts/${attemptId}/violation/`),
+  recordViolation: (attemptId, payload = {}) => api.post(`/student/attempts/${attemptId}/violation/`, payload),
 }

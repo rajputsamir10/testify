@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Build;
+import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -75,21 +76,35 @@ public class NativeSecurityPlugin extends Plugin {
     public void checkIntegrity(PluginCall call) {
         boolean isEmulator = checkIsEmulator();
         boolean isRooted = checkIsRooted();
-        boolean isSecure = !isEmulator && !isRooted;
+        boolean isAdbEnabled = checkIsAdbEnabled();
+        boolean isSecure = !isEmulator && !isRooted && !isAdbEnabled;
 
         String reason = "";
         if (isEmulator) {
             reason = "Running inside an Android Emulator or PC VM is strictly prohibited.";
         } else if (isRooted) {
             reason = "Running on a Rooted Android device is strictly prohibited.";
+        } else if (isAdbEnabled) {
+            reason = "USB Debugging is enabled. Please disable USB Debugging in phone Settings before taking the exam.";
         }
 
         JSObject ret = new JSObject();
         ret.put("isSecure", isSecure);
         ret.put("isEmulator", isEmulator);
         ret.put("isRooted", isRooted);
+        ret.put("isAdbEnabled", isAdbEnabled);
         ret.put("reason", reason);
         call.resolve(ret);
+    }
+
+    private boolean checkIsAdbEnabled() {
+        try {
+            Context context = getContext();
+            if (context == null) return false;
+            return Settings.Global.getInt(context.getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private boolean checkIsEmulator() {

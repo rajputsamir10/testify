@@ -22,6 +22,7 @@ class Attempt(models.Model):
     submitted_at = models.DateTimeField(null=True, blank=True)
     is_auto_submitted = models.BooleanField(default=False)
     violation_count = models.IntegerField(default=0)
+    violation_log = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="in_progress")
 
     class Meta:

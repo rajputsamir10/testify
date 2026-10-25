@@ -61,7 +61,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       if (processingRef.current) return
       processingRef.current = true
       try {
-        const { data } = await studentAPI.recordViolation(attemptId)
+        const reason = source === 'multiple_faces' ? 'multiple_faces_detected' : (source === 'camera_offline' ? 'camera_offline' : 'face_not_visible')
+        const { data } = await studentAPI.recordViolation(attemptId, { reason })
         if (!mountedRef.current) return
         const count = Number(data?.violation_count || 0)
         setViolationCount(count)

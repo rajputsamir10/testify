@@ -26,7 +26,7 @@ export default function useNetworkGuard(attemptId, onAutoSubmit, active = true) 
     processingViolationRef.current = true
 
     try {
-      const { data } = await studentAPI.recordViolation(attemptId)
+      const { data } = await studentAPI.recordViolation(attemptId, { reason: 'prolonged_network_disconnection' })
       pendingViolationRef.current = false
       const count = Number(data?.violation_count || 0)
       setNetworkViolations(count)

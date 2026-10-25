@@ -532,27 +532,44 @@ def auto_submit_attempt(user, attempt_id, reason="timer_expiry"):
     return submit_attempt(user, attempt_id, auto=True, reason=reason)
 
 
-def record_violation(user, attempt_id, attempt=None):
+def record_violation(user, attempt_id, reason="proctoring_violation", attempt=None):
     _require_student(user)
     target_attempt = attempt or get_attempt_for_student(user, attempt_id)
 
     if target_attempt.status == "submitted":
-        return {"violation_count": target_attempt.violation_count, "auto_submitted": False}
+        return {
+            "violation_count": target_attempt.violation_count,
+            "auto_submitted": False,
+            "violation_log": getattr(target_attempt, "violation_log", []),
+        }
 
     target_attempt.violation_count += 1
-    target_attempt.save(update_fields=["violation_count"])
+
+    current_log = list(getattr(target_attempt, "violation_log", []) or [])
+    current_log.append({
+        "reason": str(reason or "proctoring_violation"),
+        "timestamp": timezone.now().isoformat(),
+        "violation_number": target_attempt.violation_count,
+    })
+    target_attempt.violation_log = current_log
+    target_attempt.save(update_fields=["violation_count", "violation_log"])
     logger.warning(
-        "Violation recorded: attempt=%s count=%s",
+        "Violation recorded: attempt=%s count=%s reason=%s",
         target_attempt.id,
         target_attempt.violation_count,
+        reason,
     )
 
     auto_submitted = False
     if target_attempt.violation_count >= 2:
-        auto_submit_attempt(user, target_attempt.id, reason="tab_or_proctoring_violation")
+        auto_submit_attempt(user, target_attempt.id, reason=reason or "tab_or_proctoring_violation")
         auto_submitted = True
 
-    return {"violation_count": target_attempt.violation_count, "auto_submitted": auto_submitted}
+    return {
+        "violation_count": target_attempt.violation_count,
+        "auto_submitted": auto_submitted,
+        "violation_log": target_attempt.violation_log,
+    }
 
 
 def list_results(user):

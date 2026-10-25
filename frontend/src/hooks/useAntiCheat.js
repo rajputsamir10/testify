@@ -40,7 +40,7 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
 
       processingRef.current = true
       try {
-        const { data } = await studentAPI.recordViolation(attemptId)
+        const { data } = await studentAPI.recordViolation(attemptId, { reason: 'tab_switch_or_window_blur' })
         const violationCount = Number(data?.violation_count || 0)
         setViolations(violationCount)
 

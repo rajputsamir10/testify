@@ -76,6 +76,7 @@ class StudentAttemptSerializer(serializers.ModelSerializer):
             "submitted_at",
             "is_auto_submitted",
             "violation_count",
+            "violation_log",
             "status",
         ]
 

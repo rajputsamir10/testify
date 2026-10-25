@@ -8,15 +8,15 @@ const NativeSecurity = registerPlugin('NativeSecurity')
  */
 export async function checkDeviceIntegrity() {
   if (!Capacitor.isNativePlatform()) {
-    return { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+    return { isSecure: true, isEmulator: false, isRooted: false, isAdbEnabled: false, reason: '' }
   }
 
   try {
     const result = await NativeSecurity.checkIntegrity()
-    return result || { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+    return result || { isSecure: true, isEmulator: false, isRooted: false, isAdbEnabled: false, reason: '' }
   } catch (error) {
     console.warn('[NativeSecurity] checkDeviceIntegrity error:', error)
-    return { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+    return { isSecure: true, isEmulator: false, isRooted: false, isAdbEnabled: false, reason: '' }
   }
 }
 
