@@ -2,12 +2,23 @@
 
 import { useState, useEffect } from "react";
 import { X, Smartphone, Download } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 
 export default function MobilePopup() {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
+    // Never show the download popup if the user is already inside the native app
+    const isNative =
+      (typeof Capacitor !== "undefined" && Capacitor.isNativePlatform()) ||
+      (typeof window !== "undefined" && Boolean(window?.Capacitor?.isNativePlatform?.())) ||
+      (typeof window !== "undefined" && (window?.location?.protocol === "capacitor:" || window?.location?.protocol === "ionic:"));
+
+    if (isNative) {
+      return;
+    }
+
     // Check if dismissed in this session
     const dismissed = sessionStorage.getItem("mobilePopupDismissed");
     if (dismissed) {
@@ -19,7 +30,7 @@ export default function MobilePopup() {
     const checkMobile = () => {
       const userAgent = typeof window !== "undefined" ? navigator.userAgent : "";
       const isMobileAgent = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
-      const isSmallScreen = window.innerWidth <= 768;
+      const isSmallScreen = typeof window !== "undefined" && window.innerWidth <= 768;
       
       if (isMobileAgent || isSmallScreen) {
         // Add a small delay for better UX
