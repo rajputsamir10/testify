@@ -7,6 +7,8 @@ import useAntiCheat from '../../hooks/useAntiCheat'
 import useExamTimer from '../../hooks/useExamTimer'
 import useAnswerAutoSave from '../../hooks/useAnswerAutoSave'
 import useWebcamProctoring from '../../hooks/useWebcamProctoring'
+import useNetworkGuard from '../../hooks/useNetworkGuard'
+import { WifiOff } from 'lucide-react'
 import { studentAPI } from '../../api/studentAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import CodeEditor from '../../components/CodeEditor'
@@ -92,6 +94,8 @@ function ExamInterface() {
   const handleViolationAutoSubmit = useCallback((reason) => {
     if (reason === 'camera_violation') {
       setLockOverlayMessage('Exam auto-submitted due to repeated proctoring violations.')
+    } else if (reason === 'network_violation') {
+      setLockOverlayMessage('Exam auto-submitted due to prolonged network disconnection.')
     } else {
       setLockOverlayMessage('Exam auto-submitted due to repeated tab switching.')
     }
@@ -123,6 +127,7 @@ function ExamInterface() {
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
   const { cameraStatus, violationCount: cameraViolations, previewStream } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const { isOffline, offlineSecondsLeft, networkViolations } = useNetworkGuard(attemptId, handleViolationAutoSubmit, proctoringActive)
   // Use a ref callback so srcObject is attached the instant the DOM node mounts,
   // avoiding the race where useEffect runs before the <video> element exists.
   const previewVideoRef = useRef(null)
@@ -135,7 +140,7 @@ function ExamInterface() {
     }
   }, [previewStream])
 
-  const violationCount = Math.max(violations, cameraViolations)
+  const violationCount = Math.max(violations, cameraViolations, networkViolations)
 
   useEffect(() => {
     if (!fullscreenSupported) {
@@ -465,6 +470,27 @@ function ExamInterface() {
   return (
     <div className="relative space-y-4" style={containerStyle}>
       <ExamWatermark user={user} attemptId={attemptId} />
+      {isOffline && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/98 p-6 text-center text-white backdrop-blur-2xl">
+          <div className="max-w-md space-y-5 rounded-3xl border border-amber-500/30 bg-slate-800/95 p-8 shadow-2xl">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400">
+              <WifiOff className="h-10 w-10 animate-pulse" />
+            </div>
+            <h2 className="text-2xl font-black text-amber-400">Network Disconnected</h2>
+            <p className="text-sm text-slate-300">
+              Questions are locked to prevent unauthorized offline assistance. You must remain connected to the internet during the exam.
+            </p>
+            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4">
+              <p className="text-xs uppercase font-bold tracking-widest text-amber-300">Reconnect Grace Period</p>
+              <p className="mt-1 text-4xl font-mono font-black text-white">{offlineSecondsLeft}s</p>
+              <p className="mt-1 text-[11px] text-slate-400">A proctoring violation will be recorded if not reconnected in time.</p>
+            </div>
+            <p className="text-xs text-slate-400">
+              Please verify your Wi-Fi or cellular data connection immediately.
+            </p>
+          </div>
+        </div>
+      )}
       {!fullscreenSupported && isMobile && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900">
           <p className="font-bold">Mobile Secure Mode</p>
