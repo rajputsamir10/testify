@@ -43,6 +43,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
   const noFaceCountRef = useRef(0)
+  const multiFaceCountRef = useRef(0)
   const isDetectingRef = useRef(false)
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
@@ -71,6 +72,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         }
         if (source === 'no_face') {
           toast.warning(`⚠️ Face not detected! Stay in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
+        } else if (source === 'multiple_faces') {
+          toast.warning(`⚠️ Multiple faces detected! Only the candidate may be in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
         } else if (source === 'camera_denied') {
           toast.error(`Camera access denied. Violation ${count}/2 recorded.`, { autoClose: false, closeOnClick: false })
         }
@@ -89,21 +92,31 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
       isDetectingRef.current = true
       try {
-        const detection = await faceapi.detectSingleFace(
+        const detections = await faceapi.detectAllFaces(
           video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 })
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })
         )
         if (!mountedRef.current) return
 
-        if (detection) {
-          noFaceCountRef.current = 0
-        } else {
+        if (!detections || detections.length === 0) {
+          multiFaceCountRef.current = 0
           noFaceCountRef.current += 1
           console.warn(`[Proctoring] No face. Count: ${noFaceCountRef.current}/2`)
           if (noFaceCountRef.current >= 2) {
             noFaceCountRef.current = 0
             void postViolation('no_face')
           }
+        } else if (detections.length > 1) {
+          noFaceCountRef.current = 0
+          multiFaceCountRef.current += 1
+          console.warn(`[Proctoring] Multiple faces detected (${detections.length}). Count: ${multiFaceCountRef.current}/2`)
+          if (multiFaceCountRef.current >= 2) {
+            multiFaceCountRef.current = 0
+            void postViolation('multiple_faces')
+          }
+        } else {
+          noFaceCountRef.current = 0
+          multiFaceCountRef.current = 0
         }
       } catch (e) {
         console.warn('[Proctoring] Detection frame error:', e)

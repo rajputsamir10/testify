@@ -15,6 +15,7 @@ function normalizeUser(payload) {
     id: payload.id ?? payload.user_id ?? null,
     full_name: payload.full_name ?? '',
     role: payload.role ?? null,
+    roll_number: payload.roll_number ?? '',
     organization_id: payload.organization_id ?? payload.organization ?? null,
     organization_name: payload.organization_name ?? '',
     department_id: payload.department_id ?? payload.department ?? null,

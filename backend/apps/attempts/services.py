@@ -1,3 +1,4 @@
+import random
 import logging
 logger = logging.getLogger(__name__)
 import hashlib
@@ -83,7 +84,15 @@ def list_question_options_for_student(user, question_id):
     if not question:
         raise NotFound("Question not found.")
 
-    return question.options.all().order_by("order")
+    options = list(question.options.all().order_by("order"))
+    # Deterministic shuffle seeded by user.id and question_id:
+    # Different option order for each student to prevent screen sharing / cheating,
+    # but identical order on refreshes for this student.
+    seed_str = f"testify_opt_{user.id}_{question_id}"
+    seed = int(hashlib.sha256(seed_str.encode()).hexdigest(), 16) % (2**32)
+    rng = random.Random(seed)
+    rng.shuffle(options)
+    return options
 
 
 def _effective_attempt_end_time(attempt: Attempt):
@@ -217,7 +226,15 @@ def get_remaining_seconds(user, attempt_id):
 def get_attempt_answers(user, attempt_id):
     attempt = get_attempt_for_student(user, attempt_id)
 
-    return Answer.objects.filter(attempt=attempt).select_related("question", "selected_option")
+    answers = list(Answer.objects.filter(attempt=attempt).select_related("question", "selected_option"))
+    # Deterministic shuffle seeded by attempt.id:
+    # Each student gets a randomized question sequence to prevent side-by-side cheating,
+    # while preserving order consistency across reloads within the same exam session.
+    seed_str = f"testify_att_q_{attempt.id}"
+    seed = int(hashlib.sha256(seed_str.encode()).hexdigest(), 16) % (2**32)
+    rng = random.Random(seed)
+    rng.shuffle(answers)
+    return answers
 
 
 def _get_answer(user, answer_id):

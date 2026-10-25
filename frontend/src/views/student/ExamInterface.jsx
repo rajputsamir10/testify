@@ -12,6 +12,9 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import CodeEditor from '../../components/CodeEditor'
 import { getErrorMessage } from '../../utils/errors'
 import { getLanguageLabel } from '../../utils/codeTemplates'
+import ExamWatermark from '../../components/ExamWatermark'
+import { useAuth } from '../../context/AuthContext'
+import { checkDeviceIntegrity, startKioskMode, stopKioskMode } from '../../utils/securityNative'
 
 function isMobileDevice() {
   if (typeof navigator === 'undefined') return false
@@ -46,6 +49,8 @@ function ExamInterface() {
   const [isFullScreenActive, setIsFullScreenActive] = useState(false)
   const [isMobile] = useState(() => isMobileDevice())
   const [fullscreenSupported] = useState(() => isFullscreenSupported())
+  const { user } = useAuth()
+  const [securityBlockReason, setSecurityBlockReason] = useState('')
 
   const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
 
@@ -62,7 +67,8 @@ function ExamInterface() {
 
     setRedirectScheduled(true)
 
-    // Exit full-screen mode on completion
+    // Release native kiosk mode and exit full-screen mode on completion
+    void stopKioskMode()
     void exitFullScreen()
 
     window.setTimeout(() => {
@@ -200,6 +206,30 @@ function ExamInterface() {
 
     void bootstrap()
   }, [attemptId, examId, hydrate, router])
+
+  // Native Device Integrity Check (Root & Emulator Block)
+  useEffect(() => {
+    let active = true
+    const verifyIntegrity = async () => {
+      const integrity = await checkDeviceIntegrity()
+      if (!active) return
+      if (!integrity.isSecure) {
+        setSecurityBlockReason(integrity.reason || 'Device security check failed (Root or Emulator detected).')
+      }
+    }
+    void verifyIntegrity()
+    return () => { active = false }
+  }, [])
+
+  // Native Kiosk / LockTask Mode on Android
+  useEffect(() => {
+    if (!loading && attemptId && !securityBlockReason && !redirectScheduled) {
+      void startKioskMode()
+    }
+    return () => {
+      void stopKioskMode()
+    }
+  }, [loading, attemptId, securityBlockReason, redirectScheduled])
 
   // Full-Screen Enforcement
   useEffect(() => {
@@ -377,6 +407,31 @@ function ExamInterface() {
     )
   }
 
+  if (securityBlockReason) {
+    return (
+      <div className="fixed inset-0 z-[102] flex flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
+        <div className="max-w-md space-y-4 rounded-2xl border border-rose-500/30 bg-slate-800/90 p-8 shadow-2xl backdrop-blur-md">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-500/20 text-rose-500">
+            <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-rose-400">Security Check Failed</h2>
+          <p className="text-sm text-slate-300">{securityBlockReason}</p>
+          <p className="text-xs text-slate-400">
+            Exams cannot be conducted inside an emulator or on a rooted device.
+          </p>
+          <button
+            onClick={() => router.replace('/student/exams')}
+            className="mt-4 rounded-xl bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-600"
+          >
+            Return to Exams
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (lockOverlayMessage) {
     return (
       <div className="fixed inset-0 z-[101] flex flex-col items-center justify-center bg-slate-900/95 p-6 text-center text-white backdrop-blur-sm">
@@ -409,6 +464,7 @@ function ExamInterface() {
 
   return (
     <div className="relative space-y-4" style={containerStyle}>
+      <ExamWatermark user={user} attemptId={attemptId} />
       {!fullscreenSupported && isMobile && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900">
           <p className="font-bold">Mobile Secure Mode</p>

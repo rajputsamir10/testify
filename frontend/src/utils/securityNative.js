@@ -1,0 +1,56 @@
+import { Capacitor, registerPlugin } from '@capacitor/core'
+
+const NativeSecurity = registerPlugin('NativeSecurity')
+
+/**
+ * Checks whether the Android environment is compromised (running on emulator or rooted device).
+ * Always returns { isSecure: true } on desktop/web browser.
+ */
+export async function checkDeviceIntegrity() {
+  if (!Capacitor.isNativePlatform()) {
+    return { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+  }
+
+  try {
+    const result = await NativeSecurity.checkIntegrity()
+    return result || { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+  } catch (error) {
+    console.warn('[NativeSecurity] checkDeviceIntegrity error:', error)
+    return { isSecure: true, isEmulator: false, isRooted: false, reason: '' }
+  }
+}
+
+/**
+ * Initiates Android Kiosk / LockTask Mode (Screen Pinning).
+ * Blocks Home button, Overview, and notification pull-down.
+ */
+export async function startKioskMode() {
+  if (!Capacitor.isNativePlatform()) {
+    return false
+  }
+
+  try {
+    await NativeSecurity.startKiosk()
+    return true
+  } catch (error) {
+    console.warn('[NativeSecurity] startKioskMode error:', error)
+    return false
+  }
+}
+
+/**
+ * Exits Android Kiosk / LockTask Mode upon exam completion or auto-submission.
+ */
+export async function stopKioskMode() {
+  if (!Capacitor.isNativePlatform()) {
+    return false
+  }
+
+  try {
+    await NativeSecurity.stopKiosk()
+    return true
+  } catch (error) {
+    console.warn('[NativeSecurity] stopKioskMode error:', error)
+    return false
+  }
+}

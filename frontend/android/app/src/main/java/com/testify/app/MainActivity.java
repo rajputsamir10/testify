@@ -8,6 +8,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NativeSecurityPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Auto-grant Camera & Microphone permission requests from the WebView for proctoring
