@@ -1,0 +1,171 @@
+#!/bin/sh -e
+# ==============================================================================
+# Testify OS - Alpine Live Apkovl Generator
+# Configures auto-login, audio/video permissions, keyboard trapping,
+# and locked Chromium browser pointed directly at the exam portal.
+# ==============================================================================
+
+HOSTNAME="${1:-testify-os}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+rc_add() {
+    mkdir -p "$tmp"/etc/runlevels/"$2"
+    ln -sf /etc/init.d/"$1" "$tmp"/etc/runlevels/"$2"/"$1"
+}
+
+# 1. Core OpenRC services
+rc_add devfs sysinit
+rc_add dmesg sysinit
+rc_add udev sysinit
+rc_add udev-trigger sysinit
+rc_add udev-settle sysinit
+rc_add modloop sysinit
+rc_add hwclock boot
+rc_add modules boot
+rc_add sysctl boot
+rc_add hostname boot
+rc_add bootmisc boot
+rc_add syslog boot
+rc_add networking boot
+rc_add dbus default
+rc_add mount-ro shutdown
+rc_add killprocs shutdown
+rc_add savecache shutdown
+
+# 2. Hostname
+mkdir -p "$tmp"/etc
+echo "$HOSTNAME" > "$tmp"/etc/hostname
+
+# 3. Networking (Ethernet + Wi-Fi auto-DHCP)
+mkdir -p "$tmp"/etc/network
+cat > "$tmp"/etc/network/interfaces << 'EOF'
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet dhcp
+
+auto wlan0
+iface wlan0 inet dhcp
+    wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
+EOF
+
+# 4. Wi-Fi Configuration
+mkdir -p "$tmp"/etc/wpa_supplicant
+if [ -n "$WIFI_SSID" ]; then
+cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << EOF
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
+update_config=1
+
+network={
+    ssid="$WIFI_SSID"
+    psk="$WIFI_PASS"
+}
+EOF
+else
+cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << 'EOF'
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
+update_config=1
+EOF
+fi
+
+# 5. Kiosk Student User & Permissions
+mkdir -p "$tmp"/etc
+echo "root:x:0:0:root:/root:/bin/sh" > "$tmp"/etc/passwd
+echo "student:x:1000:1000:Student Exam Kiosk:/home/student:/bin/sh" >> "$tmp"/etc/passwd
+echo "root:*:19000:0:99999:7:::" > "$tmp"/etc/shadow
+echo "student:*:19000:0:99999:7:::" >> "$tmp"/etc/shadow
+echo "root:x:0:root" > "$tmp"/etc/group
+echo "wheel:x:10:root,student" >> "$tmp"/etc/group
+echo "audio:x:18:student" >> "$tmp"/etc/group
+echo "video:x:27:student" >> "$tmp"/etc/group
+echo "input:x:101:student" >> "$tmp"/etc/group
+echo "student:x:1000:" >> "$tmp"/etc/group
+
+# 6. Auto-login on tty1
+cat > "$tmp"/etc/inittab << 'EOF'
+::sysinit:/sbin/openrc sysinit
+::sysinit:/sbin/openrc boot
+::wait:/sbin/openrc default
+tty1::respawn:/bin/login -f student
+tty2::respawn:/sbin/getty 38400 tty2
+::ctrlaltdel:/sbin/reboot
+::shutdown:/sbin/openrc shutdown
+EOF
+
+# 7. Student Kiosk Session Startup
+mkdir -p "$tmp"/home/student
+cat > "$tmp"/home/student/.profile << 'EOF'
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec startx
+fi
+EOF
+
+cat > "$tmp"/home/student/.xinitrc << EOF
+#!/bin/sh
+# Disable screen blanking & sleep
+xset s off
+xset -dpms
+xset s noblank
+
+# Hide mouse cursor when idle
+unclutter -idle 2 -root &
+
+# Trap and disable cheating shortcuts
+xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Windows / Super key
+xmodmap -e "keycode 64 = NoSymbol" 2>/dev/null || true  # Left Alt
+xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
+xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools)
+
+# Target Exam Portal
+EXAM_URL="${TARGET_URL:-https://testify.software/student-login}"
+
+# Launch locked full-screen Chromium
+exec chromium-browser \\
+    --no-sandbox \\
+    --kiosk \\
+    --incognito \\
+    --disable-infobars \\
+    --disable-session-crashed-bubble \\
+    --disable-features=TranslateUI \\
+    --overscroll-history-navigation=0 \\
+    --check-for-update-interval=31536000 \\
+    --autoplay-policy=no-user-gesture-required \\
+    --use-fake-ui-for-media-stream \\
+    "\$EXAM_URL"
+EOF
+chmod +x "$tmp"/home/student/.xinitrc
+
+# 8. World Package List
+mkdir -p "$tmp"/etc/apk
+cat > "$tmp"/etc/apk/world << 'EOF'
+alpine-base
+eudev
+dbus
+alsa-utils
+pulseaudio
+xorg-server
+xf86-video-intel
+xf86-video-amdgpu
+xf86-video-nouveau
+xf86-video-vesa
+xf86-input-libinput
+xinit
+xmodmap
+xset
+unclutter
+chromium
+font-dejavu
+font-noto
+wpa_supplicant
+bash
+curl
+tzdata
+EOF
+
+chmod 755 "$tmp"/home/student
+chmod 644 "$tmp"/home/student/.profile
+
+# 9. Pack into apkovl archive
+tar -C "$tmp" -c -z -f "$1.apkovl.tar.gz" .

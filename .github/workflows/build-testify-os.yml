@@ -1,4 +1,4 @@
-name: Build Pre-Baked Testify OS ISO
+name: Build Pre-Baked Testify OS ISO (Alpine Linux)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
         required: true
         default: 'https://testify.software/student-login'
       wifi_ssid:
-        description: 'Optional Wi-Fi SSID (leave empty to let student select on boot)'
+        description: 'Optional Wi-Fi SSID (leave empty if using Ethernet)'
         required: false
         default: ''
       wifi_password:
@@ -22,61 +22,83 @@ on:
 
 jobs:
   build-iso:
-    name: Remaster Porteus Kiosk ISO
+    name: Build Free Alpine Live Testify OS
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install ISO Remastering Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xorriso isolinux syslinux-utils curl
+      - name: Setup Alpine Linux Environment
+        uses: jirutka/setup-alpine@v1
+        with:
+          branch: v3.20
+          arch: x86_64
 
-      - name: Apply Custom Kiosk Configuration
-        shell: bash
+      - name: Build Pure Open-Source Testify OS ISO
+        shell: alpine.sh --root {0}
+        env:
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}
+          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || '' }}
+          WIFI_PASS: ${{ github.event.inputs.wifi_password || '' }}
         run: |
-          TARGET_URL="${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}"
-          WIFI_SSID="${{ github.event.inputs.wifi_ssid }}"
-          WIFI_PASS="${{ github.event.inputs.wifi_password }}"
-          
-          CONFIG_FILE="deploy/testify-os/kiosk-config.txt"
-          
-          echo "Setting target URL to: ${TARGET_URL}"
-          sed -i "s|homepage=.*|homepage=${TARGET_URL}|" "${CONFIG_FILE}"
-          sed -i "s|browser_preferences=.*|browser_preferences=${TARGET_URL}|" "${CONFIG_FILE}"
-          
-          if [ -n "${WIFI_SSID}" ]; then
-            echo "Pre-baking Wi-Fi network: ${WIFI_SSID}"
-            echo "wifi_ssid=${WIFI_SSID}" >> "${CONFIG_FILE}"
-            if [ -n "${WIFI_PASS}" ]; then
-              echo "wifi_password=${WIFI_PASS}" >> "${CONFIG_FILE}"
-            fi
+          set -e
+          echo "==> [1/5] Installing ISO creation dependencies inside Alpine..."
+          apk update
+          apk add --no-cache \
+            alpine-sdk \
+            alpine-conf \
+            syslinux \
+            xorriso \
+            squashfs-tools \
+            grub \
+            grub-efi \
+            mtools \
+            dosfstools \
+            git \
+            bash \
+            tzdata
+
+          echo "==> [2/5] Initializing build keys..."
+          abuild-keygen -i -a -n -q
+
+          echo "==> [3/5] Fetching official Alpine aports repository..."
+          git clone --depth=1 -b 3.20-stable https://gitlab.alpinelinux.org/alpine/aports.git /tmp/aports
+
+          echo "==> [4/5] Injecting Testify Kiosk profile & lockdown apkovl..."
+          cp deploy/testify-os/mkimg.testify.sh /tmp/aports/scripts/
+          cp deploy/testify-os/genapkovl-testify.sh /tmp/aports/scripts/
+          chmod +x /tmp/aports/scripts/genapkovl-testify.sh
+          chmod +x /tmp/aports/scripts/mkimg.testify.sh
+
+          mkdir -p deploy/testify-os/out
+          OUT_DIR="$(pwd)/deploy/testify-os/out"
+
+          echo "==> [5/5] Building hybrid UEFI+BIOS bootable Testify OS ISO..."
+          cd /tmp/aports/scripts
+          sh mkimage.sh \
+            --tag testify-1.0 \
+            --outdir "$OUT_DIR" \
+            --arch x86_64 \
+            --repository https://dl-cdn.alpinelinux.org/alpine/v3.20/main \
+            --repository https://dl-cdn.alpinelinux.org/alpine/v3.20/community \
+            --profile testify
+
+          echo "==> Normalizing artifact filenames..."
+          cd "$OUT_DIR"
+          ISO_FILE=$(ls alpine-testify-*.iso 2>/dev/null || ls *.iso | head -n 1)
+          if [ -n "$ISO_FILE" ]; then
+            cp "$ISO_FILE" testify-os-x86_64.iso
+            sha256sum testify-os-x86_64.iso > SHA256SUMS.txt
+            echo "SUCCESS: Created $OUT_DIR/testify-os-x86_64.iso"
+            ls -lh "$OUT_DIR"
           fi
-          
-          echo "Final kiosk-config.txt content:"
-          cat "${CONFIG_FILE}"
-
-      - name: Build Pre-Baked Testify OS ISO
-        shell: bash
-        run: |
-          chmod +x deploy/testify-os/remaster-porteus-iso.sh
-          ./deploy/testify-os/remaster-porteus-iso.sh
-
-      - name: Generate Checksums
-        shell: bash
-        run: |
-          cd deploy/testify-os/out
-          sha256sum testify-kiosk-x86_64.iso > SHA256SUMS.txt
-          echo "SHA256 Checksum:"
-          cat SHA256SUMS.txt
 
       - name: Upload Testify OS ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: testify-kiosk-os-x86_64
+          name: testify-os-x86_64
           path: |
-            deploy/testify-os/out/testify-kiosk-x86_64.iso
+            deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
           retention-days: 90
