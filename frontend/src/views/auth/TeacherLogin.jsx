@@ -176,7 +176,7 @@ function TeacherLogin() {
                   <div className="group relative">
                     <ShieldCheck className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
                     <input
-                      className="auth-input w-full rounded-xl border-none bg-[#8ACBD0] py-4 pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] placeholder:text-[#475569] transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
                       placeholder="000000"
                       maxLength={6}
                       value={twoFactorToken}
@@ -221,7 +221,7 @@ function TeacherLogin() {
                     <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] transition-colors group-focus-within:text-[#170C79]" />
                     <input
                       id="teacher-id"
-                      className="auth-input w-full rounded-xl border-none bg-[#8ACBD0] py-4 pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-[#475569] transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
                       placeholder="Enter your unique ID"
                       {...form.register('teacher_id')}
                     />
@@ -240,7 +240,7 @@ function TeacherLogin() {
                     <input
                       id="password"
                       type="password"
-                      className="auth-input w-full rounded-xl border-none bg-[#8ACBD0] py-4 pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-[#475569] transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
+                      className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15"
                       placeholder="••••••••"
                       {...form.register('password')}
                     />
