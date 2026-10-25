@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { studentAPI } from '../api/studentAPI'
+import { Capacitor } from '@capacitor/core'
+import { App } from '@capacitor/app'
 
 function isMobileDevice() {
   if (typeof navigator === 'undefined') return false
@@ -160,6 +162,25 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       }
     }
 
+    let appStateHandle = null
+    let backButtonHandle = null
+
+    if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
+      App.addListener('appStateChange', (state) => {
+        if (!state.isActive) {
+          scheduleMobileViolation()
+        }
+      }).then((handle) => {
+        appStateHandle = handle
+      }).catch(() => {})
+
+      App.addListener('backButton', () => {
+        toast.warning('Back navigation is disabled during the exam.')
+      }).then((handle) => {
+        backButtonHandle = handle
+      }).catch(() => {})
+    }
+
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('blur', onWindowBlur)
     document.addEventListener('contextmenu', blockContextMenu)
@@ -176,6 +197,13 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       document.removeEventListener('cut', blockCopyCut)
       document.removeEventListener('paste', blockPaste)
       document.removeEventListener('keydown', preventRestrictedKeys)
+
+      if (appStateHandle) {
+        appStateHandle.remove()
+      }
+      if (backButtonHandle) {
+        backButtonHandle.remove()
+      }
 
       if (debounceRef.current) {
         window.clearTimeout(debounceRef.current)

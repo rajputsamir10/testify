@@ -1,0 +1,14 @@
+{
+  "appId": "com.testify.app",
+  "appName": "Testify",
+  "webDir": "public",
+  "server": {
+    "url": "https://testify.software",
+    "cleartext": false
+  },
+  "plugins": {
+    "PrivacyScreen": {
+      "enable": true
+    }
+  }
+}

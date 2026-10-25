@@ -11,6 +11,11 @@
     "preview": "next start"
   },
   "dependencies": {
+    "@capacitor-community/privacy-screen": "^8.0.0",
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
     "@hookform/resolvers": "^5.2.2",
     "@mediapipe/face_detection": "^0.4.1646425229",
     "axios": "^1.14.0",
@@ -27,8 +32,8 @@
     "react-simple-code-editor": "^0.14.1",
     "react-toastify": "^11.0.5",
     "recharts": "^3.8.1",
-    "xlsx": "^0.18.5",
     "uuid": "^11.0.3",
+    "xlsx": "^0.18.5",
     "zod": "^4.3.6"
   },
   "devDependencies": {
