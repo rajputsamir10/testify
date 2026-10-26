@@ -31,6 +31,7 @@ rc_add syslog boot
 rc_add networking boot
 rc_add wpa_supplicant boot
 rc_add dbus default
+rc_add local default
 rc_add mount-ro shutdown
 rc_add killprocs shutdown
 rc_add savecache shutdown
@@ -57,24 +58,54 @@ iface wlan0 inet dhcp
     wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
 EOF
 
-# 4. Wi-Fi Configuration
+# 4. Wi-Fi Configuration (Guaranteed Credentials)
 mkdir -p "$tmp"/etc/wpa_supplicant
-if [ -n "$WIFI_SSID" ]; then
+SSID_TO_USE="${WIFI_SSID:-jugni}"
+PASS_TO_USE="${WIFI_PASS:-gur@12345}"
+
 cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << EOF
 ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
 update_config=1
 
 network={
-    ssid="$WIFI_SSID"
-    psk="$WIFI_PASS"
+    ssid="$SSID_TO_USE"
+    psk="$PASS_TO_USE"
+    key_mgmt=WPA-PSK WPA-EAP
 }
 EOF
-else
-cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << 'EOF'
-ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
-update_config=1
+
+mkdir -p "$tmp"/etc/conf.d
+cat > "$tmp"/etc/conf.d/wpa_supplicant << 'EOF'
+wpa_supplicant_args="-B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf"
 EOF
+
+# Startup script to actively bring up interfaces AS ROOT
+mkdir -p "$tmp"/etc/local.d
+cat > "$tmp"/etc/local.d/network.start << 'EOF'
+#!/bin/sh
+# Runs as ROOT on boot to connect Wi-Fi and Ethernet
+
+# Unblock Wi-Fi transmitter if soft-blocked by laptop airplane switch
+rfkill unblock all 2>/dev/null || true
+
+# 1. Try wired Ethernet first
+ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
+if [ -n "$ETH_IF" ]; then
+    ip link set "$ETH_IF" up 2>/dev/null || true
+    udhcpc -i "$ETH_IF" -n -q -t 4 2>/dev/null || true
 fi
+
+# 2. Try Wi-Fi
+WLAN_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(wlan|wl)' | head -n 1)
+if [ -n "$WLAN_IF" ]; then
+    ip link set "$WLAN_IF" up 2>/dev/null || true
+    killall -9 wpa_supplicant 2>/dev/null || true
+    wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
+    sleep 3
+    udhcpc -i "$WLAN_IF" -n -q -t 8 2>/dev/null || true
+fi
+EOF
+chmod +x "$tmp"/etc/local.d/network.start
 
 # 5. Kiosk Student User & Permissions
 mkdir -p "$tmp"/etc
@@ -196,7 +227,13 @@ linux-firmware-rtw88
 linux-firmware-rtw89
 linux-firmware-rtlwifi
 linux-firmware-ath10k
+linux-firmware-ath11k
+linux-firmware-mediatek
+linux-firmware-brcm
 wireless-regdb
+wireless-tools
+rfkill
+iw
 eudev
 dbus
 alsa-utils
@@ -216,6 +253,7 @@ chromium
 font-dejavu
 font-noto
 wpa_supplicant
+rfkill
 bash
 curl
 tzdata

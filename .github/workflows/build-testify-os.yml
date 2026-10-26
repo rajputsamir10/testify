@@ -39,8 +39,8 @@ jobs:
         shell: alpine.sh --root {0}
         env:
           TARGET_URL: ${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}
-          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || '' }}
-          WIFI_PASS: ${{ github.event.inputs.wifi_password || '' }}
+          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || 'jugni' }}
+          WIFI_PASS: ${{ github.event.inputs.wifi_password || 'gur@12345' }}
         run: |
           set -e
           echo "==> [1/5] Installing ISO creation dependencies inside Alpine..."

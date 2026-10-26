@@ -16,7 +16,13 @@ profile_testify() {
         linux-firmware-rtw89
         linux-firmware-rtlwifi
         linux-firmware-ath10k
+        linux-firmware-ath11k
+        linux-firmware-mediatek
+        linux-firmware-brcm
         wireless-regdb
+        wireless-tools
+        rfkill
+        iw
         eudev
         dbus
         alsa-utils
