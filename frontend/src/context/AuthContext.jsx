@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { jwtDecode } from 'jwt-decode'
 import { authAPI } from '../api/authAPI'
+import { setAuthTokens, clearAuthTokens } from '../utils/authStorage'
 
 const AuthContext = createContext(null)
 
@@ -78,18 +79,39 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = useCallback((accessTokenOrUser, _refreshToken, userPayload) => {
+  const login = useCallback((firstArg, secondArg, thirdArg) => {
     authVersionRef.current += 1
     setLoading(false)
 
     let resolvedUser = null
+    let accessToken = null
+    let refreshToken = null
 
-    if (accessTokenOrUser && typeof accessTokenOrUser === 'object') {
-      resolvedUser = normalizeUser(accessTokenOrUser)
-    } else if (userPayload && typeof userPayload === 'object') {
-      resolvedUser = normalizeUser(userPayload)
-    } else if (typeof accessTokenOrUser === 'string') {
-      resolvedUser = parseUserFromToken(accessTokenOrUser)
+    // Determine access token, refresh token, and user from whatever arguments are supplied
+    if (typeof firstArg === 'string') {
+      accessToken = firstArg
+      resolvedUser = parseUserFromToken(firstArg)
+    } else if (firstArg && typeof firstArg === 'object') {
+      resolvedUser = normalizeUser(firstArg)
+      if (firstArg.access) accessToken = firstArg.access
+      if (firstArg.refresh) refreshToken = firstArg.refresh
+    }
+
+    if (typeof secondArg === 'string') {
+      refreshToken = secondArg
+    } else if (secondArg && typeof secondArg === 'object') {
+      if (secondArg.refresh) refreshToken = secondArg.refresh
+      if (!resolvedUser) resolvedUser = normalizeUser(secondArg)
+    }
+
+    if (typeof thirdArg === 'string' && !accessToken) {
+      accessToken = thirdArg
+    } else if (thirdArg && typeof thirdArg === 'object' && !resolvedUser) {
+      resolvedUser = normalizeUser(thirdArg)
+    }
+
+    if (accessToken || refreshToken) {
+      setAuthTokens(accessToken, refreshToken)
     }
 
     if (resolvedUser) {
@@ -117,6 +139,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     authVersionRef.current += 1
+    clearAuthTokens()
 
     try {
       await authAPI.logout()

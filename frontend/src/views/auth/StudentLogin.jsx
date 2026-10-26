@@ -22,6 +22,7 @@ import {
 import { authAPI } from '../../api/authAPI'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
+import { setAuthTokens } from '../../utils/authStorage'
 
 const schema = z.object({
   roll_number: z.string().min(1, 'Please enter your roll number'),
@@ -61,7 +62,8 @@ function StudentLogin() {
         return
       }
 
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Login successful')
       router.push('/student/exams')
     } catch (error) {
@@ -83,7 +85,8 @@ function StudentLogin() {
         token: twoFactorToken
       })
       
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Login verified')
       router.push('/student/exams')
     } catch (error) {

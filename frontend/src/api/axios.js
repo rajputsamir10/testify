@@ -1,4 +1,7 @@
 import axios from 'axios'
+import { getDeviceFingerprint } from '../utils/security'
+import { Capacitor } from '@capacitor/core'
+import { getAccessToken, getRefreshToken, setAuthTokens, clearAuthTokens } from '../utils/authStorage'
 
 function alignLocalApiHost(baseUrl) {
   if (typeof window === 'undefined') {
@@ -42,9 +45,6 @@ function isPublicPath(pathname = '') {
   return PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 }
 
-import { getDeviceFingerprint } from '../utils/security'
-import { Capacitor } from '@capacitor/core'
-
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -55,6 +55,11 @@ api.interceptors.request.use(
     const fingerprint = getDeviceFingerprint()
     if (fingerprint) {
       config.headers['X-Device-Fingerprint'] = fingerprint
+    }
+
+    const token = getAccessToken()
+    if (token && !config.headers['Authorization']) {
+      config.headers['Authorization'] = `Bearer ${token}`
     }
 
     if (typeof window !== 'undefined') {
@@ -103,9 +108,18 @@ api.interceptors.response.use(
     ) {
       originalRequest._retry = true
       try {
-        await api.post('/auth/token/refresh/')
+        const refreshToken = getRefreshToken()
+        const payload = refreshToken ? { refresh: refreshToken } : {}
+        const refreshResponse = await api.post('/auth/token/refresh/', payload)
+        const newAccess = refreshResponse?.data?.access
+        const newRefresh = refreshResponse?.data?.refresh
+        if (newAccess) {
+          setAuthTokens(newAccess, newRefresh)
+          originalRequest.headers['Authorization'] = `Bearer ${newAccess}`
+        }
         return api(originalRequest)
       } catch (refreshError) {
+        clearAuthTokens()
         const shouldRedirect = !isSessionCheckRequest && !isPublicRoute
 
         if (shouldRedirect) {

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import PasswordStrengthChecklist from '../../components/PasswordStrengthChecklist'
 import { authAPI } from '../../api/authAPI'
+import { setAuthTokens } from '../../utils/authStorage'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
 import { isPasswordStrong } from '../../utils/passwordRules'
@@ -250,7 +251,8 @@ function AdminAuth() {
         return
       }
 
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Welcome back')
       router.push('/admin')
     } catch (error) {
@@ -269,7 +271,8 @@ function AdminAuth() {
         token: twoFactorToken
       })
       
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Login verified')
       router.push('/admin')
     } catch (error) {
@@ -287,7 +290,8 @@ function AdminAuth() {
 
     try {
       const { data } = await authAPI.adminSignup(values)
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Organization created')
       router.push('/admin')
     } catch (error) {

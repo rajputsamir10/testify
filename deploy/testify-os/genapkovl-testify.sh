@@ -193,6 +193,10 @@ while [ $i -lt 15 ]; do
     i=$((i + 1))
 done
 
+# Synchronize system clock immediately so SSL and JWT authentication tokens match server UTC time
+chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || ntpd -q -n -p pool.ntp.org 2>/dev/null || ntpd -q -p time.google.com 2>/dev/null || true
+hwclock -w 2>/dev/null || true
+
 # Target Exam Portal
 EXAM_URL="https://testify.software/student-login?kiosk=1"
 
@@ -205,7 +209,6 @@ exec chromium-browser \
     --start-fullscreen \
     --window-position=0,0 \
     --window-size=${WIDTH},${HEIGHT} \
-    --incognito \
     --noerrdialogs \
     --disable-infobars \
     --disable-session-crashed-bubble \

@@ -420,6 +420,12 @@ class CustomTokenRefreshView(TokenRefreshView):
             if cookie_refresh:
                 payload["refresh"] = cookie_refresh
 
+        if not payload.get("refresh"):
+            return Response(
+                {"detail": "Authentication session expired. Please log in again."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
         serializer = self.get_serializer(data=payload)
         serializer.is_valid(raise_exception=True)
 

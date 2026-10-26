@@ -45,5 +45,6 @@ profile_testify() {
         bash
         curl
         tzdata
+        chrony
     "
 }

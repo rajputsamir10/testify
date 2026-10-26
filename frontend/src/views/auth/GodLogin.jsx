@@ -8,6 +8,7 @@ import { toast } from 'react-toastify'
 import { Loader2 } from 'lucide-react'
 import AuthFrame from '../../components/AuthFrame'
 import { authAPI } from '../../api/authAPI'
+import { setAuthTokens } from '../../utils/authStorage'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
 
@@ -29,7 +30,8 @@ function GodLogin() {
   const onSubmit = async (values) => {
     try {
       const { data } = await authAPI.godLogin(values)
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('God mode enabled')
       router.push('/god')
     } catch (error) {

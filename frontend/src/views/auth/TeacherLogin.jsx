@@ -23,6 +23,7 @@ import {
 import { authAPI } from '../../api/authAPI'
 import { useAuth } from '../../context/AuthContext'
 import { getErrorMessage } from '../../utils/errors'
+import { setAuthTokens } from '../../utils/authStorage'
 
 const schema = z.object({
   teacher_id: z.string().min(1, 'Teacher ID is required'),
@@ -62,7 +63,8 @@ function TeacherLogin() {
         return
       }
 
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Login successful')
       router.push('/teacher')
     } catch (error) {
@@ -84,7 +86,8 @@ function TeacherLogin() {
         token: twoFactorToken
       })
       
-      login(data.user || data.access, data.refresh)
+      if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }
+      login(data.user, data.refresh, data.access)
       toast.success('Login verified')
       router.push('/teacher')
     } catch (error) {
