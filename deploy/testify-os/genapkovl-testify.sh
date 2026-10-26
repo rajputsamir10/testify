@@ -108,7 +108,7 @@ if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
 fi
 EOF
 
-cat > "$tmp"/home/student/.xinitrc << EOF
+cat > "$tmp"/home/student/.xinitrc << 'EOF'
 #!/bin/sh
 # Disable screen blanking & sleep
 xset s off
@@ -136,35 +136,37 @@ if [ -z "$WIDTH" ] || [ -z "$HEIGHT" ]; then
 fi
 
 # Wait up to 10 seconds for network (Wi-Fi, Ethernet, or USB Tethering)
-for _ in $(seq 1 10); do
+i=0
+while [ $i -lt 10 ]; do
     if ping -c 1 -W 1 1.1.1.1 >/dev/null 2>&1 || ping -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
         break
     fi
     sleep 1
+    i=$((i + 1))
 done
 
 # Target Exam Portal
-EXAM_URL="${TARGET_URL:-https://testify.software/student-login?kiosk=1}"
+EXAM_URL="https://testify.software/student-login?kiosk=1"
 
 # Launch locked full-screen Chromium covering 100% of physical display
-exec chromium-browser \\
-    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \\
-    --no-first-run \\
-    --no-sandbox \\
-    --kiosk \\
-    --start-fullscreen \\
-    --window-position=0,0 \\
-    --window-size=${WIDTH},${HEIGHT} \\
-    --incognito \\
-    --noerrdialogs \\
-    --disable-infobars \\
-    --disable-session-crashed-bubble \\
-    --disable-features=TranslateUI \\
-    --overscroll-history-navigation=0 \\
-    --check-for-update-interval=31536000 \\
-    --autoplay-policy=no-user-gesture-required \\
-    --use-fake-ui-for-media-stream \\
-    "\$EXAM_URL"
+exec chromium-browser \
+    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
+    --no-first-run \
+    --no-sandbox \
+    --kiosk \
+    --start-fullscreen \
+    --window-position=0,0 \
+    --window-size=${WIDTH},${HEIGHT} \
+    --incognito \
+    --noerrdialogs \
+    --disable-infobars \
+    --disable-session-crashed-bubble \
+    --disable-features=TranslateUI \
+    --overscroll-history-navigation=0 \
+    --check-for-update-interval=31536000 \
+    --autoplay-policy=no-user-gesture-required \
+    --use-fake-ui-for-media-stream \
+    "$EXAM_URL"
 EOF
 chmod +x "$tmp"/home/student/.xinitrc
 
