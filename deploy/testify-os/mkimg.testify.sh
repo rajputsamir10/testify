@@ -5,7 +5,7 @@ profile_testify() {
     image_ext="iso"
     arch="x86_64"
     output_format="iso"
-    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0 modloop_verify=no net.ifnames=0 biosdevname=0 sysrq_always_enabled=0"
+    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0 modloop_verify=no net.ifnames=0 biosdevname=0 sysrq_always_enabled=0 intel_iommu=on amd_iommu=on iommu=force"
     kernel_addons=""
     apkovl="genapkovl-testify.sh"
     apks="$apks
@@ -47,5 +47,6 @@ profile_testify() {
         tzdata
         chrony
         acpid
+        iptables
     "
 }

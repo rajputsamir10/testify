@@ -86,6 +86,14 @@ cat > "$tmp"/etc/local.d/network.start << 'EOF'
 #!/bin/sh
 # Runs as ROOT on boot to connect Wi-Fi and Ethernet
 
+# 0. Anti-Virtual Machine Tripwire (Enforce bare-metal execution)
+IS_VM=$(grep -i -E '(hypervisor|vmware|virtualbox|qemu|kvm|bochs)' /proc/cpuinfo /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
+if [ -n "$IS_VM" ]; then
+    echo "CRITICAL: Virtual machine detected. Testify OS must run on physical laptop hardware."
+    poweroff -f
+    exit 1
+fi
+
 # Unblock Wi-Fi transmitter if soft-blocked by laptop airplane switch
 rfkill unblock all 2>/dev/null || true
     rfkill block bluetooth 2>/dev/null || true
@@ -106,6 +114,16 @@ if [ -n "$WLAN_IF" ]; then
     sleep 3
     udhcpc -i "$WLAN_IF" -n -q -t 8 2>/dev/null || true
 fi
+
+# 3. Kernel Egress Firewall: Lock all outbound traffic strictly to exam infrastructure
+iptables -F OUTPUT 2>/dev/null || true
+iptables -A OUTPUT -o lo -j ACCEPT
+iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A OUTPUT -p udp --dport 53 -j ACCEPT      # DNS
+iptables -A OUTPUT -p udp --dport 123 -j ACCEPT     # NTP atomic time
+iptables -A OUTPUT -p udp --dport 67:68 -j ACCEPT   # DHCP
+iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT     # HTTPS only
+iptables -P OUTPUT DROP
 EOF
 chmod +x "$tmp"/etc/local.d/network.start
 
@@ -122,6 +140,21 @@ EOF
 mkdir -p "$tmp"/etc/chromium/policies/managed
 cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
 {
+  "DeveloperToolsAvailability": 2,
+  "PrintingEnabled": false,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "ExtensionInstallBlocklist": ["*"],
+  "DownloadRestrictions": 3,
+  "URLBlocklist": ["*"],
+  "URLAllowlist": [
+    "https://testify.software/*",
+    "https://*.testify.software/*",
+    "https://api.onlinecompiler.io/*",
+    "https://res.cloudinary.com/*",
+    "file:///home/student/*"
+  ],
   "AudioCaptureAllowed": true,
   "VideoCaptureAllowed": true,
   "AudioCaptureAllowedUrls": [
@@ -146,6 +179,8 @@ blacklist btintel
 blacklist btbcm
 blacklist bnep
 blacklist rfcomm
+blacklist v4l2loopback
+blacklist vivid
 EOF
 
 # 4.4 ACPI One-Touch Physical Power Button Handler
@@ -210,6 +245,14 @@ xmodmap -e "keycode 107 = NoSymbol" 2>/dev/null || true # PrtScn / SysRq (Screen
 for port in $(xrandr 2>/dev/null | grep -E ' (connected|disconnected)' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
     xrandr --output "$port" --off 2>/dev/null || true
 done
+
+# Continuous Display Hotplug Watchdog: Kills any external monitor connected mid-exam
+(while true; do
+    for port in $(xrandr 2>/dev/null | grep ' connected' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
+        xrandr --output "$port" --off 2>/dev/null || true
+    done
+    sleep 3
+done) &
 
 # Unmute master volume to 80% & boost proctoring microphone to 100%
 amixer sset Master unmute 80% 2>/dev/null || amixer set Master 80% unmute 2>/dev/null || true
