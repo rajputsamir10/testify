@@ -45,11 +45,9 @@ cat > "$tmp"/etc/network/interfaces << 'EOF'
 auto lo
 iface lo inet loopback
 
-auto eth0
 allow-hotplug eth0
 iface eth0 inet dhcp
 
-auto usb0
 allow-hotplug usb0
 iface usb0 inet dhcp
 
@@ -204,6 +202,10 @@ chmod 755 "$tmp"/home/student
 chown -R 1000:1000 "$tmp"/home/student
 chmod 644 "$tmp"/home/student/.profile
 chmod 755 "$tmp"/home/student/.xinitrc
+
+# Copy trusted signing keys
+mkdir -p "$tmp"/etc/apk/keys
+cp -a /etc/apk/keys/* "$tmp"/etc/apk/keys/ 2>/dev/null || true
 
 # 9. Pack into apkovl archive
 tar -C "$tmp" -c -z -f "$1.apkovl.tar.gz" .

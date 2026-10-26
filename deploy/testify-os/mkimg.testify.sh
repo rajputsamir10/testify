@@ -5,7 +5,7 @@ profile_testify() {
     image_ext="iso"
     arch="x86_64"
     output_format="iso"
-    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0"
+    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0 modloop_verify=no"
     kernel_addons=""
     apkovl="genapkovl-testify.sh"
     apks="$apks
