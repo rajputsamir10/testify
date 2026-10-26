@@ -135,9 +135,26 @@ if [ -z "$WIDTH" ] || [ -z "$HEIGHT" ]; then
     HEIGHT=1080
 fi
 
-# Wait up to 10 seconds for network (Wi-Fi, Ethernet, or USB Tethering)
+# Actively bring up Wi-Fi connection
+WLAN_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(wlan|wl)' | head -n 1)
+if [ -n "$WLAN_IF" ]; then
+    ip link set "$WLAN_IF" up 2>/dev/null || true
+    if ! pidof wpa_supplicant >/dev/null 2>&1; then
+        wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
+    fi
+    udhcpc -i "$WLAN_IF" -n -q -t 5 2>/dev/null || true
+fi
+
+# Check wired Ethernet if connected
+ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
+if [ -n "$ETH_IF" ]; then
+    ip link set "$ETH_IF" up 2>/dev/null || true
+    udhcpc -i "$ETH_IF" -n -q -t 3 2>/dev/null || true
+fi
+
+# Wait up to 15 seconds for internet connectivity
 i=0
-while [ $i -lt 10 ]; do
+while [ $i -lt 15 ]; do
     if ping -c 1 -W 1 1.1.1.1 >/dev/null 2>&1 || ping -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
         break
     fi
@@ -174,6 +191,12 @@ chmod +x "$tmp"/home/student/.xinitrc
 mkdir -p "$tmp"/etc/apk
 cat > "$tmp"/etc/apk/world << 'EOF'
 alpine-base
+linux-firmware-intel
+linux-firmware-rtw88
+linux-firmware-rtw89
+linux-firmware-rtlwifi
+linux-firmware-ath10k
+wireless-regdb
 eudev
 dbus
 alsa-utils

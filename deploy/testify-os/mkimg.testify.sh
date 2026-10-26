@@ -5,13 +5,18 @@ profile_testify() {
     image_ext="iso"
     arch="x86_64"
     output_format="iso"
-    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0 modloop_verify=no"
+    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet vt.global_cursor_default=0 modloop_verify=no net.ifnames=0 biosdevname=0"
     kernel_addons=""
     apkovl="genapkovl-testify.sh"
     apks="$apks
         alpine-base
         linux-lts
-        linux-firmware-none
+        linux-firmware-intel
+        linux-firmware-rtw88
+        linux-firmware-rtw89
+        linux-firmware-rtlwifi
+        linux-firmware-ath10k
+        wireless-regdb
         eudev
         dbus
         alsa-utils
