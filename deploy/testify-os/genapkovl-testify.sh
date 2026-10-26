@@ -107,6 +107,33 @@ fi
 EOF
 chmod +x "$tmp"/etc/local.d/network.start
 
+# 4.1 X11 Lockdown (Block terminal switching and X server termination)
+mkdir -p "$tmp"/etc/X11/xorg.conf.d
+cat > "$tmp"/etc/X11/xorg.conf.d/10-lockdown.conf << 'EOF'
+Section "ServerFlags"
+    Option "DontVTSwitch" "true"
+    Option "DontZap" "true"
+EndSection
+EOF
+
+# 4.2 Chromium Managed Policies (Auto-Allow Camera & Microphone for proctoring)
+mkdir -p "$tmp"/etc/chromium/policies/managed
+cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
+{
+  "AudioCaptureAllowed": true,
+  "VideoCaptureAllowed": true,
+  "AudioCaptureAllowedUrls": [
+    "https://testify.software",
+    "https://*.testify.software"
+  ],
+  "VideoCaptureAllowedUrls": [
+    "https://testify.software",
+    "https://*.testify.software"
+  ],
+  "DefaultMediaStreamSetting": 1
+}
+EOF
+
 # 5. Kiosk Student User & Permissions
 mkdir -p "$tmp"/etc
 echo "root:x:0:0:root:/root:/bin/sh" > "$tmp"/etc/passwd
@@ -149,11 +176,13 @@ xset s noblank
 # Hide mouse cursor when idle
 unclutter-xfixes --timeout 2 &
 
-# Trap and disable cheating shortcuts
+# Trap and disable all escape/cheating shortcuts
 xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Windows / Super key
 xmodmap -e "keycode 64 = NoSymbol" 2>/dev/null || true  # Left Alt
 xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
-xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools)
+xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools / Inspect)
+xmodmap -e "keycode 95 = NoSymbol" 2>/dev/null || true  # F11 (Fullscreen exit)
+xmodmap -e "keycode 71 = NoSymbol" 2>/dev/null || true  # F5 (Manual reload)
 
 # Automatically detect display and stretch to 100% full screen
 xrandr --auto 2>/dev/null || true
@@ -166,41 +195,34 @@ if [ -z "$WIDTH" ] || [ -z "$HEIGHT" ]; then
     HEIGHT=1080
 fi
 
-# Actively bring up Wi-Fi connection
-WLAN_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(wlan|wl)' | head -n 1)
-if [ -n "$WLAN_IF" ]; then
-    ip link set "$WLAN_IF" up 2>/dev/null || true
-    if ! pidof wpa_supplicant >/dev/null 2>&1; then
-        wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
+# Background network activation & NTP clock synchronization
+(
+    # Unblock all wireless devices
+    rfkill unblock all 2>/dev/null || true
+
+    # 1. Wired Ethernet
+    ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
+    if [ -n "$ETH_IF" ]; then
+        ip link set "$ETH_IF" up 2>/dev/null || true
+        udhcpc -i "$ETH_IF" -n -q -t 4 2>/dev/null || true
     fi
-    udhcpc -i "$WLAN_IF" -n -q -t 5 2>/dev/null || true
-fi
 
-# Check wired Ethernet if connected
-ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
-if [ -n "$ETH_IF" ]; then
-    ip link set "$ETH_IF" up 2>/dev/null || true
-    udhcpc -i "$ETH_IF" -n -q -t 3 2>/dev/null || true
-fi
-
-# Wait up to 15 seconds for internet connectivity
-i=0
-while [ $i -lt 15 ]; do
-    if ping -c 1 -W 1 1.1.1.1 >/dev/null 2>&1 || ping -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
-        break
+    # 2. Wi-Fi
+    WLAN_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(wlan|wl)' | head -n 1)
+    if [ -n "$WLAN_IF" ]; then
+        ip link set "$WLAN_IF" up 2>/dev/null || true
+        if ! pidof wpa_supplicant >/dev/null 2>&1; then
+            wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
+        fi
+        udhcpc -i "$WLAN_IF" -n -q -t 8 2>/dev/null || true
     fi
-    sleep 1
-    i=$((i + 1))
-done
 
-# Synchronize system clock immediately so SSL and JWT authentication tokens match server UTC time
-chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || ntpd -q -n -p pool.ntp.org 2>/dev/null || ntpd -q -p time.google.com 2>/dev/null || true
-hwclock -w 2>/dev/null || true
+    # Synchronize system clock immediately with atomic time servers
+    chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || ntpd -q -n -p pool.ntp.org 2>/dev/null || ntpd -q -p time.google.com 2>/dev/null || true
+    hwclock -w 2>/dev/null || true
+) &
 
-# Target Exam Portal
-EXAM_URL="https://testify.software/student-login?kiosk=1"
-
-# Launch locked full-screen Chromium covering 100% of physical display
+# Instant Launch: Launch Chromium immediately on second 1 pointing to White Splash Screen
 exec chromium-browser \
     --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
     --no-first-run \
@@ -217,9 +239,219 @@ exec chromium-browser \
     --check-for-update-interval=31536000 \
     --autoplay-policy=no-user-gesture-required \
     --use-fake-ui-for-media-stream \
-    "$EXAM_URL"
+    "file:///home/student/splash.html"
 EOF
 chmod +x "$tmp"/home/student/.xinitrc
+
+cat > "$tmp"/home/student/splash.html << 'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testify Examination OS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            max-width: 480px;
+        }
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: #170C79;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 25px -5px rgba(23, 12, 121, 0.2), 0 8px 10px -6px rgba(23, 12, 121, 0.2);
+            margin-bottom: 1.5rem;
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+        .icon-box svg {
+            width: 44px;
+            height: 44px;
+            fill: none;
+            stroke: #FFFFFF;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .brand-title {
+            font-size: 2.25rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #170C79;
+            margin-bottom: 0.25rem;
+        }
+        .brand-subtitle {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #64748B;
+            margin-bottom: 2.5rem;
+        }
+        .spinner-wrapper {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 1.25rem;
+        }
+        .spinner {
+            width: 100%;
+            height: 100%;
+            border: 3.5px solid rgba(23, 12, 121, 0.12);
+            border-top-color: #170C79;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        .status-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #334155;
+            min-height: 1.5rem;
+            transition: color 0.3s ease;
+        }
+        .badge {
+            margin-top: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(23, 12, 121, 0.06);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #170C79;
+            letter-spacing: 0.05em;
+        }
+        .retry-btn {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 10px 24px;
+            background: #170C79;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(23, 12, 121, 0.2);
+            transition: background 0.2s ease;
+        }
+        .retry-btn:hover { background: #11085C; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon-box">
+            <svg viewBox="0 0 24 24">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+        </div>
+        <h1 class="brand-title">Testify</h1>
+        <p class="brand-subtitle">Secure Examination OS</p>
+        <div class="spinner-wrapper" id="spinner-box">
+            <div class="spinner"></div>
+        </div>
+        <p class="status-text" id="status">Initializing secure environment...</p>
+        <button class="retry-btn" id="retry-btn" onclick="retryConnection()">Retry Connection</button>
+        <div class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Hardware Locked & Isolated
+        </div>
+    </div>
+
+    <script>
+        const TARGET_URL = "https://testify.software/student-login?kiosk=1";
+        const statusEl = document.getElementById('status');
+        const retryBtn = document.getElementById('retry-btn');
+        const spinnerBox = document.getElementById('spinner-box');
+        let attempts = 0;
+        const maxAttempts = 30;
+
+        const messages = [
+            "Initializing hardware security...",
+            "Connecting to examination network...",
+            "Verifying security certificates...",
+            "Synchronizing atomic clock...",
+            "Preparing examination kiosk..."
+        ];
+
+        let msgIdx = 0;
+        const msgInterval = setInterval(() => {
+            msgIdx = (msgIdx + 1) % messages.length;
+            if (attempts < maxAttempts) {
+                statusEl.textContent = messages[msgIdx];
+            }
+        }, 2200);
+
+        function checkConnection() {
+            attempts++;
+            fetch("https://testify.software/student-login", { mode: 'no-cors', cache: 'no-store' })
+                .then(() => {
+                    clearInterval(msgInterval);
+                    statusEl.textContent = "Secure connection verified. Launching portal...";
+                    statusEl.style.color = "#16A34A";
+                    setTimeout(() => {
+                        window.location.replace(TARGET_URL);
+                    }, 400);
+                })
+                .catch(() => {
+                    if (attempts >= maxAttempts) {
+                        clearInterval(msgInterval);
+                        spinnerBox.style.display = "none";
+                        statusEl.textContent = "No network detected. Please connect an Ethernet cable or verify Wi-Fi.";
+                        statusEl.style.color = "#DC2626";
+                        retryBtn.style.display = "inline-block";
+                    } else {
+                        setTimeout(checkConnection, 1200);
+                    }
+                });
+        }
+
+        function retryConnection() {
+            attempts = 0;
+            retryBtn.style.display = "none";
+            spinnerBox.style.display = "block";
+            statusEl.textContent = "Reconnecting to network...";
+            statusEl.style.color = "#334155";
+            checkConnection();
+        }
+
+        setTimeout(checkConnection, 800);
+    </script>
+</body>
+</html>
+EOF
+chmod 644 "$tmp"/home/student/splash.html
+
 
 # 8. World Package List
 mkdir -p "$tmp"/etc/apk

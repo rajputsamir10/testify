@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -37,6 +37,21 @@ function StudentLogin() {
   const [tempUserData, setTempUserData] = useState(null)
   const [twoFactorToken, setTwoFactorToken] = useState('')
   const [verifying2FA, setVerifying2FA] = useState(false)
+  const [isKiosk, setIsKiosk] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const isKioskMode =
+      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
+      window.location.search.includes('kiosk=1') ||
+      window.location.search.includes('mode=kiosk') ||
+      navigator.userAgent.includes('TestifyOS')
+
+    if (isKioskMode) {
+      sessionStorage.setItem('testify_kiosk_mode', '1')
+      setIsKiosk(true)
+    }
+  }, [])
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -98,88 +113,105 @@ function StudentLogin() {
 
   return (
     <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A] transition-colors duration-200">
-      <div className="flex min-h-screen flex-col lg:flex-row">
-        <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:w-1/2 lg:p-16">
-          <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
+      <div className={`flex min-h-screen flex-col ${isKiosk ? 'items-center justify-center p-4' : 'lg:flex-row'}`}>
+        {/* Left marketing panel: ONLY rendered on standard web */}
+        {!isKiosk && (
+          <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:w-1/2 lg:p-16">
+            <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
 
-          <div className="relative z-10 w-full max-w-xl">
-            <div className="mb-16 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-lg">
-                <GraduationCap className="h-7 w-7 text-[#170C79]" />
+            <div className="relative z-10 w-full max-w-xl">
+              <div className="mb-16 flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-lg">
+                  <GraduationCap className="h-7 w-7 text-[#170C79]" />
+                </div>
+                <span className="font-headline text-3xl font-extrabold tracking-tight">Testify</span>
               </div>
-              <span className="font-headline text-3xl font-extrabold tracking-tight">Testify</span>
+
+              <div className="space-y-6">
+                <h2 className="font-headline text-4xl font-extrabold leading-tight lg:text-6xl">
+                  Welcome back,
+                  <br />
+                  <span className="text-indigo-200">Student</span>
+                </h2>
+                <p className="max-w-md text-lg font-medium text-indigo-100 opacity-90 lg:text-xl">
+                  Your portal to academic excellence. Access your assessments and track your progress in real-time.
+                </p>
+              </div>
+
+              <div className="mt-16 grid gap-6">
+                <div className="group flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-bold">Secure Testing</h4>
+                    <p className="text-sm text-indigo-200">Proctored and encrypted environment</p>
+                  </div>
+                </div>
+
+                <div className="group flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                    <Bolt className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-bold">Instant Results</h4>
+                    <p className="text-sm text-indigo-200">Immediate feedback after submission</p>
+                  </div>
+                </div>
+
+                <div className="group flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                    <Headset className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-bold">24/7 Support</h4>
+                    <p className="text-sm text-indigo-200">Dedicated help desk for technical assistance</p>
+                  </div>
+                </div>
+              </div>
             </div>
+          </section>
+        )}
 
-            <div className="space-y-6">
-              <h2 className="font-headline text-4xl font-extrabold leading-tight lg:text-6xl">
-                Welcome back,
-                <br />
-                <span className="text-indigo-200">Student</span>
-              </h2>
-              <p className="max-w-md text-lg font-medium text-indigo-100 opacity-90 lg:text-xl">
-                Your portal to academic excellence. Access your assessments and track your progress in real-time.
-              </p>
-            </div>
-
-            <div className="mt-16 grid gap-6">
-              <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
-                  <ShieldCheck className="h-5 w-5" />
+        <main className={`auth-panel flex flex-col items-center justify-center bg-[#8ACBD0] p-4 sm:p-8 ${isKiosk ? 'w-full max-w-lg min-h-0 py-8' : 'min-h-screen lg:w-1/2 lg:p-16'}`}>
+          {!isKiosk && (
+            <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back</span>
+              </Link>
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
+                  <GraduationCap className="h-5 w-5" />
                 </div>
-                <div>
-                  <h4 className="text-lg font-bold">Secure Testing</h4>
-                  <p className="text-sm text-indigo-200">Proctored and encrypted environment</p>
-                </div>
-              </div>
-
-              <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
-                  <Bolt className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold">Instant Results</h4>
-                  <p className="text-sm text-indigo-200">Immediate feedback after submission</p>
-                </div>
-              </div>
-
-              <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
-                  <Headset className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold">24/7 Support</h4>
-                  <p className="text-sm text-indigo-200">Dedicated help desk for technical assistance</p>
-                </div>
+                <span className="font-headline text-lg font-black tracking-tight text-[#170C79] dark:text-[#8ACBD0]">Testify</span>
               </div>
             </div>
-          </div>
-        </section>
+          )}
 
-        <main className="auth-panel flex min-h-screen flex-col items-center justify-center bg-[#8ACBD0] p-4 sm:p-8 lg:w-1/2 lg:p-16">
-          <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
-            </Link>
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
-                <GraduationCap className="h-5 w-5" />
+          {isKiosk && (
+            <div className="mb-6 flex flex-col items-center justify-center text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#170C79] text-white shadow-xl shadow-[#170C79]/30">
+                <GraduationCap className="h-9 w-9" />
               </div>
-              <span className="font-headline text-lg font-black tracking-tight text-[#170C79] dark:text-[#8ACBD0]">Testify</span>
+              <h2 className="font-headline mt-3 text-2xl font-black tracking-tight text-[#170C79]">Testify Examination Portal</h2>
+              <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#170C79]/10 px-3 py-1 text-xs font-bold text-[#170C79]">
+                <ShieldCheck className="h-3.5 w-3.5" /> Secure Kiosk Environment
+              </span>
             </div>
-          </div>
+          )}
 
           <div className="auth-frame-card w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl sm:p-8 backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111e33]/95">
             <div className="mb-8">
               <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-white">
-                {requires2FA ? 'Two-Factor Auth' : 'Student Login'}
+                {requires2FA ? 'Two-Factor Auth' : isKiosk ? 'Student Sign In' : 'Student Login'}
               </h1>
               <p className="font-medium text-[#475569] dark:text-slate-300">
-                {requires2FA ? 'Enter the code from your authenticator app.' : 'Please enter your credentials to continue.'}
+                {requires2FA ? 'Enter the code from your authenticator app.' : 'Please enter your credentials to begin examination.'}
               </p>
             </div>
 
@@ -203,8 +235,8 @@ function StudentLogin() {
 
                 <button
                   type="submit"
-                  disabled={verifying2FA || twoFactorToken.length < 6}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  disabled={verifying2FA}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-white shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 active:scale-[0.98] dark:bg-indigo-600 dark:hover:bg-indigo-500"
                 >
                   {verifying2FA ? (
                     <>
@@ -213,31 +245,23 @@ function StudentLogin() {
                     </>
                   ) : (
                     <>
-                      Verify & Login
+                      Verify and Continue
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRequires2FA(false)}
-                  className="w-full text-center text-sm font-bold text-[#475569] dark:text-slate-300 hover:text-[#170C79] dark:hover:text-[#8ACBD0]"
-                >
-                  Back to Login
-                </button>
               </form>
             ) : (
-              <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+              <form className="space-y-6" onSubmit={form.handleSubmit((values) => onSubmit(values, false))}>
                 <div className="space-y-2">
                   <label className="block px-1 text-xs font-bold uppercase tracking-widest text-[#475569] dark:text-slate-300">
                     Roll Number
                   </label>
                   <div className="group relative">
-                    <Badge className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" />
+                    <GraduationCap className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400 transition-colors group-focus-within:text-[#170C79] dark:group-focus-within:text-[#8ACBD0]" />
                     <input
                       className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 shadow-sm pl-12 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 transition-all focus:border-[#170C79] focus:outline-none focus:ring-4 focus:ring-[#170C79]/15 dark:bg-[#1a2945] dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-[#8ACBD0] dark:focus:ring-[#8ACBD0]/20"
-                      placeholder="e.g. 2024-ST-001"
+                      placeholder="e.g. 2024CS101"
                       {...form.register('roll_number')}
                     />
                   </div>
@@ -299,7 +323,7 @@ function StudentLogin() {
                       </>
                     ) : (
                       <>
-                        Login to Student Portal
+                        Login to Exam
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}
@@ -308,15 +332,17 @@ function StudentLogin() {
               </form>
             )}
 
-            <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] dark:text-[#8ACBD0] transition-colors hover:underline">
-                Forgot Password?
-              </Link>
+            {!isKiosk && (
+              <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] dark:text-[#8ACBD0] transition-colors hover:underline">
+                  Forgot Password?
+                </Link>
 
-              <button type="button" className="text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white">
-                Need Help?
-              </button>
-            </div>
+                <button type="button" className="text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white">
+                  Need Help?
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="auth-support-card mt-6 flex w-full max-w-md items-center gap-4 rounded-xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-[#111e33]/80">
@@ -329,15 +355,17 @@ function StudentLogin() {
             </div>
           </div>
 
-          <div className="mt-auto w-full max-w-md pt-12 pb-4">
-            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] dark:text-slate-400 sm:flex-row">
-              <span>© 2026 Testify Secure Systems</span>
-              <div className="flex gap-4">
-                <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Privacy</button>
-                <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Terms</button>
+          {!isKiosk && (
+            <div className="mt-auto w-full max-w-md pt-12 pb-4">
+              <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] dark:text-slate-400 sm:flex-row">
+                <span>© 2026 Testify Secure Systems</span>
+                <div className="flex gap-4">
+                  <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Privacy</button>
+                  <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Terms</button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>
