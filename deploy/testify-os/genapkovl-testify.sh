@@ -32,6 +32,7 @@ rc_add networking boot
 rc_add wpa_supplicant boot
 rc_add dbus default
 rc_add local default
+rc_add acpid default
 rc_add mount-ro shutdown
 rc_add killprocs shutdown
 rc_add savecache shutdown
@@ -87,6 +88,7 @@ cat > "$tmp"/etc/local.d/network.start << 'EOF'
 
 # Unblock Wi-Fi transmitter if soft-blocked by laptop airplane switch
 rfkill unblock all 2>/dev/null || true
+    rfkill block bluetooth 2>/dev/null || true
 
 # 1. Try wired Ethernet first
 ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
@@ -132,6 +134,25 @@ cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
   ],
   "DefaultMediaStreamSetting": 1
 }
+EOF
+
+# 4.3 Bluetooth Hardware Blacklist (Anti-cheating / no wireless earbuds)
+mkdir -p "$tmp"/etc/modprobe.d
+cat > "$tmp"/etc/modprobe.d/blacklist-testify.conf << 'EOF'
+blacklist btusb
+blacklist bluetooth
+blacklist btrtl
+blacklist btintel
+blacklist btbcm
+blacklist bnep
+blacklist rfcomm
+EOF
+
+# 4.4 ACPI One-Touch Physical Power Button Handler
+mkdir -p "$tmp"/etc/acpi/events
+cat > "$tmp"/etc/acpi/events/power << 'EOF'
+event=button[ /]power
+action=/sbin/poweroff
 EOF
 
 # 5. Kiosk Student User & Permissions
@@ -183,6 +204,16 @@ xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
 xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools / Inspect)
 xmodmap -e "keycode 95 = NoSymbol" 2>/dev/null || true  # F11 (Fullscreen exit)
 xmodmap -e "keycode 71 = NoSymbol" 2>/dev/null || true  # F5 (Manual reload)
+xmodmap -e "keycode 107 = NoSymbol" 2>/dev/null || true # PrtScn / SysRq (Screenshot ban)
+
+# Kill any external displays (HDMI, DisplayPort, VGA) to prevent dual-screen cheating
+for port in $(xrandr 2>/dev/null | grep -E ' (connected|disconnected)' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
+    xrandr --output "$port" --off 2>/dev/null || true
+done
+
+# Unmute master volume to 80% & boost proctoring microphone to 100%
+amixer sset Master unmute 80% 2>/dev/null || amixer set Master 80% unmute 2>/dev/null || true
+amixer sset Capture unmute 100% 2>/dev/null || amixer set Capture 100% unmute 2>/dev/null || true
 
 # Automatically detect display and stretch to 100% full screen
 xrandr --auto 2>/dev/null || true
@@ -199,6 +230,7 @@ fi
 (
     # Unblock all wireless devices
     rfkill unblock all 2>/dev/null || true
+    rfkill block bluetooth 2>/dev/null || true
 
     # 1. Wired Ethernet
     ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
@@ -222,24 +254,29 @@ fi
     hwclock -w 2>/dev/null || true
 ) &
 
-# Instant Launch: Launch Chromium immediately on second 1 pointing to White Splash Screen
-exec chromium-browser \
-    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
-    --no-first-run \
-    --no-sandbox \
-    --kiosk \
-    --start-fullscreen \
-    --window-position=0,0 \
-    --window-size=${WIDTH},${HEIGHT} \
-    --noerrdialogs \
-    --disable-infobars \
-    --disable-session-crashed-bubble \
-    --disable-features=TranslateUI \
-    --overscroll-history-navigation=0 \
-    --check-for-update-interval=31536000 \
-    --autoplay-policy=no-user-gesture-required \
-    --use-fake-ui-for-media-stream \
-    "file:///home/student/splash.html"
+# Crash Recovery Watchdog: Keeps Chromium running seamlessly
+while true; do
+    chromium-browser \
+        --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
+        --no-first-run \
+        --no-sandbox \
+        --kiosk \
+        --start-fullscreen \
+        --window-position=0,0 \
+        --window-size=${WIDTH},${HEIGHT} \
+        --noerrdialogs \
+        --disable-infobars \
+        --disable-session-crashed-bubble \
+        --disable-features=TranslateUI \
+        --overscroll-history-navigation=0 \
+        --check-for-update-interval=31536000 \
+        --autoplay-policy=no-user-gesture-required \
+        --use-fake-ui-for-media-stream \
+        --enable-offline-auto-reload \
+        --enable-offline-auto-reload-visible-only \
+        "file:///home/student/splash.html"
+    sleep 1
+done
 EOF
 chmod +x "$tmp"/home/student/.xinitrc
 
@@ -497,6 +534,8 @@ mkdir -p "$tmp"/home
 chmod 755 "$tmp"/home
 chmod 755 "$tmp"/home/student
 chown -R 1000:1000 "$tmp"/home/student
+chmod 700 "$tmp"/bin/mount 2>/dev/null || true
+chmod 700 "$tmp"/bin/umount 2>/dev/null || true
 chmod 644 "$tmp"/home/student/.profile
 chmod 755 "$tmp"/home/student/.xinitrc
 
