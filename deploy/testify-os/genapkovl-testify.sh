@@ -232,7 +232,7 @@ linux-firmware-mediatek
 linux-firmware-brcm
 wireless-regdb
 wireless-tools
-rfkill
+util-linux-misc
 iw
 eudev
 dbus
@@ -253,7 +253,6 @@ chromium
 font-dejavu
 font-noto
 wpa_supplicant
-rfkill
 bash
 curl
 tzdata

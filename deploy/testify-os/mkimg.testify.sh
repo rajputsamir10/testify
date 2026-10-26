@@ -21,7 +21,7 @@ profile_testify() {
         linux-firmware-brcm
         wireless-regdb
         wireless-tools
-        rfkill
+        util-linux-misc
         iw
         eudev
         dbus
