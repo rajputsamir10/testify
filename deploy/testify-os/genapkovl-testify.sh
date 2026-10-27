@@ -68,8 +68,8 @@ EOF
 
 mkdir -p "$tmp"/etc/conf.d
 cat > "$tmp"/etc/conf.d/rc << 'EOF'
-rc_verbose=no
-rc_nocolor=yes
+rc_verbose=yes
+rc_nocolor=no
 EOF
 
 cat > "$tmp"/etc/conf.d/hwclock << 'EOF'
@@ -215,8 +215,28 @@ EOF
 mkdir -p "$tmp"/etc/acpi/events
 cat > "$tmp"/etc/acpi/events/power << 'EOF'
 event=button[ /]power
-action=/sbin/poweroff
+action=/etc/acpi/powerbtn.sh
 EOF
+
+cat > "$tmp"/etc/acpi/powerbtn.sh << 'EOF'
+#!/bin/sh
+# Release display from X11 and return to tty1 text console
+chvt 1 2>/dev/null || true
+killall -9 xinit startx chromium-browser 2>/dev/null || true
+killall -TERM Xorg 2>/dev/null || true
+
+# Print clean shutdown header to physical display
+clear > /dev/tty1 2>/dev/null || true
+echo "" > /dev/tty1 2>/dev/null || true
+echo "=================================================" > /dev/tty1 2>/dev/null || true
+echo "  Testify OS: Powering down cleanly..." > /dev/tty1 2>/dev/null || true
+echo "=================================================" > /dev/tty1 2>/dev/null || true
+echo "" > /dev/tty1 2>/dev/null || true
+
+# Execute clean poweroff showing all service shutdown lines
+exec /sbin/poweroff
+EOF
+chmod +x "$tmp"/etc/acpi/powerbtn.sh
 
 # 5. Kiosk Student User & Permissions
 mkdir -p "$tmp"/etc
