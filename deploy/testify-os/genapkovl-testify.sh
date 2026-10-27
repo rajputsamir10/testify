@@ -121,6 +121,7 @@ iptables -A OUTPUT -o lo -j ACCEPT
 iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 iptables -A OUTPUT -p udp --dport 53 -j ACCEPT      # DNS
 iptables -A OUTPUT -p udp --dport 123 -j ACCEPT     # NTP atomic time
+iptables -A OUTPUT -p icmp -j ACCEPT               # ICMP ping
 iptables -A OUTPUT -p udp --dport 67:68 -j ACCEPT   # DHCP
 iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT     # HTTPS only
 iptables -P OUTPUT DROP
@@ -147,13 +148,20 @@ cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
   "AutofillCreditCardEnabled": false,
   "ExtensionInstallBlocklist": ["*"],
   "DownloadRestrictions": 3,
-  "URLBlocklist": ["*"],
+  "URLBlocklist": [
+    "chrome://*",
+    "chrome-extension://*",
+    "view-source:*",
+    "devtools://*"
+  ],
   "URLAllowlist": [
     "https://testify.software/*",
     "https://*.testify.software/*",
     "https://api.onlinecompiler.io/*",
     "https://res.cloudinary.com/*",
-    "file:///home/student/*"
+    "http://127.0.0.1:*",
+    "http://localhost:*",
+    "file://*"
   ],
   "AudioCaptureAllowed": true,
   "VideoCaptureAllowed": true,
@@ -297,6 +305,12 @@ fi
     hwclock -w 2>/dev/null || true
 ) &
 
+# Set display background to crisp clean white immediately
+xsetroot -solid "#FFFFFF" 2>/dev/null || true
+
+# Start local micro-webserver for instant splash rendering (avoids file:// restrictions)
+busybox httpd -p 127.0.0.1:8080 -h /home/student 2>/dev/null || true
+
 # Crash Recovery Watchdog: Keeps Chromium running seamlessly
 while true; do
     chromium-browser \
@@ -317,7 +331,7 @@ while true; do
         --use-fake-ui-for-media-stream \
         --enable-offline-auto-reload \
         --enable-offline-auto-reload-visible-only \
-        "file:///home/student/splash.html"
+        "http://127.0.0.1:8080/splash.html"
     sleep 1
 done
 EOF
@@ -494,26 +508,27 @@ cat > "$tmp"/home/student/splash.html << 'EOF'
 
         function checkConnection() {
             attempts++;
-            fetch("https://testify.software/student-login", { mode: 'no-cors', cache: 'no-store' })
-                .then(() => {
+            const probe = new Image();
+            probe.onload = function() {
+                clearInterval(msgInterval);
+                statusEl.textContent = "Secure connection verified. Launching portal...";
+                statusEl.style.color = "#16A34A";
+                setTimeout(() => {
+                    window.location.replace(TARGET_URL);
+                }, 300);
+            };
+            probe.onerror = function() {
+                if (attempts >= maxAttempts) {
                     clearInterval(msgInterval);
-                    statusEl.textContent = "Secure connection verified. Launching portal...";
-                    statusEl.style.color = "#16A34A";
-                    setTimeout(() => {
-                        window.location.replace(TARGET_URL);
-                    }, 400);
-                })
-                .catch(() => {
-                    if (attempts >= maxAttempts) {
-                        clearInterval(msgInterval);
-                        spinnerBox.style.display = "none";
-                        statusEl.textContent = "No network detected. Please connect an Ethernet cable or verify Wi-Fi.";
-                        statusEl.style.color = "#DC2626";
-                        retryBtn.style.display = "inline-block";
-                    } else {
-                        setTimeout(checkConnection, 1200);
-                    }
-                });
+                    spinnerBox.style.display = "none";
+                    statusEl.textContent = "No network detected. Please connect an Ethernet cable or verify Wi-Fi.";
+                    statusEl.style.color = "#DC2626";
+                    retryBtn.style.display = "inline-block";
+                } else {
+                    setTimeout(checkConnection, 1000);
+                }
+            };
+            probe.src = "https://testify.software/favicon.ico?_t=" + Date.now();
         }
 
         function retryConnection() {
