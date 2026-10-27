@@ -65,6 +65,17 @@ network={
 EOF
 
 mkdir -p "$tmp"/etc/conf.d
+cat > "$tmp"/etc/conf.d/rc << 'EOF'
+rc_verbose=no
+rc_nocolor=yes
+EOF
+
+cat > "$tmp"/etc/conf.d/hwclock << 'EOF'
+clock="UTC"
+clock_hctosys="YES"
+clock_systohc="YES"
+EOF
+
 cat > "$tmp"/etc/conf.d/wpa_supplicant << 'EOF'
 wpa_supplicant_args="-B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf"
 EOF
@@ -592,6 +603,9 @@ chmod 755 "$tmp"/home/student/.xinitrc
 # Copy trusted signing keys
 mkdir -p "$tmp"/etc/apk/keys
 cp -a /etc/apk/keys/* "$tmp"/etc/apk/keys/ 2>/dev/null || true
+
+# Normalize all file modification timestamps to prevent OpenRC clock skew warnings
+find "$tmp" -exec touch -d "2024-01-01 00:00:00" {} + 2>/dev/null || true
 
 # 9. Pack into apkovl archive
 tar -C "$tmp" -c -z -f "$1.apkovl.tar.gz" .
