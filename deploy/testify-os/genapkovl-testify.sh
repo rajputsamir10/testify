@@ -46,17 +46,6 @@ mkdir -p "$tmp"/etc/network
 cat > "$tmp"/etc/network/interfaces << 'EOF'
 auto lo
 iface lo inet loopback
-
-allow-hotplug eth0
-iface eth0 inet dhcp
-
-allow-hotplug usb0
-iface usb0 inet dhcp
-
-auto wlan0
-allow-hotplug wlan0
-iface wlan0 inet dhcp
-    wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
 EOF
 
 # 4. Wi-Fi Configuration (Guaranteed Credentials)
@@ -102,7 +91,7 @@ rfkill unblock all 2>/dev/null || true
 ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
 if [ -n "$ETH_IF" ]; then
     ip link set "$ETH_IF" up 2>/dev/null || true
-    udhcpc -i "$ETH_IF" -n -q -t 4 2>/dev/null || true
+    udhcpc -i "$ETH_IF" -n -q -t 4 >/dev/null 2>&1 || true
 fi
 
 # 2. Try Wi-Fi
@@ -112,7 +101,7 @@ if [ -n "$WLAN_IF" ]; then
     killall -9 wpa_supplicant 2>/dev/null || true
     wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
     sleep 3
-    udhcpc -i "$WLAN_IF" -n -q -t 8 2>/dev/null || true
+    udhcpc -i "$WLAN_IF" -n -q -t 8 >/dev/null 2>&1 || true
 fi
 
 # 3. Kernel Egress Firewall: Lock all outbound traffic strictly to exam infrastructure
@@ -287,7 +276,7 @@ fi
     ETH_IF=$(ip -o link 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(eth|en)' | head -n 1)
     if [ -n "$ETH_IF" ]; then
         ip link set "$ETH_IF" up 2>/dev/null || true
-        udhcpc -i "$ETH_IF" -n -q -t 4 2>/dev/null || true
+        udhcpc -i "$ETH_IF" -n -q -t 4 >/dev/null 2>&1 || true
     fi
 
     # 2. Wi-Fi
@@ -297,7 +286,7 @@ fi
         if ! pidof wpa_supplicant >/dev/null 2>&1; then
             wpa_supplicant -B -i "$WLAN_IF" -c /etc/wpa_supplicant/wpa_supplicant.conf 2>/dev/null || true
         fi
-        udhcpc -i "$WLAN_IF" -n -q -t 8 2>/dev/null || true
+        udhcpc -i "$WLAN_IF" -n -q -t 8 >/dev/null 2>&1 || true
     fi
 
     # Synchronize system clock immediately with atomic time servers
@@ -309,7 +298,6 @@ fi
 xsetroot -solid "#FFFFFF" 2>/dev/null || true
 
 # Start local micro-webserver for instant splash rendering (avoids file:// restrictions)
-busybox httpd -p 127.0.0.1:8080 -h /home/student 2>/dev/null || true
 
 # Crash Recovery Watchdog: Keeps Chromium running seamlessly
 while true; do
@@ -328,10 +316,11 @@ while true; do
         --overscroll-history-navigation=0 \
         --check-for-update-interval=31536000 \
         --autoplay-policy=no-user-gesture-required \
+        --allow-file-access-from-files \
         --use-fake-ui-for-media-stream \
         --enable-offline-auto-reload \
         --enable-offline-auto-reload-visible-only \
-        "http://127.0.0.1:8080/splash.html"
+        "file:///home/student/splash.html"
     sleep 1
 done
 EOF
