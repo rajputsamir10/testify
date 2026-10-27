@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import LoadingSpinner from '../../components/LoadingSpinner'
@@ -37,6 +37,7 @@ function ExamDisclaimer() {
   const [cameraActive, setCameraActive] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [starting, setStarting] = useState(false)
+  const startingRef = useRef(false)
   const [exam, setExam] = useState(null)
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState(new Date())
@@ -109,10 +110,11 @@ function ExamDisclaimer() {
   }, [])
 
   const onStartExam = async () => {
-    if (!agreed || !exam) {
+    if (!agreed || !exam || startingRef.current) {
       return
     }
 
+    startingRef.current = true
     setStarting(true)
     try {
       const { data } = await studentAPI.startExam(exam.id)
@@ -123,6 +125,7 @@ function ExamDisclaimer() {
 
       router.replace(`/student/exams/${exam.id}/attempt?attemptId=${attemptId}`)
     } catch (error) {
+      startingRef.current = false
       toast.error(getErrorMessage(error, 'Unable to start exam'))
     } finally {
       setStarting(false)

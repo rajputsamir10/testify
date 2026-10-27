@@ -185,32 +185,40 @@ def start_exam(user, exam_id):
     if not exam.questions.exists():
         raise ValidationError({"detail": "Cannot start exam with 0 questions."})
 
-    existing = Attempt.objects.filter(exam=exam, student=user).first()
-    if existing and existing.status == "submitted":
-        raise ValidationError({"detail": "Attempt already submitted for this exam."})
-
-    if existing:
-        if timezone.now() >= _effective_attempt_end_time(existing):
-            auto_submit_attempt(user, existing.id, reason="timer_expiry")
-            raise ValidationError({"detail": "Exam time is over. Attempt has been auto-submitted."})
-        return existing
-
-    attempt = Attempt.objects.create(
-        organization_id=user.organization_id,
-        exam=exam,
-        student=user,
-    )
-
     with transaction.atomic():
-        # Check if answers already exist to prevent duplicates on double-click
-        if not Answer.objects.filter(attempt=attempt).exists():
-            answers = [
-                Answer(attempt=attempt, question=question)
-                for question in exam.questions.order_by("order")
-            ]
-            Answer.objects.bulk_create(answers)
-    
-    return attempt
+        attempt, created = Attempt.objects.get_or_create(
+            exam=exam,
+            student=user,
+            defaults={
+                "organization_id": user.organization_id,
+            },
+        )
+
+        if not created:
+            if attempt.status == "submitted":
+                raise ValidationError({"detail": "Attempt already submitted for this exam."})
+
+            if timezone.now() >= _effective_attempt_end_time(attempt):
+                auto_submit_attempt(user, attempt.id, reason="timer_expiry")
+                raise ValidationError({"detail": "Exam time is over. Attempt has been auto-submitted."})
+
+            # If resuming an in-progress attempt, ensure questions/answers are populated
+            existing_q_ids = set(Answer.objects.filter(attempt=attempt).values_list("question_id", flat=True))
+            missing_questions = [q for q in exam.questions.all() if q.id not in existing_q_ids]
+            if missing_questions:
+                answers = [Answer(attempt=attempt, question=q) for q in missing_questions]
+                Answer.objects.bulk_create(answers, ignore_conflicts=True)
+
+            return attempt
+
+        # Freshly created attempt: create all answers
+        answers = [
+            Answer(attempt=attempt, question=question)
+            for question in exam.questions.order_by("order")
+        ]
+        Answer.objects.bulk_create(answers, ignore_conflicts=True)
+
+        return attempt
 
 
 def get_remaining_seconds(user, attempt_id):
