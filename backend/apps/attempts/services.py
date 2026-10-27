@@ -177,7 +177,7 @@ def start_exam(user, exam_id):
         raise NotFound("Exam not found or not available.")
 
     now = timezone.now()
-    if now < exam.start_time:
+    if now < exam.start_time - timedelta(seconds=3):
         raise ValidationError({"detail": "Exam has not started yet. Please wait until the scheduled time."})
     if now > exam.end_time:
         raise ValidationError({"detail": "Exam time window has ended."})

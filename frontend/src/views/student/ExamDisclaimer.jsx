@@ -139,9 +139,7 @@ function ExamDisclaimer() {
   const startsAt = new Date(exam.start_time)
   const serverOffset = exam.server_time ? (new Date(exam.server_time).getTime() - Date.now()) : 0
   const effectiveNow = new Date(now.getTime() + serverOffset)
-  const isUpcoming = exam.is_started !== undefined 
-    ? !exam.is_started 
-    : (!Number.isNaN(startsAt.getTime()) && effectiveNow < startsAt)
+  const isUpcoming = !exam.is_started && (!Number.isNaN(startsAt.getTime()) && effectiveNow < startsAt)
 
   return (
     <div className="mx-auto max-w-2xl">
