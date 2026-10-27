@@ -575,6 +575,9 @@ wpa_supplicant
 bash
 curl
 tzdata
+chrony
+acpid
+iptables
 EOF
 
 mkdir -p "$tmp"/home
