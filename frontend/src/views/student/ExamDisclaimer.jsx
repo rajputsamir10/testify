@@ -134,7 +134,11 @@ function ExamDisclaimer() {
   }
 
   const startsAt = new Date(exam.start_time)
-  const isUpcoming = !Number.isNaN(startsAt.getTime()) && now < startsAt
+  const serverOffset = exam.server_time ? (new Date(exam.server_time).getTime() - Date.now()) : 0
+  const effectiveNow = new Date(now.getTime() + serverOffset)
+  const isUpcoming = exam.is_started !== undefined 
+    ? !exam.is_started 
+    : (!Number.isNaN(startsAt.getTime()) && effectiveNow < startsAt)
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -165,7 +169,7 @@ function ExamDisclaimer() {
 
         {isUpcoming && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-            Exam has not started yet. Please wait until the scheduled time. Starts in {formatCountdown(exam.start_time, now)}.
+            Exam has not started yet. Please wait until the scheduled time. Starts in {formatCountdown(exam.start_time, effectiveNow)}.
           </div>
         )}
 
@@ -206,7 +210,7 @@ function ExamDisclaimer() {
             {starting
               ? 'Starting...'
               : isUpcoming
-                ? `Starts in ${formatCountdown(exam.start_time, now)}`
+                ? `Starts in ${formatCountdown(exam.start_time, effectiveNow)}`
                 : !cameraActive
                   ? 'Enable Camera'
                   : 'Start Exam'}

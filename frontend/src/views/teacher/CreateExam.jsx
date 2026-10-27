@@ -441,8 +441,8 @@ function CreateExam() {
                           course: exam.course,
                           pass_marks: exam.pass_marks,
                           duration_minutes: exam.duration_minutes,
-                          start_time: exam.start_time?.split('Z')[0], // Prep for datetime-local
-                          end_time: exam.end_time?.split('Z')[0],
+                          start_time: exam.start_time ? toLocalDateTimeInputValue(new Date(exam.start_time)) : '',
+                          end_time: exam.end_time ? toLocalDateTimeInputValue(new Date(exam.end_time)) : '',
                           shuffle_questions: exam.shuffle_questions,
                           allow_review: exam.allow_review,
                         })

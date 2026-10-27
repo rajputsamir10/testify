@@ -37,9 +37,11 @@ rc_add mount-ro shutdown
 rc_add killprocs shutdown
 rc_add savecache shutdown
 
-# 2. Hostname
+# 2. Hostname & Timezone
 mkdir -p "$tmp"/etc
 echo "$HOSTNAME" > "$tmp"/etc/hostname
+echo "Asia/Kolkata" > "$tmp"/etc/timezone
+echo 'export TZ="Asia/Kolkata"' >> "$tmp"/etc/profile
 
 # 3. Networking (Ethernet + USB Tethering + Wi-Fi auto-DHCP)
 mkdir -p "$tmp"/etc/network
@@ -114,6 +116,24 @@ if [ -n "$WLAN_IF" ]; then
     sleep 3
     udhcpc -i "$WLAN_IF" -n -q -t 8 >/dev/null 2>&1 || true
 fi
+
+# Set institutional timezone (Asia/Kolkata)
+if [ -f /usr/share/zoneinfo/Asia/Kolkata ]; then
+    cp -f /usr/share/zoneinfo/Asia/Kolkata /etc/localtime 2>/dev/null || true
+fi
+
+# Synchronize system clock immediately (Port 123 NTP + Port 443 HTTPS Date Fallback)
+(
+    chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || \
+    ntpd -q -n -p pool.ntp.org 2>/dev/null || \
+    ntpd -q -p time.google.com 2>/dev/null || true
+
+    HTTP_DATE=$(wget -S --spider --timeout=5 https://testify.software 2>&1 | grep -i 'Date:' | head -n 1 | sed 's/^[[:space:]]*[dD]ate:[[:space:]]*//')
+    if [ -n "$HTTP_DATE" ]; then
+        date -u -s "$HTTP_DATE" 2>/dev/null || true
+    fi
+    hwclock -w 2>/dev/null || true
+) &
 
 # 3. Kernel Egress Firewall: Lock all outbound traffic strictly to exam infrastructure
 iptables -F OUTPUT 2>/dev/null || true
@@ -225,6 +245,7 @@ EOF
 # 7. Student Kiosk Session Startup
 mkdir -p "$tmp"/home/student
 cat > "$tmp"/home/student/.profile << 'EOF'
+export TZ="Asia/Kolkata"
 if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
     exec startx
 fi
@@ -232,6 +253,11 @@ EOF
 
 cat > "$tmp"/home/student/.xinitrc << 'EOF'
 #!/bin/sh
+export TZ="Asia/Kolkata"
+if [ -f /usr/share/zoneinfo/Asia/Kolkata ] && [ ! -f /etc/localtime ]; then
+    cp -f /usr/share/zoneinfo/Asia/Kolkata /etc/localtime 2>/dev/null || true
+fi
+
 # Disable screen blanking & sleep
 xset s off
 xset -dpms
@@ -300,8 +326,15 @@ fi
         udhcpc -i "$WLAN_IF" -n -q -t 8 >/dev/null 2>&1 || true
     fi
 
-    # Synchronize system clock immediately with atomic time servers
-    chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || ntpd -q -n -p pool.ntp.org 2>/dev/null || ntpd -q -p time.google.com 2>/dev/null || true
+    # Synchronize system clock immediately with atomic time servers (NTP + HTTPS Fallback)
+    chronyd -q 'server pool.ntp.org iburst' 2>/dev/null || \
+    ntpd -q -n -p pool.ntp.org 2>/dev/null || \
+    ntpd -q -p time.google.com 2>/dev/null || true
+
+    HTTP_DATE=$(wget -S --spider --timeout=5 https://testify.software 2>&1 | grep -i 'Date:' | head -n 1 | sed 's/^[[:space:]]*[dD]ate:[[:space:]]*//')
+    if [ -n "$HTTP_DATE" ]; then
+        date -u -s "$HTTP_DATE" 2>/dev/null || true
+    fi
     hwclock -w 2>/dev/null || true
 ) &
 

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.accounts.models import CustomUser
@@ -41,8 +42,21 @@ class AvailableExamSerializer(serializers.ModelSerializer):
     course_name = serializers.CharField(source="course.name", read_only=True)
     question_count = serializers.SerializerMethodField()
 
+    is_started = serializers.SerializerMethodField()
+    is_ended = serializers.SerializerMethodField()
+    server_time = serializers.SerializerMethodField()
+
     def get_question_count(self, obj):
         return obj.questions.count()
+
+    def get_is_started(self, obj):
+        return timezone.now() >= obj.start_time
+
+    def get_is_ended(self, obj):
+        return timezone.now() > obj.end_time
+
+    def get_server_time(self, obj):
+        return timezone.now().isoformat()
 
     class Meta:
         model = Exam
@@ -58,6 +72,9 @@ class AvailableExamSerializer(serializers.ModelSerializer):
             "duration_minutes",
             "start_time",
             "end_time",
+            "is_started",
+            "is_ended",
+            "server_time",
             "shuffle_questions",
             "allow_review",
         ]

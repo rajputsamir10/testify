@@ -29,7 +29,10 @@ function formatDateTime(value) {
     return '-'
   }
 
-  return parsed.toLocaleString()
+  return parsed.toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
 }
 
 function AvailableExams() {
@@ -66,7 +69,13 @@ function AvailableExams() {
 
   const onProceed = (exam) => {
     const startsAt = new Date(exam.start_time)
-    if (!Number.isNaN(startsAt.getTime()) && now < startsAt) {
+    const serverOffset = exam.server_time ? (new Date(exam.server_time).getTime() - Date.now()) : 0
+    const effectiveNow = new Date(now.getTime() + serverOffset)
+    const isUpcoming = exam.is_started !== undefined 
+      ? !exam.is_started 
+      : (!Number.isNaN(startsAt.getTime()) && effectiveNow < startsAt)
+
+    if (isUpcoming) {
       toast.info('Exam has not started yet. Please wait until the scheduled time.')
       return
     }
@@ -90,7 +99,11 @@ function AvailableExams() {
           <div key={exam.id} className="card p-4">
             {(() => {
               const startsAt = new Date(exam.start_time)
-              const isUpcoming = !Number.isNaN(startsAt.getTime()) && now < startsAt
+              const serverOffset = exam.server_time ? (new Date(exam.server_time).getTime() - Date.now()) : 0
+              const effectiveNow = new Date(now.getTime() + serverOffset)
+              const isUpcoming = exam.is_started !== undefined 
+                ? !exam.is_started 
+                : (!Number.isNaN(startsAt.getTime()) && effectiveNow < startsAt)
 
               return (
                 <>
@@ -99,7 +112,7 @@ function AvailableExams() {
                       {isUpcoming ? 'Not Started' : 'Active'}
                     </span>
                     {isUpcoming && (
-                      <span className="chip">Starts in: {formatCountdown(exam.start_time, now)}</span>
+                      <span className="chip">Starts in: {formatCountdown(exam.start_time, effectiveNow)}</span>
                     )}
                   </div>
 
