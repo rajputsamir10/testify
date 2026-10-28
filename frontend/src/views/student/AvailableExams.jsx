@@ -59,10 +59,10 @@ function AvailableExams() {
   useEffect(() => {
     loadData()
 
-    // 5-second automatic background sync
+    // 1-second automatic background sync
     const pollId = window.setInterval(() => {
       loadData(true)
-    }, 5000)
+    }, 1000)
 
     return () => {
       window.clearInterval(pollId)
