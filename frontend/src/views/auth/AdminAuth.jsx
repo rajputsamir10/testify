@@ -644,8 +644,7 @@ function AdminAuth() {
           </div>
 
           <div className="mt-auto w-full max-w-md pt-16">
-            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] sm:flex-row">
-              <span>© 2026Testify Rajput's Project</span>
+            <div className="flex items-center justify-center gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569]">
               <div className="flex gap-4">
                 <button type="button" className="transition-colors hover:text-[#170C79]">Privacy</button>
                 <button type="button" className="transition-colors hover:text-[#170C79]">Terms</button>

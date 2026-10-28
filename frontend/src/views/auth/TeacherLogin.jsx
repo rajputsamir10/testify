@@ -333,8 +333,7 @@ function TeacherLogin() {
           </div>
 
           <div className="mt-auto w-full max-w-md pt-12 pb-4">
-            <div className="flex flex-col items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] dark:text-slate-400 sm:flex-row">
-              <span>© 2026 Testify Secure Systems</span>
+            <div className="flex items-center justify-center gap-4 text-[11px] font-bold uppercase tracking-widest text-[#475569] dark:text-slate-400">
               <div className="flex gap-4">
                 <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Privacy</button>
                 <button type="button" className="transition-colors hover:text-[#170C79] dark:hover:text-white">Terms</button>

@@ -318,7 +318,7 @@ export default function AppLanding() {
         }`}
       >
         <p className="text-[11px] font-semibold">
-          Testify Mobile v1.0.0 • Protected by Testify Secure Systems
+          Testify Mobile v1.0.0
         </p>
       </footer>
     </div>
