@@ -158,10 +158,12 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       const ctrlP = event.ctrlKey && key === 'p'
       const ctrlR = event.ctrlKey && key === 'r'
       const ctrlF = event.ctrlKey && key === 'f'
+      const ctrlZ = event.ctrlKey && key === 'z'
+      const ctrlY = event.ctrlKey && key === 'y'
       const f12 = key === 'f12'
       const f5 = key === 'f5'
 
-      if (ctrlShiftI || ctrlShiftJ || ctrlShiftC || ctrlU || ctrlP || ctrlR || ctrlF || f12 || f5) {
+      if (ctrlShiftI || ctrlShiftJ || ctrlShiftC || ctrlU || ctrlP || ctrlR || ctrlF || ctrlZ || ctrlY || f12 || f5) {
         event.preventDefault()
       }
     }
