@@ -37,7 +37,15 @@ function StudentLogin() {
   const [tempUserData, setTempUserData] = useState(null)
   const [twoFactorToken, setTwoFactorToken] = useState('')
   const [verifying2FA, setVerifying2FA] = useState(false)
-  const [isKiosk, setIsKiosk] = useState(false)
+  const [isKiosk, setIsKiosk] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(
+      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
+      window.location.search.includes('kiosk=1') ||
+      window.location.search.includes('mode=kiosk') ||
+      navigator.userAgent.includes('TestifyOS')
+    )
+  })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -49,9 +57,11 @@ function StudentLogin() {
 
     if (isKioskMode) {
       sessionStorage.setItem('testify_kiosk_mode', '1')
-      setIsKiosk(true)
+      if (!isKiosk) {
+        setIsKiosk(true)
+      }
     }
-  }, [])
+  }, [isKiosk])
 
   const form = useForm({
     resolver: zodResolver(schema),

@@ -20,7 +20,15 @@ const kioskLinks = [
 function StudentLayout({ children }) {
   const router = useRouter()
   const pathname = usePathname()
-  const [isKiosk, setIsKiosk] = useState(false)
+  const [isKiosk, setIsKiosk] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(
+      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
+      window.location.search.includes('kiosk=1') ||
+      window.location.search.includes('mode=kiosk') ||
+      navigator.userAgent.includes('TestifyOS')
+    )
+  })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -32,13 +40,15 @@ function StudentLayout({ children }) {
 
     if (isKioskMode) {
       sessionStorage.setItem('testify_kiosk_mode', '1')
-      setIsKiosk(true)
+      if (!isKiosk) {
+        setIsKiosk(true)
+      }
       // Restrict routes in Kiosk Mode: Only allow /student/exams and its subroutes ([id]/attempt, instructions, disclaimer)
       if (pathname && !pathname.startsWith('/student/exams')) {
         router.replace('/student/exams')
       }
     }
-  }, [pathname, router])
+  }, [pathname, router, isKiosk])
 
   return (
     <AppShell
@@ -47,8 +57,9 @@ function StudentLayout({ children }) {
       brandSubtitle={isKiosk ? "Secure Exam Kiosk" : "Digital Curator"}
       searchPlaceholder="Search exams..."
       links={isKiosk ? kioskLinks : allLinks}
-      showSidebarLogout
-      showHeaderLogout={false}
+      showSidebarLogout={!isKiosk}
+      showHeaderLogout={!isKiosk}
+      isKiosk={isKiosk}
     >
       {children}
     </AppShell>
