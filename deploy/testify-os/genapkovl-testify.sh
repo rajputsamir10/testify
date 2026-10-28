@@ -363,7 +363,12 @@ xsetroot -solid "#FFFFFF" 2>/dev/null || true
 
 # Start local micro-webserver for instant splash rendering (avoids file:// restrictions)
 
-# Crash Recovery Watchdog: Keeps Chromium running seamlessly
+# Prioritize hardened native compiled launcher (R8/ProGuard style binary with XOR obfuscation)
+if [ -x /usr/local/bin/testify-launcher ]; then
+    exec /usr/local/bin/testify-launcher "$WIDTH" "$HEIGHT" "file:///home/student/splash.html"
+fi
+
+# Fallback Watchdog Loop
 while true; do
     OS_SECRET="testify_secure_os_hw_key_2026"
     OS_DATE=$(date -u +%Y-%m-%d)

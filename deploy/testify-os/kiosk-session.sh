@@ -18,6 +18,11 @@ xmodmap -e "keycode 108 = NoSymbol" # Alt_R
 xmodmap -e "keycode 133 = NoSymbol" # Super_L (Windows key)
 xmodmap -e "keycode 134 = NoSymbol" # Super_R
 
+# Prioritize hardened native compiled launcher (R8/ProGuard style binary with XOR obfuscation)
+if [ -x /usr/local/bin/testify-launcher ]; then
+    exec /usr/local/bin/testify-launcher "1920" "1080" "https://testify.software/student"
+fi
+
 # Launch Chromium in hardened kiosk mode pointing directly to Testify
 # User-Agent identifies client as TestifyOS with daily cryptographic hardware signature
 OS_SECRET="testify_secure_os_hw_key_2026"

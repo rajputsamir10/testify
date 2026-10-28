@@ -34,7 +34,10 @@ apk --root "${WORKDIR}/rootfs" --initdb add \
     chromium \
     font-dejavu \
     font-noto \
-    bash
+    bash \
+    build-base \
+    gcc \
+    musl-dev
 
 echo "==> [2/4] Hardening Kiosk Environment..."
 # Configure autologin into locked kiosk session
@@ -42,6 +45,15 @@ mkdir -p "${WORKDIR}/rootfs/etc/inittab.d"
 echo "tty1::respawn:/usr/bin/xinit /usr/local/bin/kiosk-session.sh -- -nocursor" >> "${WORKDIR}/rootfs/etc/inittab"
 cp /build/kiosk-session.sh "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
 chmod +x "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
+
+echo "==> Compiling & Obfuscating Testify Native Launcher (ProGuard/R8 style)..."
+if [ -f /build/testify-launcher.c ]; then
+    gcc -O3 -fPIE -pie -s -fvisibility=hidden \
+        -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
+        /build/testify-launcher.c -o "${WORKDIR}/rootfs/usr/local/bin/testify-launcher"
+    strip --strip-all --remove-section=.comment --remove-section=.note "${WORKDIR}/rootfs/usr/local/bin/testify-launcher" 2>/dev/null || true
+    chmod 755 "${WORKDIR}/rootfs/usr/local/bin/testify-launcher"
+fi
 
 # Block disk mounting & external storage access
 chmod 000 "${WORKDIR}/rootfs/bin/mount" || true
