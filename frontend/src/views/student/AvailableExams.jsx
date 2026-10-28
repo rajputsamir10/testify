@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import { studentAPI } from '../../api/studentAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
+import { RefreshCw } from 'lucide-react'
 
 function formatCountdown(targetDateTime, nowDateTime) {
   const target = new Date(targetDateTime).getTime()
@@ -38,23 +39,38 @@ function formatDateTime(value) {
 function AvailableExams() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [items, setItems] = useState([])
   const [now, setNow] = useState(new Date())
 
-  const loadData = async () => {
-    setLoading(true)
+  const loadData = async (silent = false) => {
+    if (!silent) setLoading(true)
+    else setRefreshing(true)
+
     try {
       const { data } = await studentAPI.getAvailableExams()
       setItems(Array.isArray(data) ? data : [])
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Unable to load available exams'))
+      if (!silent) {
+        toast.error(getErrorMessage(error, 'Unable to load available exams'))
+      }
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
+      else setRefreshing(false)
     }
   }
 
   useEffect(() => {
     loadData()
+
+    // 5-second automatic background sync
+    const pollId = window.setInterval(() => {
+      loadData(true)
+    }, 5000)
+
+    return () => {
+      window.clearInterval(pollId)
+    }
   }, [])
 
   useEffect(() => {
@@ -87,9 +103,20 @@ function AvailableExams() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Available exams</h1>
-        <p className="text-sm text-slate-600">Only currently active and published exams are shown here.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Available exams</h1>
+          <p className="text-sm text-slate-600">Only currently active and published exams are shown here.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadData(false)}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#170C79]/40 hover:text-[#170C79]"
+          title="Refresh exams list"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
+        </button>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
