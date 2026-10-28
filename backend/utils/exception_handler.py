@@ -55,9 +55,10 @@ def custom_exception_handler(exc, context):
 
     # Database unique-constraint violations → 409 Conflict
     if isinstance(exc, IntegrityError):
-        logger.warning("IntegrityError: %s", exc, exc_info=False)
+        logger.error("IntegrityError: %s", exc, exc_info=True)
+        err_msg = str(exc).strip().split("\n")[0]
         return _build_error_response(
-            detail="A conflicting record already exists.",
+            detail=f"A conflicting record already exists: {err_msg}",
             status_code=status.HTTP_409_CONFLICT,
         )
 

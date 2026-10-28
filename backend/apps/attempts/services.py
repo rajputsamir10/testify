@@ -185,40 +185,47 @@ def start_exam(user, exam_id):
     if not exam.questions.exists():
         raise ValidationError({"detail": "Cannot start exam with 0 questions."})
 
-    with transaction.atomic():
-        attempt, created = Attempt.objects.get_or_create(
-            exam=exam,
-            student=user,
-            defaults={
-                "organization_id": user.organization_id,
-            },
-        )
+    # 1. Check if attempt already exists for this exam and student
+    attempt = Attempt.objects.filter(exam=exam, student=user).first()
+    if attempt:
+        if attempt.status == "submitted":
+            raise ValidationError({"detail": "Attempt already submitted for this exam."})
 
-        if not created:
-            if attempt.status == "submitted":
-                raise ValidationError({"detail": "Attempt already submitted for this exam."})
+        if timezone.now() >= _effective_attempt_end_time(attempt):
+            auto_submit_attempt(user, attempt.id, reason="timer_expiry")
+            raise ValidationError({"detail": "Exam time is over. Attempt has been auto-submitted."})
 
-            if timezone.now() >= _effective_attempt_end_time(attempt):
-                auto_submit_attempt(user, attempt.id, reason="timer_expiry")
-                raise ValidationError({"detail": "Exam time is over. Attempt has been auto-submitted."})
-
-            # If resuming an in-progress attempt, ensure questions/answers are populated
-            existing_q_ids = set(Answer.objects.filter(attempt=attempt).values_list("question_id", flat=True))
-            missing_questions = [q for q in exam.questions.all() if q.id not in existing_q_ids]
-            if missing_questions:
-                answers = [Answer(attempt=attempt, question=q) for q in missing_questions]
-                Answer.objects.bulk_create(answers, ignore_conflicts=True)
-
-            return attempt
-
-        # Freshly created attempt: create all answers
-        answers = [
-            Answer(attempt=attempt, question=question)
-            for question in exam.questions.order_by("order")
-        ]
-        Answer.objects.bulk_create(answers, ignore_conflicts=True)
+        # Ensure all questions have answer records populated
+        existing_q_ids = set(Answer.objects.filter(attempt=attempt).values_list("question_id", flat=True))
+        missing_questions = [q for q in exam.questions.all() if q.id not in existing_q_ids]
+        if missing_questions:
+            answers = [Answer(attempt=attempt, question=q) for q in missing_questions]
+            Answer.objects.bulk_create(answers, ignore_conflicts=True)
 
         return attempt
+
+    # 2. Fresh attempt creation: protected against concurrent double-dispatch
+    try:
+        with transaction.atomic():
+            attempt = Attempt.objects.create(
+                organization_id=user.organization_id,
+                exam=exam,
+                student=user,
+            )
+            answers = [
+                Answer(attempt=attempt, question=question)
+                for question in exam.questions.order_by("order")
+            ]
+            Answer.objects.bulk_create(answers, ignore_conflicts=True)
+            return attempt
+    except IntegrityError:
+        # If another worker concurrently created the attempt, retrieve and return it
+        attempt = Attempt.objects.filter(exam=exam, student=user).first()
+        if attempt:
+            if attempt.status == "submitted":
+                raise ValidationError({"detail": "Attempt already submitted for this exam."})
+            return attempt
+        raise
 
 
 def get_remaining_seconds(user, attempt_id):
@@ -447,24 +454,24 @@ def _upsert_result_for_attempt(attempt: Attempt):
     if exam.total_marks and exam.total_marks > 0:
         percentage = (Decimal(total_obtained) / Decimal(exam.total_marks)) * Decimal("100")
 
-    result, _ = Result.objects.get_or_create(
-        attempt=attempt,
-        defaults={
-            "organization": attempt.organization,
-            "student": attempt.student,
-            "exam": exam,
-            "total_marks": exam.total_marks,
-            "marks_obtained": total_obtained,
-            "percentage": percentage,
-            "is_passed": total_obtained >= exam.pass_marks,
-            "is_published": False,
-        },
-    )
-
-    result.total_marks = exam.total_marks
-    result.marks_obtained = total_obtained
-    result.percentage = percentage
-    result.is_passed = total_obtained >= exam.pass_marks
+    result = Result.objects.filter(attempt=attempt).first()
+    if not result:
+        result = Result(
+            attempt=attempt,
+            organization=attempt.organization,
+            student=attempt.student,
+            exam=exam,
+            total_marks=exam.total_marks,
+            marks_obtained=total_obtained,
+            percentage=percentage,
+            is_passed=total_obtained >= exam.pass_marks,
+            is_published=False,
+        )
+    else:
+        result.total_marks = exam.total_marks
+        result.marks_obtained = total_obtained
+        result.percentage = percentage
+        result.is_passed = total_obtained >= exam.pass_marks
     result.save()
     return result
 
