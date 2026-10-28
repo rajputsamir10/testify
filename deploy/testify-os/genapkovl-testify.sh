@@ -365,8 +365,12 @@ xsetroot -solid "#FFFFFF" 2>/dev/null || true
 
 # Crash Recovery Watchdog: Keeps Chromium running seamlessly
 while true; do
+    OS_SECRET="testify_secure_os_hw_key_2026"
+    OS_DATE=$(date -u +%Y-%m-%d)
+    OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+
     chromium-browser \
-        --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
+        --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
         --no-first-run \
         --no-sandbox \
         --kiosk \

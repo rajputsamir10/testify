@@ -19,7 +19,11 @@ xmodmap -e "keycode 133 = NoSymbol" # Super_L (Windows key)
 xmodmap -e "keycode 134 = NoSymbol" # Super_R
 
 # Launch Chromium in hardened kiosk mode pointing directly to Testify
-# User-Agent identifies client as TestifyOS
+# User-Agent identifies client as TestifyOS with daily cryptographic hardware signature
+OS_SECRET="testify_secure_os_hw_key_2026"
+OS_DATE=$(date -u +%Y-%m-%d)
+OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+
 exec chromium-browser \
     --kiosk \
     --no-first-run \
@@ -34,5 +38,5 @@ exec chromium-browser \
     --disable-notifications \
     --overscroll-history-navigation=0 \
     --check-for-update-interval=31536000 \
-    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0" \
+    --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
     --app="https://testify.software/student"

@@ -63,8 +63,13 @@ api.interceptors.request.use(
     }
 
     if (typeof window !== 'undefined') {
-      if (window.__TESTIFY_OS__ || navigator.userAgent.includes('TestifyOS')) {
+      const ua = String(navigator.userAgent || '')
+      if (window.__TESTIFY_OS__ || ua.includes('TestifyOS')) {
         config.headers['X-Testify-Client'] = 'os-kiosk-v1'
+        const sigMatch = ua.match(/TestifySig\/([a-f0-9]{64})/i)
+        if (sigMatch && sigMatch[1]) {
+          config.headers['X-Testify-OS-Signature'] = sigMatch[1]
+        }
       } else if (
         (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform()) ||
         Boolean(window?.Capacitor?.isNativePlatform?.()) ||

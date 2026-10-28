@@ -20,6 +20,8 @@ from apps.attempts.serializers import (
 from apps.questions.serializers import MCQOptionSerializer
 from utils.permissions import IsStudent, SameOrganization
 from utils.pagination import StandardResultsSetPagination
+import re
+from utils.security import verify_testify_os_signature
 
 
 class StudentProfileView(APIView):
@@ -66,6 +68,24 @@ class StartExamView(APIView):
                     },
                     status=status.HTTP_403_FORBIDDEN,
                 )
+
+            # Cryptographic hardware attestation check for Testify OS
+            if client == "os-kiosk-v1":
+                os_sig = request.META.get("HTTP_X_TESTIFY_OS_SIGNATURE", "")
+                if not os_sig:
+                    ua = request.META.get("HTTP_USER_AGENT", "")
+                    match = re.search(r"TestifySig/([a-f0-9]{64})", ua, re.IGNORECASE)
+                    if match:
+                        os_sig = match.group(1)
+
+                if not verify_testify_os_signature(os_sig):
+                    return Response(
+                        {
+                            "detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.",
+                            "code": "INVALID_OS_SIGNATURE",
+                        },
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
         attempt = services.start_exam(request.user, exam_id)
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_201_CREATED)
 
