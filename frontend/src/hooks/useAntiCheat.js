@@ -148,16 +148,20 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
       event.preventDefault()
     }
 
-    // KEYBOARD SHORTCUTS: block dev-tool shortcuts everywhere
+    // KEYBOARD SHORTCUTS: block dev-tool, reload, search, and inspection shortcuts
     const preventRestrictedKeys = (event) => {
       const key = String(event.key || '').toLowerCase()
       const ctrlShiftI = event.ctrlKey && event.shiftKey && key === 'i'
       const ctrlShiftJ = event.ctrlKey && event.shiftKey && key === 'j'
+      const ctrlShiftC = event.ctrlKey && event.shiftKey && key === 'c'
       const ctrlU = event.ctrlKey && key === 'u'
       const ctrlP = event.ctrlKey && key === 'p'
+      const ctrlR = event.ctrlKey && key === 'r'
+      const ctrlF = event.ctrlKey && key === 'f'
       const f12 = key === 'f12'
+      const f5 = key === 'f5'
 
-      if (ctrlShiftI || ctrlShiftJ || ctrlU || ctrlP || f12) {
+      if (ctrlShiftI || ctrlShiftJ || ctrlShiftC || ctrlU || ctrlP || ctrlR || ctrlF || f12 || f5) {
         event.preventDefault()
       }
     }

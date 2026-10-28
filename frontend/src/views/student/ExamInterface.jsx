@@ -25,6 +25,16 @@ function isMobileDevice() {
   return /android|iphone|ipad|ipod|mobile/i.test(ua) || touchPoints > 1
 }
 
+function isKioskClient() {
+  if (typeof window === 'undefined') return false
+  return Boolean(
+    sessionStorage.getItem('testify_kiosk_mode') === '1' ||
+    window.location.search.includes('kiosk=1') ||
+    window.location.search.includes('mode=kiosk') ||
+    (navigator.userAgent && navigator.userAgent.includes('TestifyOS'))
+  )
+}
+
 function isFullscreenSupported() {
   if (typeof document === 'undefined') return false
   const doc = document
@@ -48,7 +58,8 @@ function ExamInterface() {
   const [lockOverlayMessage, setLockOverlayMessage] = useState('')
   const [redirectScheduled, setRedirectScheduled] = useState(false)
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
-  const [isFullScreenActive, setIsFullScreenActive] = useState(false)
+  const [isKiosk] = useState(() => isKioskClient())
+  const [isFullScreenActive, setIsFullScreenActive] = useState(() => isKioskClient())
   const [isMobile] = useState(() => isMobileDevice())
   const [fullscreenSupported] = useState(() => isFullscreenSupported())
   const { user } = useAuth()
@@ -145,6 +156,10 @@ function ExamInterface() {
   const violationCount = Math.max(violations, cameraViolations, networkViolations)
 
   useEffect(() => {
+    if (isKiosk) {
+      setIsFullScreenActive(true)
+      return
+    }
     if (!fullscreenSupported) {
       setIsFullScreenActive(true)
       return
@@ -251,7 +266,7 @@ function ExamInterface() {
 
   // Full-Screen Enforcement
   useEffect(() => {
-    if (loading || !attemptId || !fullscreenSupported) return
+    if (isKiosk || loading || !attemptId || !fullscreenSupported) return
 
     const enterFullScreen = async () => {
       try {
@@ -399,7 +414,7 @@ function ExamInterface() {
     return <LoadingSpinner text="Preparing exam interface" />
   }
 
-  if (!isFullScreenActive && !redirectScheduled && fullscreenSupported) {
+  if (!isKiosk && !isFullScreenActive && !redirectScheduled && fullscreenSupported) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
         <div className="max-w-md space-y-5">
