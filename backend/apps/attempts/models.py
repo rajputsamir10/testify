@@ -24,6 +24,8 @@ class Attempt(models.Model):
     violation_count = models.IntegerField(default=0)
     violation_log = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="in_progress")
+    proctoring_secret = models.UUIDField(default=uuid.uuid4, editable=False)
+    last_heartbeat_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

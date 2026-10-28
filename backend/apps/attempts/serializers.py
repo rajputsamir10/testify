@@ -95,6 +95,7 @@ class StudentAttemptSerializer(serializers.ModelSerializer):
             "violation_count",
             "violation_log",
             "status",
+            "proctoring_secret",
         ]
 
 

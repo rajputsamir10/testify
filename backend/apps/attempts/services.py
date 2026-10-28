@@ -1,3 +1,4 @@
+import uuid
 import random
 import logging
 logger = logging.getLogger(__name__)
@@ -13,7 +14,7 @@ import requests
 from django.conf import settings
 from django.db.models import Q, Sum
 from django.db.models import Avg
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.utils import timezone
 try:
@@ -211,6 +212,7 @@ def start_exam(user, exam_id):
                 organization_id=user.organization_id,
                 exam=exam,
                 student=user,
+                proctoring_secret=uuid.uuid4(),
             )
             answers = [
                 Answer(attempt=attempt, question=question)
