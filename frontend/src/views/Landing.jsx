@@ -445,7 +445,7 @@ function Landing() {
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-3 border-t border-slate-200 pt-8 text-xs text-slate-600 md:flex-row">
-          <p>© 2026 Testify. All rights reserved.</p>
+          <p>© 2026 Sharkgrid. All rights reserved.</p>
           <div className="inline-flex items-center gap-2 font-semibold text-[#170C79]">
             <CheckCircle2 className="h-4 w-4" />
             Secure & Scalable Assessments

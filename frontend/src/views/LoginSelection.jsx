@@ -150,6 +150,10 @@ function LoginSelection() {
             </div>
           </div>
         </div>
+
+        <div className="mx-auto mt-8 flex w-full max-w-7xl border-t border-slate-300/70 pt-6 px-6 text-xs text-[#475569] dark:border-slate-800 dark:text-slate-400 lg:px-8">
+          <p>© 2026 Sharkgrid. All rights reserved.</p>
+        </div>
       </footer>
     </div>
   )
