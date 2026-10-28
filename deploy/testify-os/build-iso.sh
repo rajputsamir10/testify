@@ -46,7 +46,10 @@ echo "tty1::respawn:/usr/bin/xinit /usr/local/bin/kiosk-session.sh -- -nocursor"
 cp /build/kiosk-session.sh "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
 chmod +x "${WORKDIR}/rootfs/usr/local/bin/kiosk-session.sh"
 
-echo "==> Compiling & Obfuscating Testify Native Launcher (ProGuard/R8 style)..."
+echo "==> Encrypting Shell Script (AES-256-CBC) and Compiling Testify Native Launcher..."
+if [ -f /build/build-launcher.py ] && command -v python3 >/dev/null 2>&1; then
+    python3 /build/build-launcher.py || true
+fi
 if [ -f /build/testify-launcher.c ]; then
     gcc -O3 -fPIE -pie -s -fvisibility=hidden \
         -D_FORTIFY_SOURCE=2 -fstack-protector-strong \

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Testify OS - Secured Launch Sequence
+WIDTH="${1:-1920}"
+HEIGHT="${2:-1080}"
+TARGET_URL="${3:-file:///home/student/splash.html}"
+
+# Dynamic Daily Hardware Signature
+OS_SECRET="testify_secure_os_hw_key_2026"
+OS_DATE=$(date -u +%Y-%m-%d)
+OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+
+while true; do
+    chromium-browser \
+        --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
+        --no-first-run \
+        --no-sandbox \
+        --kiosk \
+        --start-fullscreen \
+        --window-position=0,0 \
+        --window-size=${WIDTH},${HEIGHT} \
+        --noerrdialogs \
+        --disable-infobars \
+        --disable-session-crashed-bubble \
+        --disable-features=TranslateUI \
+        --overscroll-history-navigation=0 \
+        --check-for-update-interval=31536000 \
+        --autoplay-policy=no-user-gesture-required \
+        --allow-file-access-from-files \
+        --use-fake-ui-for-media-stream \
+        --enable-offline-auto-reload \
+        --enable-offline-auto-reload-visible-only \
+        "$TARGET_URL"
+    sleep 1
+done
