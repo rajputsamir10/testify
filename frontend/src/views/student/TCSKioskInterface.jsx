@@ -1,18 +1,21 @@
 "use client"
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import {
   Clock,
   User,
   HelpCircle,
-  FileText,
   AlertTriangle,
   CheckCircle2,
   X,
   Play,
   RotateCcw,
   WifiOff,
-  Maximize2
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Eye,
+  Camera
 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import ExamWatermark from '../../components/ExamWatermark'
@@ -28,7 +31,7 @@ const CodeEditor = dynamic(() => import('../../components/CodeEditor'), {
 })
 
 /**
- * TCS iON CBT (Computer Based Test) Interface
+ * Enhanced TCS iON CBT (Computer Based Test) Interface
  * Authentically styled after national competitive examination systems (JEE, GATE, CAT).
  * Exclusively enabled in full-screen kiosk mode for Testify OS.
  */
@@ -59,8 +62,12 @@ export default function TCSKioskInterface({
   const [visitedIndices, setVisitedIndices] = useState(() => new Set([0]))
   const [markedForReviewIndices, setMarkedForReviewIndices] = useState(() => new Set())
 
+  // UI state controls
+  const [isPaletteOpen, setIsPaletteOpen] = useState(true)
+  const [fontSize, setFontSize] = useState('normal') // 'normal' | 'large' | 'xl'
+  const [paletteFilter, setPaletteFilter] = useState('all') // 'all' | 'answered' | 'not_answered' | 'review'
+
   // Modal dialog states
-  const [showQuestionPaperModal, setShowQuestionPaperModal] = useState(false)
   const [showInstructionsModal, setShowInstructionsModal] = useState(false)
   const [showSubmitSummaryModal, setShowSubmitSummaryModal] = useState(false)
 
@@ -96,11 +103,6 @@ export default function TCSKioskInterface({
   }
 
   // Determine the 5-state category for any question index
-  // 1: answered (green)
-  // 2: not_answered (orange/red - visited but unanswered)
-  // 3: not_visited (silver gray)
-  // 4: review_unanswered (purple circle)
-  // 5: review_answered (purple with green dot / evaluated)
   const getQuestionStatus = (index) => {
     const answered = hasAnswer(index)
     const isMarked = markedForReviewIndices.has(index)
@@ -140,9 +142,8 @@ export default function TCSKioskInterface({
     }
   }, [answerRows, answers, markedForReviewIndices, visitedIndices])
 
-  // Navigation & Action Handlers
+  // Mouse-only action handlers
   const handleSaveAndNext = () => {
-    // If it was marked for review, saving makes it a definitive answer (or keeps if user desires)
     setMarkedForReviewIndices((prev) => {
       if (!prev.has(currentIndex)) return prev
       const next = new Set(prev)
@@ -174,7 +175,6 @@ export default function TCSKioskInterface({
     } else if (currentAnswer.question_type === 'coding' || currentAnswer.question_type === 'dsa') {
       updateAnswer(currentAnswer.id, { code_answer: '' })
     }
-    // Remove review mark if cleared
     setMarkedForReviewIndices((prev) => {
       if (!prev.has(currentIndex)) return prev
       const next = new Set(prev)
@@ -201,6 +201,29 @@ export default function TCSKioskInterface({
     return result
   }, [answers, currentAnswer, runResultByAnswer])
 
+  // Dynamic font sizing classes
+  const fontSizes = {
+    normal: {
+      question: 'text-base',
+      option: 'text-sm',
+    },
+    large: {
+      question: 'text-lg',
+      option: 'text-base',
+    },
+    xl: {
+      question: 'text-xl',
+      option: 'text-lg',
+    },
+  }[fontSize] || { question: 'text-base', option: 'text-sm' }
+
+  // Timer alert styling
+  const timerStyle = timer?.danger
+    ? 'border-rose-500 bg-rose-950/70 text-rose-300 animate-pulse shadow-rose-900/40'
+    : timer?.warning
+    ? 'border-amber-400 bg-amber-950/50 text-amber-300'
+    : 'border-white/20 bg-black/40 text-amber-200'
+
   return (
     <div className="fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[#f4f7f9] font-sans select-none text-slate-800">
       <ExamWatermark user={user} attemptId={attemptId} />
@@ -224,25 +247,50 @@ export default function TCSKioskInterface({
           </div>
         </div>
 
-        {/* Center: Prominent Digital Countdown Timer */}
-        <div className="flex items-center gap-2 rounded-lg border border-white/20 bg-black/25 px-4 py-1.5 shadow-inner">
-          <Clock className={`h-4 w-4 ${timer?.danger ? 'animate-pulse text-rose-400' : 'text-amber-300'}`} />
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Time Left:</span>
-          <span className={`font-mono text-base font-black tracking-widest ${timer?.danger ? 'text-rose-400' : 'text-amber-300'}`}>
+        {/* Center: Upgraded Digital Countdown Timer (HH:MM:SS) */}
+        <div className={`flex items-center gap-2.5 rounded-lg border px-4 py-1.5 shadow-md transition-all ${timerStyle}`}>
+          {timer?.danger ? (
+            <AlertTriangle className="h-4 w-4 animate-bounce text-rose-400" />
+          ) : (
+            <Clock className="h-4 w-4 text-amber-300" />
+          )}
+          <span className="text-[11px] font-bold uppercase tracking-wider opacity-90">Time Left:</span>
+          <span className="font-mono text-base font-black tracking-widest">
             {timer?.remainingLabel || '00:00:00'}
           </span>
         </div>
 
-        {/* Right: Candidate Details & Top Actions */}
+        {/* Right: Accessibility Controls, Instructions & Candidate Info */}
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setShowQuestionPaperModal(true)}
-            className="flex items-center gap-1 rounded border border-white/30 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/20"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>Question Paper</span>
-          </button>
+          {/* Font Resizer */}
+          <div className="hidden items-center gap-1 rounded border border-white/20 bg-black/20 p-0.5 text-xs font-bold md:flex">
+            <span className="px-1 text-[10px] text-slate-300">Font:</span>
+            <button
+              type="button"
+              onClick={() => setFontSize('normal')}
+              className={`rounded px-1.5 py-0.5 transition ${fontSize === 'normal' ? 'bg-white text-slate-900' : 'text-white hover:bg-white/10'}`}
+              title="Standard Font Size"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              onClick={() => setFontSize('large')}
+              className={`rounded px-1.5 py-0.5 transition ${fontSize === 'large' ? 'bg-white text-slate-900' : 'text-white hover:bg-white/10'}`}
+              title="Large Font Size"
+            >
+              A
+            </button>
+            <button
+              type="button"
+              onClick={() => setFontSize('xl')}
+              className={`rounded px-1.5 py-0.5 transition ${fontSize === 'xl' ? 'bg-white text-slate-900' : 'text-white hover:bg-white/10'}`}
+              title="Extra Large Font Size"
+            >
+              A+
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setShowInstructionsModal(true)}
@@ -253,7 +301,7 @@ export default function TCSKioskInterface({
           </button>
 
           {/* Student Badge */}
-          <div className="hidden items-center gap-2 border-l border-white/20 pl-3 md:flex">
+          <div className="hidden items-center gap-2 border-l border-white/20 pl-3 lg:flex">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-500 font-bold text-white shadow-sm">
               {user?.full_name?.charAt(0) || user?.username?.charAt(0) || 'C'}
             </div>
@@ -270,7 +318,7 @@ export default function TCSKioskInterface({
       {/* ============================================================== */}
       <div className="flex h-9 w-full flex-shrink-0 items-center justify-between border-b border-slate-300 bg-[#e5ebf0] px-4 text-xs font-semibold text-slate-700">
         <div className="flex items-center gap-2">
-          <span className="font-bold uppercase tracking-wider text-slate-900">Sections:</span>
+          <span className="font-bold uppercase tracking-wider text-slate-900">Section:</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -298,13 +346,42 @@ export default function TCSKioskInterface({
       </div>
 
       {/* ============================================================== */}
-      {/* 3. MAIN SPLIT BODY: 75% Question Area + 25% TCS Palette       */}
+      {/* 3. MAIN SPLIT BODY: Question Area + Collapsible Palette        */}
       {/* ============================================================== */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="relative flex flex-1 overflow-hidden">
+        {/* Floating Mini Proctoring Camera (Shown when palette is collapsed) */}
+        {!isPaletteOpen && (
+          <div className="fixed top-16 right-4 z-40 flex items-center gap-2 overflow-hidden rounded-lg border border-slate-300 bg-white p-1.5 shadow-lg">
+            <div className="relative h-14 w-20 overflow-hidden rounded bg-slate-900">
+              {previewStream ? (
+                <video
+                  ref={setPreviewVideoRef}
+                  className="h-full w-full object-cover"
+                  muted
+                  playsInline
+                  autoPlay
+                  onCanPlay={(e) => void e.target.play().catch(() => {})}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-slate-400">
+                  <Camera className="h-5 w-5" />
+                </div>
+              )}
+            </div>
+            <div className="pr-1 text-left">
+              <div className="flex items-center gap-1">
+                <span className={`h-2 w-2 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                <span className="text-[10px] font-bold text-slate-800">AI Active</span>
+              </div>
+              <p className="text-[9px] text-slate-500">Proctored</p>
+            </div>
+          </div>
+        )}
+
         {/* ------------------------------------------------------------ */}
-        {/* LEFT COLUMN (74%): Question Area + Bottom TCS Actions        */}
+        {/* LEFT COLUMN: Question Area + Bottom TCS Actions              */}
         {/* ------------------------------------------------------------ */}
-        <section className="flex flex-1 flex-col overflow-hidden bg-white">
+        <section className={`flex flex-col overflow-hidden bg-white transition-all duration-200 ${isPaletteOpen ? 'flex-1' : 'w-full'}`}>
           {/* Question Meta Bar */}
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-2.5">
             <div className="flex items-center gap-3">
@@ -334,7 +411,7 @@ export default function TCSKioskInterface({
               <div className="max-w-4xl space-y-6">
                 {/* Question Text */}
                 <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-                  <h2 className="text-base font-medium leading-relaxed text-slate-900 md:text-lg">
+                  <h2 className={`${fontSizes.question} font-medium leading-relaxed text-slate-900`}>
                     {currentAnswer.question_text}
                   </h2>
                 </div>
@@ -389,7 +466,9 @@ export default function TCSKioskInterface({
                             >
                               {optLetter}
                             </span>
-                            <span className="text-sm font-medium text-slate-800">{option.option_text}</span>
+                            <span className={`${fontSizes.option} font-medium text-slate-800`}>
+                              {option.option_text}
+                            </span>
                           </label>
                         )
                       })}
@@ -453,10 +532,9 @@ export default function TCSKioskInterface({
           </div>
 
           {/* ------------------------------------------------------------ */}
-          {/* BOTTOM ACTIONS BAR: Exact TCS iON Functional Buttons         */}
+          {/* BOTTOM ACTIONS BAR: Mouse-Only Functional Buttons            */}
           {/* ------------------------------------------------------------ */}
           <footer className="flex h-16 w-full flex-shrink-0 items-center justify-between border-t border-slate-300 bg-[#e9eef2] px-6">
-            {/* Left Action Buttons */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -474,7 +552,6 @@ export default function TCSKioskInterface({
               </button>
             </div>
 
-            {/* Right Action Buttons */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -496,176 +573,165 @@ export default function TCSKioskInterface({
         </section>
 
         {/* ------------------------------------------------------------ */}
-        {/* RIGHT COLUMN (26%): Candidate Box + TCS Question Palette    */}
+        {/* COLLAPSE / EXPAND TOGGLE DIVIDER BUTTON                     */}
         {/* ------------------------------------------------------------ */}
-        <aside className="flex w-80 flex-shrink-0 flex-col border-l border-slate-300 bg-[#f8fafc]">
-          {/* Top: AI Proctoring Webcam + Candidate Info */}
-          <div className="border-b border-slate-300 bg-white p-3 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="relative h-20 w-28 flex-shrink-0 overflow-hidden rounded border border-slate-300 bg-slate-900 shadow-inner">
-                {previewStream ? (
-                  <video
-                    ref={setPreviewVideoRef}
-                    className="h-full w-full object-cover"
-                    muted
-                    playsInline
-                    autoPlay
-                    onCanPlay={(e) => void e.target.play().catch(() => {})}
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">
-                    <User className="h-8 w-8" />
-                    <span className="text-[9px]">Camera Init</span>
+        <button
+          type="button"
+          onClick={() => setIsPaletteOpen((prev) => !prev)}
+          className="z-30 flex h-12 w-4 items-center justify-center self-center rounded-l border border-r-0 border-slate-400 bg-slate-200 text-slate-700 transition hover:bg-slate-300 hover:text-slate-900"
+          title={isPaletteOpen ? 'Collapse Question Palette (Expand Question)' : 'Expand Question Palette'}
+        >
+          {isPaletteOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </button>
+
+        {/* ------------------------------------------------------------ */}
+        {/* RIGHT COLUMN: Candidate Box + Authentic Polygon Palette     */}
+        {/* ------------------------------------------------------------ */}
+        {isPaletteOpen && (
+          <aside className="flex w-80 flex-shrink-0 flex-col border-l border-slate-300 bg-[#f8fafc] transition-all duration-200">
+            {/* Top: AI Proctoring Webcam + Candidate Info */}
+            <div className="border-b border-slate-300 bg-white p-3 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="relative h-20 w-28 flex-shrink-0 overflow-hidden rounded border border-slate-300 bg-slate-900 shadow-inner">
+                  {previewStream ? (
+                    <video
+                      ref={setPreviewVideoRef}
+                      className="h-full w-full object-cover"
+                      muted
+                      playsInline
+                      autoPlay
+                      onCanPlay={(e) => void e.target.play().catch(() => {})}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">
+                      <User className="h-8 w-8" />
+                      <span className="text-[9px]">Camera Init</span>
+                    </div>
+                  )}
+                  <div className="absolute bottom-1 right-1 flex items-center gap-1 rounded bg-black/70 px-1 py-0.5">
+                    <span className={`h-1.5 w-1.5 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-400' : 'bg-rose-500'}`} />
+                    <span className="text-[8px] font-bold text-white">{cameraStatus === 'active' ? 'LIVE' : 'OFF'}</span>
                   </div>
-                )}
-                <div className="absolute bottom-1 right-1 flex items-center gap-1 rounded bg-black/70 px-1 py-0.5">
-                  <span className={`h-1.5 w-1.5 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-400' : 'bg-rose-500'}`} />
-                  <span className="text-[8px] font-bold text-white">{cameraStatus === 'active' ? 'LIVE' : 'OFF'}</span>
+                </div>
+
+                <div className="text-left leading-snug">
+                  <p className="text-xs font-bold text-slate-900">{user?.full_name || user?.username || 'Candidate'}</p>
+                  <p className="text-[10px] text-slate-500">ID: {user?.roll_number || user?.id || 'TESTIFY-CBT'}</p>
+                  <p className="mt-1 text-[10px] font-semibold text-emerald-700">AI Proctoring Active</p>
                 </div>
               </div>
+            </div>
 
-              <div className="text-left leading-snug">
-                <p className="text-xs font-bold text-slate-900">{user?.full_name || user?.username || 'Candidate'}</p>
-                <p className="text-[10px] text-slate-500">ID: {user?.roll_number || user?.id || 'TESTIFY-CBT'}</p>
-                <p className="mt-1 text-[10px] font-semibold text-emerald-700">AI Proctoring Active</p>
+            {/* Legend: Authentic TCS Polygon Shapes */}
+            <div className="border-b border-slate-300 bg-[#eaf0f5] p-2.5">
+              <div className="grid grid-cols-2 gap-2 text-[11px] leading-tight text-slate-700">
+                <div className="flex items-center gap-1.5">
+                  <span className="tcs-shape-answered flex h-5 w-5 items-center justify-center text-[10px] font-bold shadow-sm">
+                    {summaryCounts.answered}
+                  </span>
+                  <span>Answered</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="tcs-shape-not-answered flex h-5 w-5 items-center justify-center text-[10px] font-bold shadow-sm">
+                    {summaryCounts.notAnswered}
+                  </span>
+                  <span>Not Answered</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="tcs-shape-not-visited flex h-5 w-5 items-center justify-center text-[10px] font-bold shadow-sm">
+                    {summaryCounts.notVisited}
+                  </span>
+                  <span>Not Visited</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="tcs-shape-marked flex h-5 w-5 items-center justify-center text-[10px] font-bold shadow-sm">
+                    {summaryCounts.reviewUnanswered}
+                  </span>
+                  <span>Marked for Review</span>
+                </div>
+                <div className="col-span-2 flex items-center gap-1.5 pt-0.5">
+                  <span className="tcs-shape-marked-answered relative flex h-5 w-5 items-center justify-center text-[10px] font-bold shadow-sm">
+                    {summaryCounts.reviewAnswered}
+                    <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-emerald-500" />
+                  </span>
+                  <span>Ans & Marked for Review (Evaluated)</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Legend: The 5 Authentic TCS Statuses */}
-          <div className="border-b border-slate-300 bg-[#eaf0f5] p-2.5">
-            <div className="grid grid-cols-2 gap-1.5 text-[11px] leading-tight text-slate-700">
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#15803d] text-[10px] font-bold text-white shadow-sm">
-                  {summaryCounts.answered}
-                </span>
-                <span>Answered</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#dc2626] text-[10px] font-bold text-white shadow-sm">
-                  {summaryCounts.notAnswered}
-                </span>
-                <span>Not Answered</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#cbd5e1] text-[10px] font-bold text-slate-700 shadow-sm">
-                  {summaryCounts.notVisited}
-                </span>
-                <span>Not Visited</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#7c3aed] text-[10px] font-bold text-white shadow-sm">
-                  {summaryCounts.reviewUnanswered}
-                </span>
-                <span>Marked for Review</span>
-              </div>
-              <div className="col-span-2 flex items-center gap-1.5 pt-0.5">
-                <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-[#7c3aed] text-[10px] font-bold text-white shadow-sm">
-                  {summaryCounts.reviewAnswered}
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-emerald-500" />
-                </span>
-                <span>Ans & Marked for Review (Evaluated)</span>
+            {/* Section Heading + Filter */}
+            <div className="flex items-center justify-between border-b border-slate-300 bg-[#103b64] px-3 py-1.5 text-xs font-bold text-white">
+              <span className="uppercase tracking-wider">Question Palette</span>
+              <select
+                value={paletteFilter}
+                onChange={(e) => setPaletteFilter(e.target.value)}
+                className="rounded border border-white/30 bg-white/10 px-1 py-0.5 text-[10px] font-bold text-white focus:outline-none"
+              >
+                <option value="all" className="text-slate-800">All ({answerRows.length})</option>
+                <option value="answered" className="text-slate-800">Answered ({summaryCounts.answered})</option>
+                <option value="not_answered" className="text-slate-800">Not Answered ({summaryCounts.notAnswered})</option>
+                <option value="review" className="text-slate-800">Review ({summaryCounts.reviewUnanswered + summaryCounts.reviewAnswered})</option>
+              </select>
+            </div>
+
+            {/* The Question Number Grid */}
+            <div className="flex-1 overflow-y-auto p-3">
+              <div className="grid grid-cols-5 gap-2.5">
+                {answerRows.map((_, idx) => {
+                  const qNum = idx + 1
+                  const status = getQuestionStatus(idx)
+                  const isCurrent = idx === currentIndex
+
+                  // Filtering logic
+                  if (paletteFilter === 'answered' && status !== 'answered') return null
+                  if (paletteFilter === 'not_answered' && status !== 'not_answered') return null
+                  if (paletteFilter === 'review' && status !== 'review_answered' && status !== 'review_unanswered') return null
+
+                  let shapeClass = 'tcs-shape-not-visited'
+                  if (status === 'answered') shapeClass = 'tcs-shape-answered'
+                  else if (status === 'not_answered') shapeClass = 'tcs-shape-not-answered'
+                  else if (status === 'review_unanswered') shapeClass = 'tcs-shape-marked'
+                  else if (status === 'review_answered') shapeClass = 'tcs-shape-marked-answered'
+
+                  return (
+                    <button
+                      key={`palette-${idx}`}
+                      type="button"
+                      onClick={() => handleJumpToQuestion(idx)}
+                      className={`relative flex h-8 w-8 items-center justify-center text-xs font-black shadow-sm transition hover:scale-105 active:scale-95 ${shapeClass} ${
+                        isCurrent ? 'ring-2 ring-blue-500 ring-offset-2' : ''
+                      }`}
+                    >
+                      {qNum < 10 ? `0${qNum}` : qNum}
+                      {status === 'review_answered' && (
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-emerald-500" />
+                      )}
+                    </button>
+                  )
+                })}
               </div>
             </div>
-          </div>
 
-          {/* Section Heading */}
-          <div className="border-b border-slate-300 bg-[#103b64] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
-            Question Palette
-          </div>
-
-          {/* The Question Number Grid */}
-          <div className="flex-1 overflow-y-auto p-3">
-            <div className="grid grid-cols-5 gap-2">
-              {answerRows.map((_, idx) => {
-                const qNum = idx + 1
-                const status = getQuestionStatus(idx)
-                const isCurrent = idx === currentIndex
-
-                let statusClasses = 'bg-[#cbd5e1] text-slate-700' // not visited default
-                if (status === 'answered') {
-                  statusClasses = 'bg-[#15803d] text-white'
-                } else if (status === 'not_answered') {
-                  statusClasses = 'bg-[#dc2626] text-white'
-                } else if (status === 'review_unanswered') {
-                  statusClasses = 'bg-[#7c3aed] text-white rounded-full'
-                } else if (status === 'review_answered') {
-                  statusClasses = 'bg-[#7c3aed] text-white rounded-full'
-                }
-
-                return (
-                  <button
-                    key={`palette-${idx}`}
-                    type="button"
-                    onClick={() => handleJumpToQuestion(idx)}
-                    className={`relative flex h-8 w-8 items-center justify-center rounded text-xs font-bold shadow-sm transition hover:scale-105 active:scale-95 ${statusClasses} ${
-                      isCurrent ? 'ring-2 ring-blue-600 ring-offset-2' : ''
-                    }`}
-                  >
-                    {qNum < 10 ? `0${qNum}` : qNum}
-                    {status === 'review_answered' && (
-                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white bg-emerald-500" />
-                    )}
-                  </button>
-                )
-              })}
+            {/* Bottom Submit Button */}
+            <div className="border-t border-slate-300 bg-[#e5ebf0] p-3">
+              <button
+                type="button"
+                onClick={() => setShowSubmitSummaryModal(true)}
+                disabled={Boolean(lockOverlayMessage) || isSubmittingExam}
+                className="w-full rounded bg-[#0284c7] py-2.5 text-xs font-black uppercase tracking-widest text-white shadow transition hover:bg-[#0369a1] active:scale-98 disabled:opacity-50"
+              >
+                Submit Exam
+              </button>
             </div>
-          </div>
-
-          {/* Bottom Submit Button */}
-          <div className="border-t border-slate-300 bg-[#e5ebf0] p-3">
-            <button
-              type="button"
-              onClick={() => setShowSubmitSummaryModal(true)}
-              disabled={Boolean(lockOverlayMessage) || isSubmittingExam}
-              className="w-full rounded bg-[#0284c7] py-2.5 text-xs font-black uppercase tracking-widest text-white shadow transition hover:bg-[#0369a1] active:scale-98 disabled:opacity-50"
-            >
-              Submit Exam
-            </button>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
 
       {/* ============================================================== */}
       {/* 4. MODALS & OVERLAYS                                           */}
       {/* ============================================================== */}
 
-      {/* Modal 1: Question Paper View Modal */}
-      {showQuestionPaperModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-lg border border-slate-300 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-[#103b64] px-4 py-3 text-white">
-              <h3 className="text-sm font-bold">Complete Question Paper Preview</h3>
-              <button
-                type="button"
-                onClick={() => setShowQuestionPaperModal(false)}
-                className="rounded p-1 text-white hover:bg-white/20"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
-              {answerRows.map((q, idx) => (
-                <div key={`paper-${idx}`} className="rounded border border-slate-200 p-3">
-                  <p className="font-bold text-[#103b64]">Question {idx + 1}:</p>
-                  <p className="mt-1 text-slate-800">{q.question_text}</p>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-slate-200 bg-slate-50 p-3 text-right">
-              <button
-                type="button"
-                onClick={() => setShowQuestionPaperModal(false)}
-                className="rounded bg-slate-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal 2: Instructions Modal */}
+      {/* Modal: Instructions Modal */}
       {showInstructionsModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg border border-slate-300 bg-white shadow-2xl">
@@ -682,12 +748,13 @@ export default function TCSKioskInterface({
             <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs leading-relaxed text-slate-700">
               <p className="font-bold text-slate-900">Please read the following instructions carefully:</p>
               <ul className="list-disc space-y-1.5 pl-5">
-                <li>The clock in the top banner displays the remaining time for the examination.</li>
-                <li>When the timer reaches zero, the exam will automatically submit.</li>
-                <li>Use <strong>Save & Next</strong> to save the answer and move to the next question.</li>
-                <li>Questions marked for review will be clearly indicated with a violet/purple badge on the palette.</li>
-                <li>In competitive evaluation, <em>Answered & Marked for Review</em> questions ARE evaluated.</li>
+                <li>The digital countdown clock in the top banner tracks time in <strong>Hours:Minutes:Seconds</strong>.</li>
+                <li>When the timer reaches zero, the examination will automatically submit.</li>
+                <li>Use <strong>Save & Next</strong> to confirm an answer and move forward.</li>
+                <li>Questions marked for review are tagged with violet/purple circular badges.</li>
+                <li>In national scoring, <em>Answered & Marked for Review</em> questions <strong>ARE evaluated</strong>.</li>
                 <li>To change an answer, click another option or click <strong>Clear Response</strong>.</li>
+                <li>Click the divider button (<strong>&lt; / &gt;</strong>) anytime to collapse the palette for maximum question reading space.</li>
               </ul>
             </div>
             <div className="border-t border-slate-200 bg-slate-50 p-3 text-right">
@@ -703,7 +770,7 @@ export default function TCSKioskInterface({
         </div>
       )}
 
-      {/* Modal 3: Authentic TCS Exam Summary Confirmation Modal */}
+      {/* Modal: Authentic TCS Exam Summary Confirmation Modal */}
       {showSubmitSummaryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-xl rounded-lg border border-slate-300 bg-white shadow-2xl">

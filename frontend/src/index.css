@@ -530,3 +530,37 @@ html.kiosk-mode .kiosk-center-panel {
   padding-top: 2rem !important;
   padding-bottom: 2rem !important;
 }
+
+/* ==============================================================================
+ * Authentic TCS iON CBT Question Palette Shapes (National Exam Polygon Tags)
+ * ============================================================================== */
+.tcs-shape-answered {
+  clip-path: polygon(20% 0%, 80% 0%, 100% 25%, 100% 100%, 0% 100%, 0% 25%);
+  background-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+.tcs-shape-not-answered {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 80% 100%, 20% 100%, 0% 75%);
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.tcs-shape-not-visited {
+  clip-path: polygon(15% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0% 85%, 0% 15%);
+  background-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+.tcs-shape-marked {
+  border-radius: 9999px !important;
+  background-color: #7c3aed !important;
+  color: #ffffff !important;
+}
+
+.tcs-shape-marked-answered {
+  border-radius: 9999px !important;
+  background-color: #7c3aed !important;
+  color: #ffffff !important;
+}
+
