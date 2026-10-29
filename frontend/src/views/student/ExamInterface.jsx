@@ -713,7 +713,10 @@ function ExamInterface() {
           <button
             type="button"
             disabled={currentIndex <= 0}
-            onClick={() => setCurrentIndex((prev) => Math.max(prev - 1, 0))}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              setCurrentIndex((prev) => Math.max(prev - 1, 0))
+            }}
             className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Previous
@@ -721,7 +724,10 @@ function ExamInterface() {
           <button
             type="button"
             disabled={currentIndex >= answerRows.length - 1}
-            onClick={() => setCurrentIndex((prev) => Math.min(prev + 1, answerRows.length - 1))}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              setCurrentIndex((prev) => Math.min(prev + 1, answerRows.length - 1))
+            }}
             className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Next

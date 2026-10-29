@@ -11,6 +11,16 @@ function isMobileDevice() {
   return /android|iphone|ipad|ipod|mobile/i.test(ua) || touchPoints > 1
 }
 
+function isKioskClient() {
+  if (typeof window === 'undefined') return false
+  return Boolean(
+    window.sessionStorage?.getItem('testify_kiosk_mode') === '1' ||
+    window.location?.search?.includes('kiosk=1') ||
+    window.location?.search?.includes('mode=kiosk') ||
+    (navigator?.userAgent && navigator.userAgent.includes('TestifyOS'))
+  )
+}
+
 function useAntiCheat(attemptId, onAutoSubmit, active = true) {
   const [violations, setViolations] = useState(0)
   const [isLocked, setIsLocked] = useState(false)
@@ -127,10 +137,20 @@ function useAntiCheat(attemptId, onAutoSubmit, active = true) {
     }
 
     const onWindowBlur = () => {
-      if (isMobileDevice()) {
+      // In mobile or Testify OS Kiosk mode, tabs and separate windows do not exist.
+      // Blur events in kiosk mode are strictly internal UI focus changes (e.g. clicking Previous/Next buttons that become disabled).
+      if (isMobileDevice() || isKioskClient()) {
         return
       }
-      scheduleViolation()
+
+      // On standard desktop browsers:
+      // Allow 250ms for focus to settle between internal DOM elements (buttons, inputs, editors).
+      // Only schedule a violation if the document actually lost focus or became hidden.
+      window.setTimeout(() => {
+        if (document.visibilityState === 'hidden' || (typeof document.hasFocus === 'function' && !document.hasFocus())) {
+          scheduleViolation()
+        }
+      }, 250)
     }
 
     // RIGHT-CLICK: blocked everywhere — no exceptions
