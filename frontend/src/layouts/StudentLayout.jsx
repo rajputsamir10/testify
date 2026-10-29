@@ -22,21 +22,14 @@ function StudentLayout({ children }) {
   const pathname = usePathname()
   const [isKiosk, setIsKiosk] = useState(() => {
     if (typeof window === 'undefined') return false
-    return Boolean(
-      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
-      window.location.search.includes('kiosk=1') ||
-      window.location.search.includes('mode=kiosk') ||
-      navigator.userAgent.includes('TestifyOS')
-    )
+    const ua = navigator.userAgent || ''
+    return Boolean(ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua))
   })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    const isKioskMode =
-      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
-      window.location.search.includes('kiosk=1') ||
-      window.location.search.includes('mode=kiosk') ||
-      navigator.userAgent.includes('TestifyOS')
+    const ua = navigator.userAgent || ''
+    const isKioskMode = Boolean(ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua))
 
     if (isKioskMode) {
       sessionStorage.setItem('testify_kiosk_mode', '1')
@@ -47,6 +40,8 @@ function StudentLayout({ children }) {
       if (pathname && !pathname.startsWith('/student/exams')) {
         router.replace('/student/exams')
       }
+    } else {
+      sessionStorage.removeItem('testify_kiosk_mode')
     }
   }, [pathname, router, isKiosk])
 

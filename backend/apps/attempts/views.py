@@ -21,7 +21,7 @@ from apps.questions.serializers import MCQOptionSerializer
 from utils.permissions import IsStudent, SameOrganization
 from utils.pagination import StandardResultsSetPagination
 import re
-from utils.security import verify_testify_os_signature
+from utils.security import verify_testify_os_signature, validate_client_integrity
 
 
 class StudentProfileView(APIView):
@@ -58,9 +58,17 @@ class StartExamView(APIView):
     permission_classes = [IsStudent]
 
     def post(self, request, exam_id):
-        if getattr(settings, "EXAM_REQUIRE_SECURE_CLIENT", False):
-            client = request.META.get("HTTP_X_TESTIFY_CLIENT", "")
-            if client not in ("android-app-v1", "os-kiosk-v1"):
+        is_valid, error_code = validate_client_integrity(request)
+        if not is_valid:
+            if error_code == "INVALID_OS_SIGNATURE":
+                return Response(
+                    {
+                        "detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.",
+                        "code": "INVALID_OS_SIGNATURE",
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            elif error_code == "SECURE_CLIENT_REQUIRED":
                 return Response(
                     {
                         "detail": "Exams must be taken via Testify OS (Bootable Live USB) or the Testify Android App. Standard web browsers are prohibited.",
@@ -69,23 +77,6 @@ class StartExamView(APIView):
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
-            # Cryptographic hardware attestation check for Testify OS
-            if client == "os-kiosk-v1":
-                os_sig = request.META.get("HTTP_X_TESTIFY_OS_SIGNATURE", "")
-                if not os_sig:
-                    ua = request.META.get("HTTP_USER_AGENT", "")
-                    match = re.search(r"TestifySig/([a-f0-9]{64})", ua, re.IGNORECASE)
-                    if match:
-                        os_sig = match.group(1)
-
-                if not verify_testify_os_signature(os_sig):
-                    return Response(
-                        {
-                            "detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.",
-                            "code": "INVALID_OS_SIGNATURE",
-                        },
-                        status=status.HTTP_403_FORBIDDEN,
-                    )
         attempt = services.start_exam(request.user, exam_id)
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_201_CREATED)
 
@@ -118,6 +109,12 @@ class UpdateAnswerView(APIView):
     permission_classes = [IsStudent]
 
     def put(self, request, answer_id):
+        is_valid, error_code = validate_client_integrity(request)
+        if not is_valid:
+            return Response(
+                {"detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.", "code": error_code},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         answer = services.update_answer(request.user, answer_id, request.data)
         return Response(StudentAnswerSerializer(answer).data, status=status.HTTP_200_OK)
 
@@ -134,6 +131,12 @@ class SubmitAttemptView(APIView):
     permission_classes = [IsStudent]
 
     def post(self, request, attempt_id):
+        is_valid, error_code = validate_client_integrity(request)
+        if not is_valid:
+            return Response(
+                {"detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.", "code": error_code},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         attempt = services.submit_attempt(request.user, attempt_id, auto=False)
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 

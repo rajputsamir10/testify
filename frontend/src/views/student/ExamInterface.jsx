@@ -37,11 +37,9 @@ function isMobileDevice() {
 
 function isKioskClient() {
   if (typeof window === 'undefined') return false
+  const ua = navigator?.userAgent || ''
   return Boolean(
-    sessionStorage.getItem('testify_kiosk_mode') === '1' ||
-    window.location.search.includes('kiosk=1') ||
-    window.location.search.includes('mode=kiosk') ||
-    (navigator.userAgent && navigator.userAgent.includes('TestifyOS'))
+    ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua)
   )
 }
 

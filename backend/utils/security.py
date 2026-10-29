@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
@@ -28,3 +29,35 @@ def verify_testify_os_signature(signature: str) -> bool:
             return True
 
     return False
+
+
+def validate_client_integrity(request) -> tuple[bool, str]:
+    """
+    Validates client claims against cryptographic hardware attestation.
+    - If a client claims to be Testify OS (via X-Testify-Client or User-Agent),
+      its cryptographic signature MUST be valid. Any forged/unauthenticated
+      attempt to claim Testify OS is blocked immediately.
+    - If EXAM_REQUIRE_SECURE_CLIENT is enabled, plain web browsers are rejected.
+    Returns (is_valid, error_code).
+    """
+    client = request.META.get("HTTP_X_TESTIFY_CLIENT", "")
+    ua = request.META.get("HTTP_USER_AGENT", "")
+    is_claiming_os = (client == "os-kiosk-v1") or ("TestifyOS" in ua)
+
+    # 1. Anti-Spoofing: If claiming Testify OS, verify cryptographic signature
+    if is_claiming_os:
+        os_sig = request.META.get("HTTP_X_TESTIFY_OS_SIGNATURE", "")
+        if not os_sig:
+            match = re.search(r"TestifySig/([a-f0-9]{64})", ua, re.IGNORECASE)
+            if match:
+                os_sig = match.group(1)
+
+        if not verify_testify_os_signature(os_sig):
+            return False, "INVALID_OS_SIGNATURE"
+
+    # 2. Strict Kiosk Policy: If system requires secure client, reject plain web browsers
+    if getattr(settings, "EXAM_REQUIRE_SECURE_CLIENT", False):
+        if client not in ("android-app-v1", "os-kiosk-v1"):
+            return False, "SECURE_CLIENT_REQUIRED"
+
+    return True, ""

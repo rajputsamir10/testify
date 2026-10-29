@@ -23,12 +23,8 @@ function AppShell({
   const isKiosk = useMemo(() => {
     if (isKioskProp !== undefined) return isKioskProp
     if (typeof window === 'undefined') return false
-    return Boolean(
-      sessionStorage.getItem('testify_kiosk_mode') === '1' ||
-      window.location.search.includes('kiosk=1') ||
-      window.location.search.includes('mode=kiosk') ||
-      navigator.userAgent.includes('TestifyOS')
-    )
+    const ua = navigator.userAgent || ''
+    return Boolean(ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua))
   }, [isKioskProp])
   const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)

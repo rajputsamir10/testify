@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(window.location.search.indexOf('kiosk=1')!==-1||window.location.search.indexOf('mode=kiosk')!==-1||navigator.userAgent.indexOf('TestifyOS')!==-1||sessionStorage.getItem('testify_kiosk_mode')==='1'){document.documentElement.classList.add('kiosk-mode');sessionStorage.setItem('testify_kiosk_mode','1');}}catch(e){}})();`,
+            __html: `(function(){try{var ua=navigator.userAgent||'';if(ua.indexOf('TestifyOS')!==-1&&/TestifySig\\/[a-f0-9]{64}/i.test(ua)){document.documentElement.classList.add('kiosk-mode');sessionStorage.setItem('testify_kiosk_mode','1');}else{sessionStorage.removeItem('testify_kiosk_mode');}}catch(e){}})();`,
           }}
         />
       </head>
