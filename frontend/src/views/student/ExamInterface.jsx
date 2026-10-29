@@ -17,6 +17,7 @@ import { getLanguageLabel } from '../../utils/codeTemplates'
 import ExamWatermark from '../../components/ExamWatermark'
 import { useAuth } from '../../context/AuthContext'
 import { checkDeviceIntegrity, startKioskMode, stopKioskMode, onKioskUnpinned } from '../../utils/securityNative'
+import TCSKioskInterface from './TCSKioskInterface'
 
 function isMobileDevice() {
   if (typeof navigator === 'undefined') return false
@@ -479,6 +480,34 @@ function ExamInterface() {
           <p className="text-xs text-slate-500">Redirecting to results...</p>
         </div>
       </div>
+    )
+  }
+
+  if (isKiosk) {
+    return (
+      <TCSKioskInterface
+        user={user}
+        attemptId={attemptId}
+        answerRows={answerRows}
+        currentIndex={currentIndex}
+        setCurrentIndex={setCurrentIndex}
+        optionsByQuestion={optionsByQuestion}
+        answers={answers}
+        updateAnswer={updateAnswer}
+        timer={timer}
+        violationCount={violationCount}
+        cameraStatus={cameraStatus}
+        previewStream={previewStream}
+        setPreviewVideoRef={setPreviewVideoRef}
+        isOffline={isOffline}
+        offlineSecondsLeft={offlineSecondsLeft}
+        runResultByAnswer={runResultByAnswer}
+        runningByAnswer={runningByAnswer}
+        onRunCode={onRunCode}
+        onSubmitExam={onSubmitExam}
+        isSubmittingExam={isSubmittingExam}
+        lockOverlayMessage={lockOverlayMessage}
+      />
     )
   }
 
