@@ -1,16 +1,18 @@
 #!ipxe
 # TESTIFY OS - Universal Network Boot Script (iPXE / Tiny PXE Server)
-# Automatically streams the Linux kernel and TESTIFY OS image into RAM
+# Automatically streams the Linux kernel and TESTIFY OS image into RAM over local network
 
 echo ========================================================
-echo   Booting TESTIFY OS (Network Mode)...
+echo   Booting TESTIFY OS (Network Boot Mode)...
 echo ========================================================
 
 # Automatically configure network via DHCP
 dhcp
 
-# Stream Linux kernel and RAM disk via high-speed HTTP
-# ${next-server} automatically resolves to the host Windows PC IP running Tiny PXE
-kernel http://${next-server}:80/files/vmlinuz-lts quiet loglevel=0 modules=loop,squashfs console=tty0
-initrd http://${next-server}:80/files/initramfs-lts
+# Stream Linux kernel, initial RAM disk, drivers, and overlay over HTTP
+# ${next-server} automatically resolves to the host computer IP running Tiny PXE / dnsmasq
+set base-url http://${next-server}:80/files
+
+kernel ${base-url}/vmlinuz-lts ip=dhcp modloop=${base-url}/modloop-lts apkovl=${base-url}/testify-os.apkovl.tar.gz modules=loop,squashfs quiet loglevel=0
+initrd ${base-url}/initramfs-lts
 boot
