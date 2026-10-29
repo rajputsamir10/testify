@@ -11,7 +11,16 @@ import useNetworkGuard from '../../hooks/useNetworkGuard'
 import { WifiOff } from 'lucide-react'
 import { studentAPI } from '../../api/studentAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
-import CodeEditor from '../../components/CodeEditor'
+import dynamic from 'next/dynamic'
+
+const CodeEditor = dynamic(() => import('../../components/CodeEditor'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-56 w-full items-center justify-center rounded-xl border border-slate-800 bg-slate-950 font-mono text-xs text-slate-400">
+      Loading secure code editor...
+    </div>
+  ),
+})
 import { getErrorMessage } from '../../utils/errors'
 import { getLanguageLabel } from '../../utils/codeTemplates'
 import ExamWatermark from '../../components/ExamWatermark'
@@ -321,8 +330,28 @@ function ExamInterface() {
       return
     }
 
+    // Populate pre-fetched options from API payload immediately (0 network requests)
+    const initialOptions = {}
+    const missingMcq = []
+    mcqQuestions.forEach((row) => {
+      if (Array.isArray(row.options) && row.options.length > 0) {
+        initialOptions[row.question] = row.options
+      } else {
+        missingMcq.push(row)
+      }
+    })
+
+    if (Object.keys(initialOptions).length > 0) {
+      setOptionsByQuestion((prev) => ({ ...prev, ...initialOptions }))
+    }
+
+    // Only fallback to individual requests if options were not prefetched
+    if (missingMcq.length === 0) {
+      return
+    }
+
     Promise.all(
-      mcqQuestions.map(async (row) => {
+      missingMcq.map(async (row) => {
         try {
           const { data } = await studentAPI.getQuestionOptions(row.question)
           return [row.question, Array.isArray(data) ? data : []]
@@ -331,7 +360,7 @@ function ExamInterface() {
         }
       }),
     ).then((entries) => {
-      setOptionsByQuestion(Object.fromEntries(entries))
+      setOptionsByQuestion((prev) => ({ ...prev, ...Object.fromEntries(entries) }))
     })
   }, [attemptId, answerRows])
 

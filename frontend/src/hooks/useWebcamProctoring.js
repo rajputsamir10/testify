@@ -95,7 +95,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       try {
         const detections = await faceapi.detectAllFaces(
           video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
         )
         if (!mountedRef.current) return
 

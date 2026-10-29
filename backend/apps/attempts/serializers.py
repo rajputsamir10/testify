@@ -112,6 +112,19 @@ class StudentAnswerSerializer(serializers.ModelSerializer):
     time_limit_seconds = serializers.IntegerField(source="question.time_limit_seconds", read_only=True)
     memory_limit_mb = serializers.IntegerField(source="question.memory_limit_mb", read_only=True)
     selected_option_text = serializers.CharField(source="selected_option.option_text", read_only=True, allow_null=True)
+    options = serializers.SerializerMethodField()
+
+    def get_options(self, obj):
+        if obj.question and obj.question.question_type == "mcq":
+            return [
+                {
+                    "id": str(opt.id),
+                    "option_text": opt.option_text,
+                    "order": opt.order,
+                }
+                for opt in obj.question.options.all()
+            ]
+        return []
 
     class Meta:
         model = Answer
@@ -130,6 +143,7 @@ class StudentAnswerSerializer(serializers.ModelSerializer):
             "coding_language",
             "time_limit_seconds",
             "memory_limit_mb",
+            "options",
             "selected_option",
             "selected_option_text",
             "text_answer",

@@ -14,9 +14,18 @@ import {
   WifiOff,
   Maximize2
 } from 'lucide-react'
-import CodeEditor from '../../components/CodeEditor'
+import dynamic from 'next/dynamic'
 import ExamWatermark from '../../components/ExamWatermark'
 import { getLanguageLabel } from '../../utils/codeTemplates'
+
+const CodeEditor = dynamic(() => import('../../components/CodeEditor'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-56 w-full items-center justify-center rounded-lg border border-slate-300 bg-slate-950 font-mono text-xs text-slate-400">
+      Loading code editor...
+    </div>
+  ),
+})
 
 /**
  * TCS iON CBT (Computer Based Test) Interface

@@ -243,7 +243,11 @@ def get_remaining_seconds(user, attempt_id):
 def get_attempt_answers(user, attempt_id):
     attempt = get_attempt_for_student(user, attempt_id)
 
-    answers = list(Answer.objects.filter(attempt=attempt).select_related("question", "selected_option"))
+    answers = list(
+        Answer.objects.filter(attempt=attempt)
+        .select_related("question", "selected_option")
+        .prefetch_related("question__options")
+    )
     # Deterministic shuffle seeded by attempt.id:
     # Each student gets a randomized question sequence to prevent side-by-side cheating,
     # while preserving order consistency across reloads within the same exam session.
