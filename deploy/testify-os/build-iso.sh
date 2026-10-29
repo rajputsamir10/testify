@@ -40,6 +40,41 @@ apk --root "${WORKDIR}/rootfs" --initdb add \
     musl-dev
 
 echo "==> [2/4] Hardening Kiosk Environment..."
+# Rebrand system identity from Alpine to TESTIFY OS
+cat << 'EOF' > "${WORKDIR}/rootfs/etc/os-release"
+NAME="TESTIFY OS"
+PRETTY_NAME="TESTIFY OS"
+ID=testify
+ID_LIKE=alpine
+VERSION="1.0"
+VERSION_ID="1.0"
+HOME_URL="https://testify.software"
+SUPPORT_URL="https://testify.software"
+BUG_REPORT_URL="https://testify.software"
+EOF
+
+echo "TESTIFY OS 1.0" > "${WORKDIR}/rootfs/etc/testify-release"
+echo "TESTIFY OS 1.0" > "${WORKDIR}/rootfs/etc/alpine-release"
+
+cat << 'EOF' > "${WORKDIR}/rootfs/etc/issue"
+
+============================================================
+                    Welcome to TESTIFY OS
+             Secure CBT Examination Environment
+============================================================
+
+EOF
+cp "${WORKDIR}/rootfs/etc/issue" "${WORKDIR}/rootfs/etc/issue.net"
+
+cat << 'EOF' > "${WORKDIR}/rootfs/etc/motd"
+
+============================================================
+                       TESTIFY OS
+             Secure CBT Examination System
+============================================================
+
+EOF
+
 # Configure autologin into locked kiosk session
 mkdir -p "${WORKDIR}/rootfs/etc/inittab.d"
 echo "tty1::respawn:/usr/bin/xinit /usr/local/bin/kiosk-session.sh -- -nocursor" >> "${WORKDIR}/rootfs/etc/inittab"
@@ -69,7 +104,7 @@ cat << 'EOF' > "${WORKDIR}/iso/boot/grub/grub.cfg"
 set default="0"
 set timeout=2
 
-menuentry "Testify OS (Secure Exam Kiosk - RAM Mode)" {
+menuentry "TESTIFY OS (Secure Examination System - RAM Mode)" {
     linux /boot/vmlinuz-lts quiet loglevel=0 modules=loop,squashfs console=tty0
     initrd /boot/initramfs-lts
 }

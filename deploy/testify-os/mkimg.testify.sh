@@ -1,7 +1,7 @@
 profile_testify() {
     profile_standard
-    title="Testify OS"
-    desc="Testify Examination Operating System"
+    title="TESTIFY OS"
+    desc="TESTIFY OS - Secure Examination System"
     image_ext="iso"
     arch="x86_64"
     output_format="iso"

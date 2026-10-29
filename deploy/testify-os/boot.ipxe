@@ -1,9 +1,9 @@
 #!ipxe
-# Testify OS - Universal Network Boot Script (iPXE / Tiny PXE Server)
-# Automatically streams the Linux kernel and Testify OS image into RAM
+# TESTIFY OS - Universal Network Boot Script (iPXE / Tiny PXE Server)
+# Automatically streams the Linux kernel and TESTIFY OS image into RAM
 
 echo ========================================================
-echo   Booting Testify Examination OS (Network Mode)...
+echo   Booting TESTIFY OS (Network Mode)...
 echo ========================================================
 
 # Automatically configure network via DHCP

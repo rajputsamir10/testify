@@ -37,11 +37,50 @@ rc_add mount-ro shutdown
 rc_add killprocs shutdown
 rc_add savecache shutdown
 
-# 2. Hostname & Timezone
+# 2. Hostname, Timezone & OS Rebranding (Replace all Alpine references with TESTIFY OS)
 mkdir -p "$tmp"/etc
-echo "$HOSTNAME" > "$tmp"/etc/hostname
+echo "testify-os" > "$tmp"/etc/hostname
 echo "Asia/Kolkata" > "$tmp"/etc/timezone
 echo 'export TZ="Asia/Kolkata"' >> "$tmp"/etc/profile
+
+cat > "$tmp"/etc/os-release << 'EOF'
+NAME="TESTIFY OS"
+PRETTY_NAME="TESTIFY OS"
+ID=testify
+ID_LIKE=alpine
+VERSION="1.0"
+VERSION_ID="1.0"
+HOME_URL="https://testify.software"
+SUPPORT_URL="https://testify.software"
+BUG_REPORT_URL="https://testify.software"
+EOF
+
+echo "TESTIFY OS 1.0" > "$tmp"/etc/testify-release
+echo "TESTIFY OS 1.0" > "$tmp"/etc/alpine-release
+
+cat > "$tmp"/etc/issue << 'EOF'
+
+============================================================
+                    Welcome to TESTIFY OS
+             Secure CBT Examination Environment
+============================================================
+
+EOF
+cp "$tmp"/etc/issue "$tmp"/etc/issue.net
+
+cat > "$tmp"/etc/motd << 'EOF'
+
+============================================================
+                       TESTIFY OS
+             Secure CBT Examination System
+============================================================
+
+EOF
+
+cat > "$tmp"/etc/hosts << 'EOF'
+127.0.0.1   localhost testify-os
+::1         localhost testify-os
+EOF
 
 # 3. Networking (Ethernet + USB Tethering + Wi-Fi auto-DHCP)
 mkdir -p "$tmp"/etc/network
@@ -257,7 +296,6 @@ cat > "$tmp"/etc/inittab << 'EOF'
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
 tty1::respawn:/bin/login -f student
-tty2::respawn:/sbin/getty 38400 tty2
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown
 EOF
@@ -266,6 +304,9 @@ EOF
 mkdir -p "$tmp"/home/student
 cat > "$tmp"/home/student/.profile << 'EOF'
 export TZ="Asia/Kolkata"
+echo "============================================================"
+echo "          Starting TESTIFY OS Examination Interface...       "
+echo "============================================================"
 if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
     exec startx
 fi
