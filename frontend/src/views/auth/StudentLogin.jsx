@@ -29,7 +29,7 @@ const schema = z.object({
   password: z.string().min(1, 'Please enter your password'),
 })
 
-function StudentLogin() {
+function StudentLogin({ initialKiosk = false }) {
   const router = useRouter()
   const { login } = useAuth()
   const [requires2FA, setRequires2FA] = useState(false)
@@ -38,6 +38,7 @@ function StudentLogin() {
   const [twoFactorToken, setTwoFactorToken] = useState('')
   const [verifying2FA, setVerifying2FA] = useState(false)
   const [isKiosk, setIsKiosk] = useState(() => {
+    if (initialKiosk) return true
     if (typeof window === 'undefined') return false
     return Boolean(
       sessionStorage.getItem('testify_kiosk_mode') === '1' ||
@@ -126,7 +127,7 @@ function StudentLogin() {
       <div className={`flex min-h-screen flex-col ${isKiosk ? 'items-center justify-center p-4' : 'lg:flex-row'}`}>
         {/* Left marketing panel: ONLY rendered on standard web */}
         {!isKiosk && (
-          <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:w-1/2 lg:p-16">
+          <section className="hide-in-kiosk relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:w-1/2 lg:p-16">
             <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
             <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
 
@@ -184,9 +185,9 @@ function StudentLogin() {
           </section>
         )}
 
-        <main className={`auth-panel flex flex-col items-center justify-center bg-[#8ACBD0] p-4 sm:p-8 ${isKiosk ? 'w-full max-w-lg min-h-0 py-8' : 'min-h-screen lg:w-1/2 lg:p-16'}`}>
+        <main className={`auth-panel flex flex-col items-center justify-center bg-[#8ACBD0] p-4 sm:p-8 ${isKiosk ? 'kiosk-center-panel w-full max-w-lg min-h-0 py-8' : 'min-h-screen lg:w-1/2 lg:p-16'}`}>
           {!isKiosk && (
-            <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
+            <div className="hide-in-kiosk mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
               <Link
                 href="/"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
@@ -204,7 +205,7 @@ function StudentLogin() {
           )}
 
           {isKiosk && (
-            <div className="mb-6 flex flex-col items-center justify-center text-center">
+            <div className="show-in-kiosk mb-6 flex flex-col items-center justify-center text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#170C79] text-white shadow-xl shadow-[#170C79]/30">
                 <GraduationCap className="h-9 w-9" />
               </div>

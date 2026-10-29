@@ -509,3 +509,24 @@ html.theme-dark .route-loader-overlay {
     animation: none;
   }
 }
+
+/* ==============================================================================
+ * Kiosk Zero-Fluctuation / No-FOUC Instant CSS Enforcement
+ * Applied immediately before first browser paint when in Testify OS Kiosk
+ * ============================================================================== */
+html.kiosk-mode .hide-in-kiosk {
+  display: none !important;
+}
+
+html.kiosk-mode .show-in-kiosk {
+  display: flex !important;
+}
+
+html.kiosk-mode .kiosk-center-panel {
+  width: 100% !important;
+  max-width: 32rem !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}

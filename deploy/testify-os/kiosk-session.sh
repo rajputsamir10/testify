@@ -20,7 +20,7 @@ xmodmap -e "keycode 134 = NoSymbol" # Super_R
 
 # Prioritize hardened native compiled launcher (R8/ProGuard style binary with XOR obfuscation)
 if [ -x /usr/local/bin/testify-launcher ]; then
-    exec /usr/local/bin/testify-launcher "1920" "1080" "https://testify.software/student"
+    exec /usr/local/bin/testify-launcher "1920" "1080" "https://testify.software/student-login?kiosk=1"
 fi
 
 # Launch Chromium in hardened kiosk mode pointing directly to Testify
@@ -44,4 +44,4 @@ exec chromium-browser \
     --overscroll-history-navigation=0 \
     --check-for-update-interval=31536000 \
     --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
-    --app="https://testify.software/student"
+    --app="https://testify.software/student-login?kiosk=1"
