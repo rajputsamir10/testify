@@ -37,4 +37,11 @@ export const examAPI = {
   submitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/submit/`),
   autoSubmitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/auto-submit/`),
   reportViolation: (attemptId) => api.post(`/student/attempts/${attemptId}/violation/`),
+
+  // Live Proctoring & Video Monitoring
+  getLiveExamMonitor: (examId) => api.get(`/student/exams/${examId}/live-monitor/`),
+  sendTeacherWarning: (attemptId, message) => api.post(`/student/attempts/${attemptId}/teacher-warning/`, { message }),
+  sendTeacherViolation: (attemptId, reason) => api.post(`/student/attempts/${attemptId}/teacher-violation/`, { reason }),
+  terminateExamAttempt: (attemptId, reason) => api.post(`/student/attempts/${attemptId}/teacher-terminate/`, { reason }),
+  sendTeacherWebRTCSignal: (attemptId, payload) => api.post(`/student/attempts/${attemptId}/webrtc-signal/`, { payload }),
 }

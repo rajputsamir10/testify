@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { examAPI } from '../../api/examAPI'
@@ -428,8 +429,20 @@ function CreateExam() {
                       {' '}| {exam.duration_minutes} mins
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="chip">{exam.is_published ? 'Published' : 'Draft'}</span>
+                    {exam.is_published && (
+                      <Link
+                        href={`/teacher/exams/${exam.id}/monitor`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      >
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                        </span>
+                        Live Monitor
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

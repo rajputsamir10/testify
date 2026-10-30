@@ -22,6 +22,12 @@ from apps.attempts.views import (
     SubmitAttemptView,
     UpdateAnswerView,
     ViolationView,
+    StudentHeartbeatView,
+    LiveExamMonitorView,
+    TeacherWarningView,
+    TeacherManualViolationView,
+    TeacherTerminateAttemptView,
+    WebRTCSignalingView,
 )
 
 urlpatterns = [
@@ -34,6 +40,7 @@ urlpatterns = [
     path("playground/summary/", PlaygroundSummaryView.as_view()),
     path("exams/available/", AvailableExamsView.as_view()),
     path("exams/<uuid:exam_id>/start/", StartExamView.as_view()),
+    path("exams/<uuid:exam_id>/live-monitor/", LiveExamMonitorView.as_view()),
     path("attempts/<uuid:attempt_id>/remaining-time/", RemainingTimeView.as_view()),
     path("attempts/<uuid:attempt_id>/answers/", AttemptAnswersView.as_view()),
     path("questions/<uuid:question_id>/options/", StudentQuestionOptionsView.as_view()),
@@ -42,6 +49,11 @@ urlpatterns = [
     path("attempts/<uuid:attempt_id>/submit/", SubmitAttemptView.as_view()),
     path("attempts/<uuid:attempt_id>/auto-submit/", AutoSubmitAttemptView.as_view()),
     path("attempts/<uuid:attempt_id>/violation/", ViolationView.as_view()),
+    path("attempts/<uuid:attempt_id>/heartbeat/", StudentHeartbeatView.as_view()),
+    path("attempts/<uuid:attempt_id>/teacher-warning/", TeacherWarningView.as_view()),
+    path("attempts/<uuid:attempt_id>/teacher-violation/", TeacherManualViolationView.as_view()),
+    path("attempts/<uuid:attempt_id>/teacher-terminate/", TeacherTerminateAttemptView.as_view()),
+    path("attempts/<uuid:attempt_id>/webrtc-signal/", WebRTCSignalingView.as_view()),
     path("results/", StudentResultsView.as_view()),
     path("results/<uuid:result_id>/", StudentResultDetailView.as_view()),
     path("results/<uuid:result_id>/review/", StudentResultReviewView.as_view()),

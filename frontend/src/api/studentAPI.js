@@ -17,4 +17,6 @@ export const studentAPI = {
   submitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/submit/`),
   autoSubmitAttempt: (attemptId) => api.post(`/student/attempts/${attemptId}/auto-submit/`),
   recordViolation: (attemptId, payload = {}) => api.post(`/student/attempts/${attemptId}/violation/`, payload),
+  sendHeartbeat: (attemptId, payload = {}) => api.post(`/student/attempts/${attemptId}/heartbeat/`, payload),
+  sendWebRTCSignal: (attemptId, payload = {}) => api.post(`/student/attempts/${attemptId}/webrtc-signal/`, { payload }),
 }

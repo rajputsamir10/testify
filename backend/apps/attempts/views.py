@@ -18,7 +18,7 @@ from apps.attempts.serializers import (
     StudentResultSerializer,
 )
 from apps.questions.serializers import MCQOptionSerializer
-from utils.permissions import IsStudent, SameOrganization
+from utils.permissions import IsStudent, SameOrganization, IsAdminOrTeacher
 from utils.pagination import StandardResultsSetPagination
 import re
 from utils.security import verify_testify_os_signature, validate_client_integrity
@@ -156,7 +156,82 @@ class ViolationView(APIView):
         attempt = services.get_attempt_for_student(request.user, attempt_id)
         self.check_object_permissions(request, attempt)
         reason = request.data.get("reason", "proctoring_violation")
-        result = services.record_violation(request.user, attempt_id, reason=reason, attempt=attempt)
+        image_snapshot = request.data.get("image_snapshot")
+        result = services.record_violation(
+            request.user,
+            attempt_id,
+            reason=reason,
+            attempt=attempt,
+            image_snapshot=image_snapshot,
+            issued_by="ai",
+        )
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class StudentHeartbeatView(APIView):
+    permission_classes = [IsStudent, SameOrganization]
+
+    def post(self, request, attempt_id):
+        frame_data = request.data.get("frame_data")
+        current_question_index = request.data.get("current_question_index", 1)
+        client_type = request.data.get("client_type")
+        result = services.record_student_heartbeat(
+            request.user,
+            attempt_id,
+            frame_data=frame_data,
+            current_question_index=current_question_index,
+            client_type=client_type,
+        )
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class LiveExamMonitorView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def get(self, request, exam_id):
+        data = services.get_live_exam_monitor_data(request.user, exam_id)
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class TeacherWarningView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, attempt_id):
+        message = request.data.get("message", "Please follow examination rules.")
+        result = services.teacher_issue_warning(request.user, attempt_id, message)
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class TeacherManualViolationView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, attempt_id):
+        reason = request.data.get("reason", "teacher_observed_violation")
+        image_snapshot = request.data.get("image_snapshot")
+        result = services.teacher_manual_violation(
+            request.user,
+            attempt_id,
+            reason=reason,
+            image_snapshot=image_snapshot,
+        )
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class TeacherTerminateAttemptView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, attempt_id):
+        reason = request.data.get("reason", "teacher_terminated_for_cheating")
+        result = services.teacher_terminate_attempt(request.user, attempt_id, reason=reason)
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class WebRTCSignalingView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, attempt_id):
+        payload = request.data.get("payload", {})
+        result = services.handle_webrtc_signaling(request.user, attempt_id, payload)
         return Response(result, status=status.HTTP_200_OK)
 
 

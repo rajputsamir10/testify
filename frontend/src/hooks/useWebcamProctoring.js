@@ -63,7 +63,7 @@ async function ensureObjectDetectorLoaded() {
   }
 }
 
-function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
+function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQuestion = 1) {
   const [cameraStatus, setCameraStatus] = useState('loading')
   const [violationCount, setViolationCount] = useState(0)
   const [previewStream, setPreviewStream] = useState(null)
@@ -71,22 +71,51 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
+  const heartbeatIntervalRef = useRef(null)
+  const peerConnectionRef = useRef(null)
+  const lastProcessedOfferRef = useRef('')
+
   const noFaceCountRef = useRef(0)
   const multiFaceCountRef = useRef(0)
   const phoneCountRef = useRef(0)
   const isDetectingRef = useRef(false)
+  const isHeartbeatSendingRef = useRef(false)
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
   const readyRef = useRef(false)
   const onAutoSubmitRef = useRef(onAutoSubmit)
+  const currentQuestionRef = useRef(currentQuestion)
 
   useEffect(() => { onAutoSubmitRef.current = onAutoSubmit }, [onAutoSubmit])
+  useEffect(() => { currentQuestionRef.current = currentQuestion }, [currentQuestion])
+
+  // Helper to extract clean JPEG data URL from video element
+  const captureFrame = (quality = 0.4, width = 320, height = 240) => {
+    const video = videoRef.current
+    if (!video || video.readyState < 2) return null
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(video, 0, 0, width, height)
+      return canvas.toDataURL('image/jpeg', quality)
+    } catch {
+      return null
+    }
+  }
 
   useEffect(() => {
     if (!active || !attemptId) return
     mountedRef.current = true
 
-    // ── Violation reporter ──────────────────────────────────────────────
+    // Detect if client is genuine Testify OS
+    const isTestifyOS = typeof window !== 'undefined' && (
+      (navigator?.userAgent && navigator.userAgent.includes('TestifyOS')) ||
+      Boolean(window.__TESTIFY_OS__)
+    )
+
+    // ── Violation reporter with HD Snapshot Evidence ────────────────────
     const postViolation = async (source = 'no_face') => {
       if (processingRef.current) return
       processingRef.current = true
@@ -100,7 +129,13 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
           reason = 'camera_offline'
         }
 
-        const { data } = await studentAPI.recordViolation(attemptId, { reason })
+        // Capture high-resolution photo evidence at this exact second
+        const evidenceSnapshot = captureFrame(0.65, 640, 480)
+
+        const { data } = await studentAPI.recordViolation(attemptId, {
+          reason,
+          image_snapshot: evidenceSnapshot,
+        })
         if (!mountedRef.current) return
         const count = Number(data?.violation_count || 0)
         setViolationCount(count)
@@ -127,7 +162,81 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       }
     }
 
-    // ── Detection tick (every 3s) ───────────────────────────────────────
+    // ── Live Heartbeat & Frame Streaming (every 2.5s) ───────────────────
+    const sendLiveHeartbeat = async () => {
+      if (isHeartbeatSendingRef.current || !readyRef.current || !mountedRef.current) return
+      isHeartbeatSendingRef.current = true
+      try {
+        const frameData = captureFrame(0.35, 320, 240)
+        const { data } = await studentAPI.sendHeartbeat(attemptId, {
+          frame_data: frameData,
+          current_question_index: currentQuestionRef.current,
+          client_type: isTestifyOS ? 'Testify OS Kiosk' : 'Web Browser',
+        })
+        if (!mountedRef.current) return
+
+        // 1. Teacher Warning Banner
+        if (data?.teacher_warning) {
+          toast.error(`⚠️ INVIGILATOR NOTICE: ${data.teacher_warning}`, {
+            autoClose: 14000,
+            closeOnClick: true,
+          })
+        }
+
+        // 2. Teacher Terminated Auto-Submit
+        if (data?.is_auto_submitted || data?.status === 'submitted') {
+          toast.error('Exam terminated by invigilator or automated security policy.', {
+            autoClose: false,
+            closeOnClick: false,
+          })
+          onAutoSubmitRef.current?.('teacher_terminated')
+          return
+        }
+
+        // 3. WebRTC Peer Connection (Live streaming to Teacher)
+        const signaling = data?.webrtc_signaling || {}
+        if (signaling.teacher_offer && signaling.teacher_offer !== lastProcessedOfferRef.current) {
+          lastProcessedOfferRef.current = signaling.teacher_offer
+          try {
+            if (peerConnectionRef.current) {
+              peerConnectionRef.current.close()
+            }
+            const pc = new RTCPeerConnection({
+              iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+            })
+            peerConnectionRef.current = pc
+
+            if (streamRef.current) {
+              streamRef.current.getTracks().forEach((track) => pc.addTrack(track, streamRef.current))
+            }
+
+            pc.onicecandidate = (event) => {
+              if (event.candidate) {
+                void studentAPI.sendWebRTCSignal(attemptId, {
+                  student_ice: event.candidate,
+                }).catch(() => {})
+              }
+            }
+
+            await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(signaling.teacher_offer)))
+            const answer = await pc.createAnswer()
+            await pc.setLocalDescription(answer)
+
+            await studentAPI.sendWebRTCSignal(attemptId, {
+              student_answer: JSON.stringify(answer),
+            })
+          } catch (webrtcErr) {
+            console.warn('[Proctoring] WebRTC answer error:', webrtcErr)
+          }
+        }
+      } catch (err) {
+        // Silent catch for transient network blips
+      } finally {
+        isHeartbeatSendingRef.current = false
+      }
+    }
+
+    // ── Continuous AI Detection tick (every 3s) ─────────────────────────
     const runDetection = async () => {
       if (isDetectingRef.current || !readyRef.current) return
       const video = videoRef.current
@@ -190,19 +299,17 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
     // ── Camera + model init ─────────────────────────────────────────────
     const initialize = async () => {
-      // Wait longer on re-entry — browser needs time to fully release
-      // the previous camera track before the hardware can be re-acquired.
       await new Promise((r) => setTimeout(r, 1200))
       if (!mountedRef.current) return
 
       try {
-        // Front-facing camera (selfie cam on mobile)
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'user' },
             width: { ideal: 640 },
             height: { ideal: 480 },
-          }
+          },
+          audio: true, // Audio enabled for WebRTC listen-in
         })
         if (!mountedRef.current) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
@@ -212,7 +319,6 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         video.muted = true
         video.playsInline = true
         video.srcObject = stream
-        // 320x240 at low opacity — keeps the video rendered for ML detection
         video.width = 320
         video.height = 240
         Object.assign(video.style, {
@@ -231,15 +337,12 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         await video.play().catch(() => {})
         if (!mountedRef.current) return
 
-        // Extra frame settle — ensures the camera hardware has produced
-        // real pixel data (not a black frame) before we show the preview.
         await new Promise((r) => setTimeout(r, 300))
         if (!mountedRef.current) return
 
         setCameraStatus('active')
         setPreviewStream(stream)
 
-        // Load models from self-hosted /models/ (no CDN dependency)
         const [faceReady, objReady] = await Promise.all([
           ensureFaceModelLoaded(),
           ensureObjectDetectorLoaded()
@@ -249,12 +352,15 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         if (!faceReady && !objReady) {
           console.warn('[Proctoring] Models failed to load. Camera on, ML checks disabled.')
           toast.warning('Proctoring models unavailable. Camera is on but AI checks are disabled.', { autoClose: 8000 })
-          return
         }
 
         readyRef.current = true
-        // Run detection every 3 seconds (2 misses = ~6s before warning)
+
+        // 1. Detection tick (every 3 seconds)
         intervalRef.current = window.setInterval(() => void runDetection(), 3000)
+
+        // 2. Heartbeat & live streaming frame upload (every 2.5 seconds)
+        heartbeatIntervalRef.current = window.setInterval(() => void sendLiveHeartbeat(), 2500)
 
       } catch (err) {
         if (!mountedRef.current) return
@@ -274,13 +380,18 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       mountedRef.current = false
       readyRef.current = false
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
-      if (streamRef.current) { try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch { /**/ } streamRef.current = null }
+      if (heartbeatIntervalRef.current) { window.clearInterval(heartbeatIntervalRef.current); heartbeatIntervalRef.current = null }
+      if (peerConnectionRef.current) {
+        try { peerConnectionRef.current.close() } catch {}
+        peerConnectionRef.current = null
+      }
+      if (streamRef.current) { try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch {} streamRef.current = null }
       setPreviewStream(null)
       if (videoRef.current) {
         try {
           if (videoRef.current.parentNode) videoRef.current.parentNode.removeChild(videoRef.current)
           videoRef.current.srcObject = null
-        } catch { /**/ }
+        } catch {}
         videoRef.current = null
       }
     }

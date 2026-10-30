@@ -26,6 +26,11 @@ class Attempt(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="in_progress")
     proctoring_secret = models.UUIDField(default=uuid.uuid4, editable=False)
     last_heartbeat_at = models.DateTimeField(null=True, blank=True)
+    teacher_warning = models.TextField(blank=True, default="")
+    latest_frame = models.TextField(blank=True, default="")
+    current_question_index = models.IntegerField(default=1)
+    client_type = models.CharField(max_length=50, blank=True, default="web")
+    webrtc_signaling = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [

@@ -147,7 +147,7 @@ function ExamInterface() {
   const timer = useExamTimer(attemptId, Boolean(attemptId), handleTimerAutoSubmit)
   const proctoringActive = Boolean(attemptId) && !redirectScheduled && !isSubmittingExam
   const { violations, isLocked } = useAntiCheat(attemptId, handleViolationAutoSubmit, proctoringActive)
-  const { cameraStatus, violationCount: cameraViolations, previewStream } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive)
+  const { cameraStatus, violationCount: cameraViolations, previewStream } = useWebcamProctoring(attemptId, handleViolationAutoSubmit, proctoringActive, currentIndex + 1)
   const { isOffline, offlineSecondsLeft, networkViolations } = useNetworkGuard(attemptId, handleViolationAutoSubmit, proctoringActive)
   // Use a ref callback so srcObject is attached the instant the DOM node mounts,
   // avoiding the race where useEffect runs before the <video> element exists.

@@ -110,9 +110,23 @@ function TeacherDashboard() {
                 <div key={exam.id} className="rounded-xl border border-slate-200 p-3 transition-all hover:border-[#170C79]/35 hover:bg-white/80">
                   <p className="font-semibold text-slate-800">{exam.title}</p>
                   <p className="text-xs text-slate-500">{exam.department_name || 'Department'}</p>
-                  <div className="mt-2 flex gap-2">
-                    <span className="chip">{exam.is_published ? 'Published' : 'Draft'}</span>
-                    <span className="chip">{exam.duration_minutes} mins</span>
+                  <div className="mt-2 flex items-center justify-between">
+                    <div className="flex gap-2">
+                      <span className="chip">{exam.is_published ? 'Published' : 'Draft'}</span>
+                      <span className="chip">{exam.duration_minutes} mins</span>
+                    </div>
+                    {exam.is_published && (
+                      <Link
+                        href={`/teacher/exams/${exam.id}/monitor`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
+                      >
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                        </span>
+                        Live Monitor
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}

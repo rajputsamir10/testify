@@ -1,11 +1,12 @@
 "use client"
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import { getErrorMessage } from '../../utils/errors'
-import { BookOpenCheck, Trash2, Calendar, Clock, Building2 } from 'lucide-react'
+import { BookOpenCheck, Trash2, Calendar, Clock, Building2, Video } from 'lucide-react'
 
 function ManageExams() {
   const [exams, setExams] = useState([])
@@ -119,13 +120,29 @@ function ManageExams() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button
-                        onClick={() => onDelete(exam.id)}
-                        className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-                        title="Delete Exam"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        {exam.is_published && (
+                          <Link
+                            href={`/admin/exams/${exam.id}/monitor`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
+                            title="Live Video Monitor"
+                          >
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                            </span>
+                            <Video className="h-3.5 w-3.5" />
+                            Live Monitor
+                          </Link>
+                        )}
+                        <button
+                          onClick={() => onDelete(exam.id)}
+                          className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                          title="Delete Exam"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

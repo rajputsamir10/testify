@@ -553,7 +553,7 @@ def auto_submit_attempt(user, attempt_id, reason="timer_expiry"):
     return submit_attempt(user, attempt_id, auto=True, reason=reason)
 
 
-def record_violation(user, attempt_id, reason="proctoring_violation", attempt=None):
+def record_violation(user, attempt_id, reason="proctoring_violation", attempt=None, image_snapshot=None, issued_by="ai"):
     _require_student(user)
     target_attempt = attempt or get_attempt_for_student(user, attempt_id)
 
@@ -571,14 +571,17 @@ def record_violation(user, attempt_id, reason="proctoring_violation", attempt=No
         "reason": str(reason or "proctoring_violation"),
         "timestamp": timezone.now().isoformat(),
         "violation_number": target_attempt.violation_count,
+        "image_snapshot": str(image_snapshot or ""),
+        "issued_by": str(issued_by or "ai"),
     })
     target_attempt.violation_log = current_log
     target_attempt.save(update_fields=["violation_count", "violation_log"])
     logger.warning(
-        "Violation recorded: attempt=%s count=%s reason=%s",
+        "Violation recorded: attempt=%s count=%s reason=%s issued_by=%s",
         target_attempt.id,
         target_attempt.violation_count,
         reason,
+        issued_by,
     )
 
     auto_submitted = False
@@ -591,6 +594,187 @@ def record_violation(user, attempt_id, reason="proctoring_violation", attempt=No
         "auto_submitted": auto_submitted,
         "violation_log": target_attempt.violation_log,
     }
+
+
+def record_student_heartbeat(user, attempt_id, frame_data=None, current_question_index=1, client_type=None):
+    _require_student(user)
+    attempt = get_attempt_for_student(user, attempt_id)
+    attempt.last_heartbeat_at = timezone.now()
+    
+    update_fields = ["last_heartbeat_at"]
+    if frame_data:
+        attempt.latest_frame = frame_data
+        update_fields.append("latest_frame")
+    if current_question_index is not None:
+        try:
+            attempt.current_question_index = int(current_question_index)
+            update_fields.append("current_question_index")
+        except (ValueError, TypeError):
+            pass
+    if client_type:
+        attempt.client_type = str(client_type)[:50]
+        update_fields.append("client_type")
+        
+    warning_to_return = getattr(attempt, "teacher_warning", "") or ""
+    if warning_to_return:
+        attempt.teacher_warning = ""
+        update_fields.append("teacher_warning")
+
+    attempt.save(update_fields=update_fields)
+
+    return {
+        "status": attempt.status,
+        "is_auto_submitted": attempt.is_auto_submitted,
+        "violation_count": attempt.violation_count,
+        "teacher_warning": warning_to_return,
+        "webrtc_signaling": getattr(attempt, "webrtc_signaling", {}) or {},
+    }
+
+
+def get_live_exam_monitor_data(user, exam_id):
+    from apps.exams.models import Exam
+    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
+        raise PermissionDenied("Only teachers or administrators can access the live exam monitor.")
+
+    exam = Exam.objects.filter(id=exam_id, organization_id=user.organization_id).first()
+    if not exam:
+        raise NotFound("Exam not found or you do not have permission to view it.")
+
+    total_questions = exam.questions.count()
+    attempts = (
+        Attempt.objects.filter(exam=exam)
+        .select_related("student", "student__department")
+        .order_by("-started_at")
+    )
+
+    now = timezone.now()
+    students_data = []
+
+    for att in attempts:
+        is_online = bool(
+            att.last_heartbeat_at
+            and (now - att.last_heartbeat_at).total_seconds() < 20
+            and att.status == "in_progress"
+        )
+        
+        dept_name = getattr(att.student.department, "name", "") if getattr(att.student, "department", None) else ""
+        profile_photo_url = None
+        try:
+            if att.student.profile_photo:
+                profile_photo_url = att.student.profile_photo.url
+        except Exception:
+            profile_photo_url = None
+
+        students_data.append({
+            "attempt_id": str(att.id),
+            "student_id": str(att.student.id),
+            "name": att.student.full_name,
+            "email": att.student.email,
+            "roll_number": getattr(att.student, "roll_number", "") or "",
+            "department": dept_name,
+            "profile_photo": profile_photo_url,
+            "status": att.status,
+            "started_at": att.started_at.isoformat() if att.started_at else None,
+            "submitted_at": att.submitted_at.isoformat() if att.submitted_at else None,
+            "is_auto_submitted": att.is_auto_submitted,
+            "violation_count": att.violation_count,
+            "violation_log": getattr(att, "violation_log", []) or [],
+            "last_heartbeat_at": att.last_heartbeat_at.isoformat() if att.last_heartbeat_at else None,
+            "is_online": is_online,
+            "latest_frame": getattr(att, "latest_frame", "") or "",
+            "current_question_index": getattr(att, "current_question_index", 1) or 1,
+            "client_type": getattr(att, "client_type", "web") or "web",
+            "webrtc_signaling": getattr(att, "webrtc_signaling", {}) or {},
+        })
+
+    return {
+        "exam": {
+            "id": str(exam.id),
+            "title": exam.title,
+            "duration_minutes": exam.duration_minutes,
+            "total_questions": total_questions,
+            "total_attempts": attempts.count(),
+            "in_progress_count": sum(1 for s in students_data if s["status"] == "in_progress"),
+            "submitted_count": sum(1 for s in students_data if s["status"] == "submitted"),
+            "auto_submitted_count": sum(1 for s in students_data if s["is_auto_submitted"]),
+        },
+        "students": students_data,
+    }
+
+
+def teacher_issue_warning(user, attempt_id, message):
+    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
+        raise PermissionDenied("Only teachers or administrators can issue warnings.")
+
+    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    if not attempt:
+        raise NotFound("Attempt not found.")
+
+    attempt.teacher_warning = str(message)
+    current_log = list(getattr(attempt, "violation_log", []) or [])
+    current_log.append({
+        "reason": f"Teacher Warning: {message}",
+        "timestamp": timezone.now().isoformat(),
+        "violation_number": attempt.violation_count,
+        "issued_by": "teacher",
+    })
+    attempt.violation_log = current_log
+    attempt.save(update_fields=["teacher_warning", "violation_log"])
+    return {"success": True, "message": "Warning dispatched to student."}
+
+
+def teacher_manual_violation(user, attempt_id, reason="teacher_strike", image_snapshot=None):
+    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
+        raise PermissionDenied("Only teachers or administrators can issue violations.")
+
+    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    if not attempt:
+        raise NotFound("Attempt not found.")
+
+    return record_violation(
+        attempt.student,
+        attempt.id,
+        reason=reason,
+        attempt=attempt,
+        image_snapshot=image_snapshot,
+        issued_by="teacher",
+    )
+
+
+def teacher_terminate_attempt(user, attempt_id, reason="teacher_terminated"):
+    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
+        raise PermissionDenied("Only teachers or administrators can terminate attempts.")
+
+    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    if not attempt:
+        raise NotFound("Attempt not found.")
+
+    auto_submit_attempt(attempt.student, attempt.id, reason=reason)
+    return {"success": True, "message": "Exam terminated and auto-submitted."}
+
+
+def handle_webrtc_signaling(user, attempt_id, payload):
+    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    if not attempt:
+        raise NotFound("Attempt not found.")
+
+    current_sig = dict(getattr(attempt, "webrtc_signaling", {}) or {})
+    # Update signaling payload (e.g. sdp_offer, sdp_answer, ice_candidates)
+    if isinstance(payload, dict):
+        for k, v in payload.items():
+            if k == "ice_candidates":
+                cands = list(current_sig.get("ice_candidates", []))
+                if isinstance(v, list):
+                    cands.extend(v)
+                else:
+                    cands.append(v)
+                current_sig["ice_candidates"] = cands
+            else:
+                current_sig[k] = v
+        attempt.webrtc_signaling = current_sig
+        attempt.save(update_fields=["webrtc_signaling"])
+
+    return {"success": True, "webrtc_signaling": attempt.webrtc_signaling}
 
 
 def list_results(user):
