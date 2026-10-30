@@ -7,30 +7,59 @@ import { studentAPI } from '../api/studentAPI'
 // This avoids all CDN dependencies and network failures at exam time.
 const MODEL_URL = '/models'
 
-let modelLoaded = false
-let modelLoading = false
-let modelLoadCallbacks = []
+let faceModelLoaded = false
+let faceModelLoading = false
+let faceModelCallbacks = []
 
-async function ensureModelLoaded() {
-  if (modelLoaded) return true
-  if (modelLoading) {
-    // Wait for the in-progress load
-    return new Promise((resolve) => modelLoadCallbacks.push(resolve))
+let objectDetector = null
+let objectDetectorLoading = false
+let objectDetectorCallbacks = []
+
+async function ensureFaceModelLoaded() {
+  if (faceModelLoaded) return true
+  if (faceModelLoading) {
+    return new Promise((resolve) => faceModelCallbacks.push(resolve))
   }
-  modelLoading = true
+  faceModelLoading = true
   try {
     await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
-    modelLoaded = true
-    modelLoadCallbacks.forEach((cb) => cb(true))
-    modelLoadCallbacks = []
+    faceModelLoaded = true
+    faceModelCallbacks.forEach((cb) => cb(true))
+    faceModelCallbacks = []
     console.log('[Proctoring] TinyFaceDetector model loaded from /models/')
     return true
   } catch (e) {
-    console.error('[Proctoring] Model load error:', e)
-    modelLoadCallbacks.forEach((cb) => cb(false))
-    modelLoadCallbacks = []
-    modelLoading = false
+    console.error('[Proctoring] Face model load error:', e)
+    faceModelCallbacks.forEach((cb) => cb(false))
+    faceModelCallbacks = []
+    faceModelLoading = false
     return false
+  }
+}
+
+async function ensureObjectDetectorLoaded() {
+  if (objectDetector) return objectDetector
+  if (objectDetectorLoading) {
+    return new Promise((resolve) => objectDetectorCallbacks.push(resolve))
+  }
+  objectDetectorLoading = true
+  try {
+    await import('@tensorflow/tfjs')
+    const cocoSsd = await import('@tensorflow-models/coco-ssd')
+    objectDetector = await cocoSsd.load({
+      base: 'lite_mobilenet_v2',
+      modelUrl: '/models/coco-ssd/model.json',
+    })
+    console.log('[Proctoring] COCO-SSD Object Detector loaded locally from /models/coco-ssd/')
+    objectDetectorCallbacks.forEach((cb) => cb(objectDetector))
+    objectDetectorCallbacks = []
+    return objectDetector
+  } catch (e) {
+    console.error('[Proctoring] COCO-SSD Object Detector load error:', e)
+    objectDetectorCallbacks.forEach((cb) => cb(null))
+    objectDetectorCallbacks = []
+    objectDetectorLoading = false
+    return null
   }
 }
 
@@ -44,6 +73,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
   const intervalRef = useRef(null)
   const noFaceCountRef = useRef(0)
   const multiFaceCountRef = useRef(0)
+  const phoneCountRef = useRef(0)
   const isDetectingRef = useRef(false)
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
@@ -61,17 +91,29 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
       if (processingRef.current) return
       processingRef.current = true
       try {
-        const reason = source === 'multiple_faces' ? 'multiple_faces_detected' : (source === 'camera_offline' ? 'camera_offline' : 'face_not_visible')
+        let reason = 'face_not_visible'
+        if (source === 'multiple_faces') {
+          reason = 'multiple_faces_detected'
+        } else if (source === 'cell_phone') {
+          reason = 'cell_phone_detected'
+        } else if (source === 'camera_offline') {
+          reason = 'camera_offline'
+        }
+
         const { data } = await studentAPI.recordViolation(attemptId, { reason })
         if (!mountedRef.current) return
         const count = Number(data?.violation_count || 0)
         setViolationCount(count)
+
         if (data?.auto_submitted) {
           toast.error(`Exam auto-submitted after ${count} proctoring violations.`, { autoClose: false, closeOnClick: false })
           onAutoSubmitRef.current?.('camera_violation')
           return
         }
-        if (source === 'no_face') {
+
+        if (source === 'cell_phone') {
+          toast.warning(`⚠️ Unauthorized mobile phone detected! Remove all secondary electronic devices. Violations: ${count}/2.`, { autoClose: 6000 })
+        } else if (source === 'no_face') {
           toast.warning(`⚠️ Face not detected! Stay in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
         } else if (source === 'multiple_faces') {
           toast.warning(`⚠️ Multiple faces detected! Only the candidate may be in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
@@ -93,12 +135,32 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
 
       isDetectingRef.current = true
       try {
-        const detections = await faceapi.detectAllFaces(
-          video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
-        )
+        const [detections, objectPredictions] = await Promise.all([
+          faceapi.detectAllFaces(
+            video,
+            new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
+          ).catch(() => []),
+          objectDetector ? objectDetector.detect(video, 10, 0.40).catch(() => []) : Promise.resolve([])
+        ])
         if (!mountedRef.current) return
 
+        // 1. Mobile Phone Detection Check
+        const phone = Array.isArray(objectPredictions)
+          ? objectPredictions.find((p) => p.class === 'cell phone' && p.score >= 0.45)
+          : null
+
+        if (phone) {
+          phoneCountRef.current += 1
+          console.warn(`[Proctoring] Mobile phone detected! Score: ${phone.score}. Count: ${phoneCountRef.current}/2`)
+          if (phoneCountRef.current >= 2) {
+            phoneCountRef.current = 0
+            void postViolation('cell_phone')
+          }
+        } else {
+          phoneCountRef.current = 0
+        }
+
+        // 2. Face Count Check
         if (!detections || detections.length === 0) {
           multiFaceCountRef.current = 0
           noFaceCountRef.current += 1
@@ -177,19 +239,21 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true) {
         setCameraStatus('active')
         setPreviewStream(stream)
 
-        // Load model from self-hosted /models/ (no CDN dependency)
-        const modelReady = await ensureModelLoaded()
+        // Load models from self-hosted /models/ (no CDN dependency)
+        const [faceReady, objReady] = await Promise.all([
+          ensureFaceModelLoaded(),
+          ensureObjectDetectorLoaded()
+        ])
         if (!mountedRef.current) return
 
-        if (!modelReady) {
-          // Camera is on but face detection unavailable — don't block the exam
-          console.warn('[Proctoring] Model failed to load. Camera on, face detection disabled.')
-          toast.warning('Face detection model unavailable. Camera is on but face checks are disabled.', { autoClose: 8000 })
+        if (!faceReady && !objReady) {
+          console.warn('[Proctoring] Models failed to load. Camera on, ML checks disabled.')
+          toast.warning('Proctoring models unavailable. Camera is on but AI checks are disabled.', { autoClose: 8000 })
           return
         }
 
         readyRef.current = true
-        // Run detection every 3 seconds (2 misses = ~6s out of frame before warning)
+        // Run detection every 3 seconds (2 misses = ~6s before warning)
         intervalRef.current = window.setInterval(() => void runDetection(), 3000)
 
       } catch (err) {
