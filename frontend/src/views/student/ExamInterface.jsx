@@ -25,7 +25,7 @@ import { getErrorMessage } from '../../utils/errors'
 import { getLanguageLabel } from '../../utils/codeTemplates'
 import ExamWatermark from '../../components/ExamWatermark'
 import { useAuth } from '../../context/AuthContext'
-import { checkDeviceIntegrity, startKioskMode, stopKioskMode, onKioskUnpinned } from '../../utils/securityNative'
+import { checkDeviceIntegrity, startKioskMode, stopKioskMode, onKioskUnpinned, onMultiWindowViolation, setScreenSecure } from '../../utils/securityNative'
 import TCSKioskInterface from './TCSKioskInterface'
 
 function isMobileDevice() {
@@ -255,6 +255,7 @@ function ExamInterface() {
   useEffect(() => {
     if (!loading && attemptId && !securityBlockReason && !redirectScheduled) {
       void startKioskMode()
+      void setScreenSecure(true)
 
       const unsubscribe = onKioskUnpinned(() => {
         toast.error('⚠️ Kiosk mode unpinned! Exam auto-submitted due to security violation.', {
@@ -265,9 +266,20 @@ function ExamInterface() {
         void studentAPI.recordViolation(attemptId, { reason: 'kiosk_unpinned_escape' })
       })
 
+      const unsubMulti = onMultiWindowViolation(() => {
+        toast.error('⚠️ Split-screen or picture-in-picture detected! Exam auto-submitted.', {
+          autoClose: false,
+          closeOnClick: false,
+        })
+        handleViolationAutoSubmit('multi_window_split_screen')
+        void studentAPI.recordViolation(attemptId, { reason: 'multi_window_split_screen' })
+      })
+
       return () => {
         unsubscribe()
+        unsubMulti()
         void stopKioskMode()
+        void setScreenSecure(false)
       }
     }
   }, [loading, attemptId, securityBlockReason, redirectScheduled, handleViolationAutoSubmit])

@@ -75,3 +75,42 @@ export function onKioskUnpinned(callback) {
 
   return () => cleanup()
 }
+
+/**
+ * Listens for multi-window / split-screen attempts on Android.
+ * Returns an unsubscribe cleanup function.
+ */
+export function onMultiWindowViolation(callback) {
+  if (!Capacitor.isNativePlatform()) {
+    return () => {}
+  }
+
+  let cleanup = () => {}
+  NativeSecurity.addListener('multiWindowDetected', (data) => {
+    callback(data)
+  }).then((handle) => {
+    cleanup = () => handle.remove()
+  }).catch((err) => {
+    console.warn('[NativeSecurity] Failed to attach multiWindowDetected listener:', err)
+  })
+
+  return () => cleanup()
+}
+
+/**
+ * Toggles Android hardware screen security (FLAG_SECURE + FLAG_KEEP_SCREEN_ON).
+ * Blocks screenshots, screen recorders, HDMI/Miracast mirroring, and recents card snapshots.
+ */
+export async function setScreenSecure(enable = true) {
+  if (!Capacitor.isNativePlatform()) {
+    return false
+  }
+
+  try {
+    await NativeSecurity.setScreenSecure({ enable })
+    return true
+  } catch (error) {
+    console.warn('[NativeSecurity] setScreenSecure error:', error)
+    return false
+  }
+}
