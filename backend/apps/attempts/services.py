@@ -566,13 +566,18 @@ def record_violation(user, attempt_id, reason="proctoring_violation", attempt=No
 
     target_attempt.violation_count += 1
 
+    sanitized_snapshot = ""
+    if image_snapshot and isinstance(image_snapshot, str):
+        if len(image_snapshot) <= 1500000 and image_snapshot.startswith("data:image/"):
+            sanitized_snapshot = image_snapshot
+
     current_log = list(getattr(target_attempt, "violation_log", []) or [])
     current_log.append({
-        "reason": str(reason or "proctoring_violation"),
+        "reason": str(reason or "proctoring_violation")[:200],
         "timestamp": timezone.now().isoformat(),
         "violation_number": target_attempt.violation_count,
-        "image_snapshot": str(image_snapshot or ""),
-        "issued_by": str(issued_by or "ai"),
+        "image_snapshot": sanitized_snapshot,
+        "issued_by": str(issued_by or "ai")[:20],
     })
     target_attempt.violation_log = current_log
     target_attempt.save(update_fields=["violation_count", "violation_log"])
@@ -602,12 +607,13 @@ def record_student_heartbeat(user, attempt_id, frame_data=None, current_question
     attempt.last_heartbeat_at = timezone.now()
     
     update_fields = ["last_heartbeat_at"]
-    if frame_data:
-        attempt.latest_frame = frame_data
-        update_fields.append("latest_frame")
+    if frame_data and isinstance(frame_data, str):
+        if len(frame_data) <= 500000 and frame_data.startswith("data:image/"):
+            attempt.latest_frame = frame_data
+            update_fields.append("latest_frame")
     if current_question_index is not None:
         try:
-            attempt.current_question_index = int(current_question_index)
+            attempt.current_question_index = max(1, min(int(current_question_index), 10000))
             update_fields.append("current_question_index")
         except (ValueError, TypeError):
             pass
@@ -631,12 +637,38 @@ def record_student_heartbeat(user, attempt_id, frame_data=None, current_question
     }
 
 
+def _get_attempt_for_staff(user, attempt_id):
+    user_role = getattr(user, "role", "")
+    if user_role not in ("teacher", "admin", "god"):
+        raise PermissionDenied("Only teachers or administrators can perform this action.")
+
+    if user_role == "god" or getattr(user, "is_superuser", False):
+        attempt = Attempt.objects.select_related("student", "exam").filter(id=attempt_id).first()
+    else:
+        qs = Attempt.objects.select_related("student", "exam").filter(id=attempt_id, organization_id=user.organization_id)
+        if user_role == "teacher" and getattr(user, "department_id", None):
+            qs = qs.filter(exam__department_id=user.department_id)
+        attempt = qs.first()
+
+    if not attempt:
+        raise NotFound("Attempt not found or you do not have permission to access it.")
+    return attempt
+
+
 def get_live_exam_monitor_data(user, exam_id):
     from apps.exams.models import Exam
-    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
+    user_role = getattr(user, "role", "")
+    if user_role not in ("teacher", "admin", "god"):
         raise PermissionDenied("Only teachers or administrators can access the live exam monitor.")
 
-    exam = Exam.objects.filter(id=exam_id, organization_id=user.organization_id).first()
+    if user_role == "god" or getattr(user, "is_superuser", False):
+        exam = Exam.objects.filter(id=exam_id).first()
+    else:
+        qs = Exam.objects.filter(id=exam_id, organization_id=user.organization_id)
+        if user_role == "teacher" and getattr(user, "department_id", None):
+            qs = qs.filter(department_id=user.department_id)
+        exam = qs.first()
+
     if not exam:
         raise NotFound("Exam not found or you do not have permission to view it.")
 
@@ -703,17 +735,13 @@ def get_live_exam_monitor_data(user, exam_id):
 
 
 def teacher_issue_warning(user, attempt_id, message):
-    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
-        raise PermissionDenied("Only teachers or administrators can issue warnings.")
+    attempt = _get_attempt_for_staff(user, attempt_id)
+    clean_message = str(message or "Please follow examination rules.").strip()[:500]
 
-    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
-    if not attempt:
-        raise NotFound("Attempt not found.")
-
-    attempt.teacher_warning = str(message)
+    attempt.teacher_warning = clean_message
     current_log = list(getattr(attempt, "violation_log", []) or [])
     current_log.append({
-        "reason": f"Teacher Warning: {message}",
+        "reason": f"Teacher Warning: {clean_message}",
         "timestamp": timezone.now().isoformat(),
         "violation_number": attempt.violation_count,
         "issued_by": "teacher",
@@ -724,17 +752,12 @@ def teacher_issue_warning(user, attempt_id, message):
 
 
 def teacher_manual_violation(user, attempt_id, reason="teacher_strike", image_snapshot=None):
-    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
-        raise PermissionDenied("Only teachers or administrators can issue violations.")
-
-    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
-    if not attempt:
-        raise NotFound("Attempt not found.")
+    attempt = _get_attempt_for_staff(user, attempt_id)
 
     return record_violation(
         attempt.student,
         attempt.id,
-        reason=reason,
+        reason=str(reason or "teacher_strike")[:200],
         attempt=attempt,
         image_snapshot=image_snapshot,
         issued_by="teacher",
@@ -742,21 +765,34 @@ def teacher_manual_violation(user, attempt_id, reason="teacher_strike", image_sn
 
 
 def teacher_terminate_attempt(user, attempt_id, reason="teacher_terminated"):
-    if getattr(user, "role", "") not in ("teacher", "admin", "god"):
-        raise PermissionDenied("Only teachers or administrators can terminate attempts.")
+    attempt = _get_attempt_for_staff(user, attempt_id)
 
-    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
-    if not attempt:
-        raise NotFound("Attempt not found.")
-
-    auto_submit_attempt(attempt.student, attempt.id, reason=reason)
+    auto_submit_attempt(attempt.student, attempt.id, reason=str(reason or "teacher_terminated")[:200])
     return {"success": True, "message": "Exam terminated and auto-submitted."}
 
 
 def handle_webrtc_signaling(user, attempt_id, payload):
-    attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    user_role = getattr(user, "role", "")
+    if user_role == "student":
+        attempt = Attempt.objects.filter(
+            id=attempt_id,
+            student=user,
+            organization_id=user.organization_id,
+        ).first()
+    elif user_role == "teacher":
+        qs = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id)
+        if getattr(user, "department_id", None):
+            qs = qs.filter(exam__department_id=user.department_id)
+        attempt = qs.first()
+    elif user_role == "admin":
+        attempt = Attempt.objects.filter(id=attempt_id, organization_id=user.organization_id).first()
+    elif user_role == "god" or getattr(user, "is_superuser", False):
+        attempt = Attempt.objects.filter(id=attempt_id).first()
+    else:
+        raise PermissionDenied("Unauthorized role.")
+
     if not attempt:
-        raise NotFound("Attempt not found.")
+        raise NotFound("Attempt not found or access denied.")
 
     current_sig = dict(getattr(attempt, "webrtc_signaling", {}) or {})
     # Update signaling payload (e.g. sdp_offer, sdp_answer, ice_candidates)
@@ -765,12 +801,15 @@ def handle_webrtc_signaling(user, attempt_id, payload):
             if k == "ice_candidates":
                 cands = list(current_sig.get("ice_candidates", []))
                 if isinstance(v, list):
-                    cands.extend(v)
+                    cands.extend(v[:50])  # limit max candidates
                 else:
                     cands.append(v)
-                current_sig["ice_candidates"] = cands
-            else:
-                current_sig[k] = v
+                current_sig["ice_candidates"] = cands[:100]
+            elif k in ("sdp_offer", "sdp_answer"):
+                if isinstance(v, dict):
+                    current_sig[k] = v
+            elif k in ("type", "role", "action"):
+                current_sig[k] = str(v)[:50]
         attempt.webrtc_signaling = current_sig
         attempt.save(update_fields=["webrtc_signaling"])
 

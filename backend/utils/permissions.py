@@ -35,7 +35,11 @@ class IsStudent(BasePermission):
 
 class IsAdminOrTeacher(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role in ["admin", "teacher"]
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and (request.user.role in ["admin", "teacher"] or is_god_user(request.user))
+        )
 
 
 class SameOrganization(BasePermission):
