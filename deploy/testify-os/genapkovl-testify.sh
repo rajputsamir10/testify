@@ -127,13 +127,34 @@ cat > "$tmp"/etc/local.d/network.start << 'EOF'
 #!/bin/sh
 # Runs as ROOT on boot to connect Wi-Fi and Ethernet
 
-# 0. Anti-Virtual Machine Tripwire (Enforce bare-metal execution)
-IS_VM=$(grep -i -E '(hypervisor|vmware|virtualbox|qemu|kvm|bochs)' /proc/cpuinfo /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
-if [ -n "$IS_VM" ]; then
-    echo "CRITICAL: Virtual machine detected. Testify OS must run on physical laptop hardware."
+# 0. Multi-Factor Anti-Virtual Machine Tripwire (Enforce bare-metal physical hardware)
+# Factor 1: CPU, DMI and BIOS hardware vendor strings
+IS_VM_DMI=$(grep -i -E '(hypervisor|vmware|virtualbox|qemu|kvm|bochs|bhyve|xen|parallels|innotek)' \
+    /proc/cpuinfo /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/bios_vendor /sys/class/dmi/id/board_vendor 2>/dev/null || true)
+
+# Factor 2: Virtual Network MAC address OUIs (VMware, VirtualBox, QEMU/KVM)
+IS_VM_MAC=$(ip -o link 2>/dev/null | grep -i -E '(00:05:69|00:0c:29|00:50:56|08:00:27|52:54:00)' || true)
+
+# Factor 3: Virtual PCI devices and display controllers
+IS_VM_PCI=$(lspci 2>/dev/null | grep -i -E '(vmware|virtualbox|qemu|virtio|red hat, inc\.|bochs)' || true)
+
+# Factor 4: Kernel dmesg hypervisor traces
+IS_VM_DMESG=$(dmesg 2>/dev/null | grep -i -E '(hypervisor detected|KVM hypervisor|VMware hypervisor|VirtualBox)' || true)
+
+if [ -n "$IS_VM_DMI" ] || [ -n "$IS_VM_MAC" ] || [ -n "$IS_VM_PCI" ] || [ -n "$IS_VM_DMESG" ]; then
+    clear > /dev/tty1 2>/dev/null || true
+    echo "============================================================" > /dev/tty1 2>/dev/null || true
+    echo " SECURITY VIOLATION: VIRTUAL MACHINE DETECTED              " > /dev/tty1 2>/dev/null || true
+    echo " Testify OS must run on genuine, physical laptop hardware.  " > /dev/tty1 2>/dev/null || true
+    echo " Powering off system to enforce academic integrity...       " > /dev/tty1 2>/dev/null || true
+    echo "============================================================" > /dev/tty1 2>/dev/null || true
+    sleep 3
     poweroff -f
     exit 1
 fi
+
+# Apply hardened sysctl kernel parameters
+sysctl -p /etc/sysctl.d/99-testify-security.conf 2>/dev/null || true
 
 # Unblock Wi-Fi transmitter if soft-blocked by laptop airplane switch
 rfkill unblock all 2>/dev/null || true
@@ -187,6 +208,29 @@ iptables -P OUTPUT DROP
 EOF
 chmod +x "$tmp"/etc/local.d/network.start
 
+# 4.0 Kernel & Memory Hardening Parameters
+mkdir -p "$tmp"/etc/sysctl.d
+cat > "$tmp"/etc/sysctl.d/99-testify-security.conf << 'EOF'
+# Disable Magic SysRq combinations (Alt+SysRq+k/r/e/i)
+kernel.sysrq = 0
+
+# Restrict dmesg kernel ring buffer to root only (hides hardware/USB connection logs)
+kernel.dmesg_restrict = 1
+
+# Hide kernel memory pointers (defense against local exploits)
+kernel.kptr_restrict = 2
+
+# Disable core dumps on binary crash
+fs.suid_dumpable = 0
+
+# Network stack hardening against IP spoofing and rogue redirects
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+EOF
+
 # 4.1 X11 Lockdown (Block terminal switching and X server termination)
 mkdir -p "$tmp"/etc/X11/xorg.conf.d
 cat > "$tmp"/etc/X11/xorg.conf.d/10-lockdown.conf << 'EOF'
@@ -207,11 +251,22 @@ cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
   "AutofillCreditCardEnabled": false,
   "ExtensionInstallBlocklist": ["*"],
   "DownloadRestrictions": 3,
+  "SpellcheckEnabled": false,
+  "SafeBrowsingProtectionLevel": 0,
+  "TranslateEnabled": false,
+  "PromotionsEnabled": false,
+  "SearchSuggestEnabled": false,
+  "EditBookmarksEnabled": false,
+  "AllowDeletingBrowserHistory": false,
+  "HardwareAccelerationModeEnabled": true,
   "URLBlocklist": [
     "chrome://*",
     "chrome-extension://*",
     "view-source:*",
-    "devtools://*"
+    "devtools://*",
+    "about:*",
+    "edge://*",
+    "brave://*"
   ],
   "URLAllowlist": [
     "https://testify.software/*",
@@ -236,9 +291,10 @@ cat > "$tmp"/etc/chromium/policies/managed/00-testify-permissions.json << 'EOF'
 }
 EOF
 
-# 4.3 Bluetooth Hardware Blacklist (Anti-cheating / no wireless earbuds)
+# 4.3 Hardware Blacklist (Anti-cheating: Bluetooth earbuds, capture cards, virtual webcams, DisplayLink external screens)
 mkdir -p "$tmp"/etc/modprobe.d
 cat > "$tmp"/etc/modprobe.d/blacklist-testify.conf << 'EOF'
+# Bluetooth audio & wireless earbuds
 blacklist btusb
 blacklist bluetooth
 blacklist btrtl
@@ -246,8 +302,15 @@ blacklist btintel
 blacklist btbcm
 blacklist bnep
 blacklist rfcomm
+
+# Virtual webcams and video test loops (stops OBS/fake video injection)
 blacklist v4l2loopback
 blacklist vivid
+
+# DisplayLink & USB external monitor adapters (stops dual screen via USB)
+blacklist udl
+blacklist udlfb
+blacklist evdi
 EOF
 
 # 4.4 ACPI One-Touch Physical Power Button Handler
@@ -290,13 +353,13 @@ echo "video:x:27:student" >> "$tmp"/etc/group
 echo "input:x:101:student" >> "$tmp"/etc/group
 echo "student:x:1000:" >> "$tmp"/etc/group
 
-# 6. Auto-login on tty1
+# 6. Auto-login on tty1 (Trap Ctrl+Alt+Del to prevent reboot escape)
 cat > "$tmp"/etc/inittab << 'EOF'
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
 tty1::respawn:/bin/login -f student
-::ctrlaltdel:/sbin/reboot
+::ctrlaltdel:/bin/true
 ::shutdown:/sbin/openrc shutdown
 EOF
 
@@ -308,7 +371,10 @@ echo "============================================================"
 echo "          Starting TESTIFY OS Examination Interface...       "
 echo "============================================================"
 if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-    exec startx
+    while true; do
+        startx
+        sleep 0.2
+    done
 fi
 EOF
 
@@ -328,13 +394,16 @@ xset s noblank
 unclutter-xfixes --timeout 2 &
 
 # Trap and disable all escape/cheating shortcuts
-xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Windows / Super key
+xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Windows / Super_L key
+xmodmap -e "keycode 134 = NoSymbol" 2>/dev/null || true # Windows / Super_R key
 xmodmap -e "keycode 64 = NoSymbol" 2>/dev/null || true  # Left Alt
 xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Right Alt
 xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (DevTools / Inspect)
 xmodmap -e "keycode 95 = NoSymbol" 2>/dev/null || true  # F11 (Fullscreen exit)
 xmodmap -e "keycode 71 = NoSymbol" 2>/dev/null || true  # F5 (Manual reload)
 xmodmap -e "keycode 107 = NoSymbol" 2>/dev/null || true # PrtScn / SysRq (Screenshot ban)
+xmodmap -e "keycode 67 = NoSymbol" 2>/dev/null || true  # F1 (Help menu)
+xmodmap -e "keycode 70 = NoSymbol" 2>/dev/null || true  # F4 (Alt+F4 double trap)
 
 # Kill any external displays (HDMI, DisplayPort, VGA) to prevent dual-screen cheating
 for port in $(xrandr 2>/dev/null | grep -E ' (connected|disconnected)' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
@@ -346,7 +415,7 @@ done
     for port in $(xrandr 2>/dev/null | grep ' connected' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
         xrandr --output "$port" --off 2>/dev/null || true
     done
-    sleep 3
+    sleep 2
 done) &
 
 # Unmute master volume to 80% & boost proctoring microphone to 100%

@@ -21,7 +21,12 @@ while true; do
         --noerrdialogs \
         --disable-infobars \
         --disable-session-crashed-bubble \
-        --disable-features=TranslateUI \
+        --disable-features=TranslateUI,PinchToZoom \
+        --disable-dev-tools \
+        --disable-pinch \
+        --disable-plugins \
+        --disable-extensions \
+        --disable-notifications \
         --overscroll-history-navigation=0 \
         --check-for-update-interval=31536000 \
         --autoplay-policy=no-user-gesture-required \
@@ -30,5 +35,5 @@ while true; do
         --enable-offline-auto-reload \
         --enable-offline-auto-reload-visible-only \
         "$TARGET_URL"
-    sleep 1
+    sleep 0.2
 done

@@ -13,10 +13,29 @@ xset s noblank || true
 unclutter -idle 3 -root &
 
 # Trap and disable all escape key combinations
-xmodmap -e "keycode 64 = NoSymbol"  # Alt_L
-xmodmap -e "keycode 108 = NoSymbol" # Alt_R
-xmodmap -e "keycode 133 = NoSymbol" # Super_L (Windows key)
-xmodmap -e "keycode 134 = NoSymbol" # Super_R
+xmodmap -e "keycode 64 = NoSymbol" 2>/dev/null || true  # Alt_L
+xmodmap -e "keycode 108 = NoSymbol" 2>/dev/null || true # Alt_R
+xmodmap -e "keycode 133 = NoSymbol" 2>/dev/null || true # Super_L (Windows key)
+xmodmap -e "keycode 134 = NoSymbol" 2>/dev/null || true # Super_R
+xmodmap -e "keycode 96 = NoSymbol" 2>/dev/null || true  # F12 (Inspect / DevTools)
+xmodmap -e "keycode 95 = NoSymbol" 2>/dev/null || true  # F11 (Fullscreen exit)
+xmodmap -e "keycode 71 = NoSymbol" 2>/dev/null || true  # F5 (Manual reload)
+xmodmap -e "keycode 107 = NoSymbol" 2>/dev/null || true # PrtScn / SysRq (Screenshot ban)
+xmodmap -e "keycode 67 = NoSymbol" 2>/dev/null || true  # F1 (Help menu)
+xmodmap -e "keycode 70 = NoSymbol" 2>/dev/null || true  # F4 (Alt+F4 double trap)
+
+# Kill any external displays (HDMI, DisplayPort, VGA) to prevent dual-screen cheating
+for port in $(xrandr 2>/dev/null | grep -E ' (connected|disconnected)' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
+    xrandr --output "$port" --off 2>/dev/null || true
+done
+
+# Continuous Display Hotplug Watchdog: Kills any external monitor connected mid-exam
+(while true; do
+    for port in $(xrandr 2>/dev/null | grep ' connected' | grep -v -E '^(eDP|LVDS)' | awk '{print $1}'); do
+        xrandr --output "$port" --off 2>/dev/null || true
+    done
+    sleep 2
+done) &
 
 # Prioritize hardened native compiled launcher (R8/ProGuard style binary with XOR obfuscation)
 if [ -x /usr/local/bin/testify-launcher ]; then
