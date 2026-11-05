@@ -17,6 +17,7 @@ import {
   Users,
   Ban,
   Maximize2,
+  Minimize2,
   Volume2,
   VolumeX,
   X,
@@ -36,6 +37,10 @@ export default function LiveExamMonitor({ examId }) {
   const [data, setData] = useState({ exam: null, students: [] })
   const [activeFilter, setActiveFilter] = useState('all') // 'all' | 'in_progress' | 'flagged' | 'terminated'
   const [searchQuery, setSearchQuery] = useState('')
+  const [soundAlertsEnabled, setSoundAlertsEnabled] = useState(true)
+  const [gridDensity, setGridDensity] = useState('standard') // 'compact' | 'standard' | 'large'
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const prevViolationsRef = useRef({})
 
   // Modals state
   const [selectedStudentForEvidence, setSelectedStudentForEvidence] = useState(null)
@@ -50,12 +55,71 @@ export default function LiveExamMonitor({ examId }) {
   const liveVideoRef = useRef(null)
   const peerConnectionRef = useRef(null)
 
+  // Sound chime synthesizer on violation
+  const playViolationChime = useCallback(() => {
+    if (!soundAlertsEnabled) return
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (!AudioCtx) return
+      const ctx = new AudioCtx()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+
+      osc.frequency.setValueAtTime(880, ctx.currentTime) // A5
+      osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.14) // D6
+      gain.gain.setValueAtTime(0.35, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.38)
+      osc.start()
+      osc.stop(ctx.currentTime + 0.4)
+    } catch {}
+  }, [soundAlertsEnabled])
+
+  // Fullscreen Wall Toggle
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {})
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {})
+      }
+    }
+  }
+
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+    document.addEventListener('fullscreenchange', handleFsChange)
+    return () => document.removeEventListener('fullscreenchange', handleFsChange)
+  }, [])
+
   // Fetch live monitor data
   const fetchMonitorData = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true)
     try {
       const response = await examAPI.getLiveExamMonitor(examId)
-      setData(response.data || { exam: null, students: [] })
+      const monitorData = response.data || { exam: null, students: [] }
+      setData(monitorData)
+
+      // Check for new violations across candidate tiles to trigger chime
+      const currentStudents = monitorData.students || []
+      let newViolationFound = false
+      for (const s of currentStudents) {
+        const prevCount = prevViolationsRef.current[s.attempt_id]
+        if (typeof prevCount === 'number' && s.violation_count > prevCount) {
+          newViolationFound = true
+          toast.error(`🚨 Cheating Strike: ${s.name} (${s.violation_count}/2)`, {
+            autoClose: 6000,
+          })
+        }
+        prevViolationsRef.current[s.attempt_id] = s.violation_count
+      }
+      if (newViolationFound) {
+        playViolationChime()
+      }
     } catch (err) {
       if (isManual) {
         toast.error(getErrorMessage(err, 'Failed to update live monitor data.'))
@@ -64,7 +128,7 @@ export default function LiveExamMonitor({ examId }) {
       setLoading(false)
       if (isManual) setRefreshing(false)
     }
-  }, [examId])
+  }, [examId, playViolationChime])
 
   useEffect(() => {
     void fetchMonitorData()
@@ -79,20 +143,32 @@ export default function LiveExamMonitor({ examId }) {
     return () => clearInterval(interval)
   }, [autoRefresh, fetchMonitorData])
 
-  // Filter students
-  const filteredStudents = (data.students || []).filter((s) => {
-    const matchesSearch =
-      (s.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (s.roll_number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (s.email || '').toLowerCase().includes(searchQuery.toLowerCase())
+  // Filter & priority sort students (Flagged/Violations float to top)
+  const filteredStudents = (data.students || [])
+    .filter((s) => {
+      const matchesSearch =
+        (s.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (s.roll_number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (s.email || '').toLowerCase().includes(searchQuery.toLowerCase())
 
-    if (!matchesSearch) return false
+      if (!matchesSearch) return false
 
-    if (activeFilter === 'in_progress') return s.status === 'in_progress'
-    if (activeFilter === 'flagged') return s.violation_count > 0 || (s.violation_log && s.violation_log.length > 0)
-    if (activeFilter === 'terminated') return s.is_auto_submitted || s.status === 'submitted'
-    return true
-  })
+      if (activeFilter === 'in_progress') return s.status === 'in_progress'
+      if (activeFilter === 'flagged') return s.violation_count > 0 || (s.violation_log && s.violation_log.length > 0)
+      if (activeFilter === 'terminated') return s.is_auto_submitted || s.status === 'submitted'
+      return true
+    })
+    .sort((a, b) => {
+      // 1. Put highest violations at the top
+      if (b.violation_count !== a.violation_count) {
+        return b.violation_count - a.violation_count
+      }
+      // 2. Put live active online students ahead of offline
+      if (a.is_online !== b.is_online) {
+        return a.is_online ? -1 : 1
+      }
+      return (a.name || '').localeCompare(b.name || '')
+    })
 
   // Disciplinary Actions
   const handleSendWarning = async () => {
@@ -312,6 +388,61 @@ export default function LiveExamMonitor({ examId }) {
         </div>
       </div>
 
+      {/* ── Sub-bar: Grid Density, Sound Alert Toggle, and Fullscreen Wall ── */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 border border-slate-800/80 rounded-2xl px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Grid Density:</span>
+          <button
+            onClick={() => setGridDensity('compact')}
+            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+              gridDensity === 'compact' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white bg-slate-800/60'
+            }`}
+          >
+            Compact (Dense)
+          </button>
+          <button
+            onClick={() => setGridDensity('standard')}
+            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+              gridDensity === 'standard' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white bg-slate-800/60'
+            }`}
+          >
+            Standard
+          </button>
+          <button
+            onClick={() => setGridDensity('large')}
+            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+              gridDensity === 'large' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white bg-slate-800/60'
+            }`}
+          >
+            Large (Focus)
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setSoundAlertsEnabled(!soundAlertsEnabled)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+              soundAlertsEnabled
+                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400 hover:bg-emerald-900/30'
+                : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-white'
+            }`}
+            title="Toggle automated audio chime on violation strike"
+          >
+            {soundAlertsEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            {soundAlertsEnabled ? 'Sound Alerts: ON' : 'Sound Alerts: MUTED'}
+          </button>
+
+          <button
+            onClick={toggleFullscreen}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition-colors"
+            title="Enter Fullscreen Video Wall for Exam Hall Projectors"
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Wall'}
+          </button>
+        </div>
+      </div>
+
       {/* ── Real-Time Classroom Video Grid ── */}
       {filteredStudents.length === 0 ? (
         <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-12 text-center space-y-3">
@@ -322,7 +453,15 @@ export default function LiveExamMonitor({ examId }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div
+          className={
+            gridDensity === 'compact'
+              ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
+              : gridDensity === 'large'
+              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6'
+              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'
+          }
+        >
           {filteredStudents.map((student) => {
             const hasPhone = (student.violation_log || []).some((v) => v.reason === 'cell_phone_detected')
             const isAutoSub = student.is_auto_submitted
@@ -333,9 +472,9 @@ export default function LiveExamMonitor({ examId }) {
                 key={student.attempt_id}
                 className={`relative flex flex-col bg-slate-900 rounded-3xl border overflow-hidden transition-all duration-300 shadow-xl ${
                   isAutoSub
-                    ? 'border-rose-600/70 bg-rose-950/10'
+                    ? 'border-rose-600/80 bg-rose-950/20 ring-1 ring-rose-500/40'
                     : student.violation_count > 0
-                    ? 'border-amber-500/70 bg-amber-950/10'
+                    ? 'border-rose-500 bg-rose-950/20 ring-2 ring-rose-500 animate-pulse'
                     : 'border-slate-800 hover:border-slate-700'
                 }`}
               >

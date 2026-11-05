@@ -564,7 +564,17 @@ function ExamInterface() {
     : undefined
 
   return (
-    <div className="relative space-y-4" style={containerStyle}>
+    <div
+      className="relative space-y-4 select-none"
+      style={{
+        ...containerStyle,
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        MozUserSelect: 'none',
+        msUserSelect: 'none',
+      }}
+      onDragStart={(e) => e.preventDefault()}
+    >
       <ExamWatermark user={user} attemptId={attemptId} />
       {isOffline && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/98 p-6 text-center text-white backdrop-blur-2xl">

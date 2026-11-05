@@ -72,6 +72,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
   const heartbeatIntervalRef = useRef(null)
+  const audioIntervalRef = useRef(null)
+  const audioCtxRef = useRef(null)
   const peerConnectionRef = useRef(null)
   const lastProcessedOfferRef = useRef('')
 
@@ -127,6 +129,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           reason = 'cell_phone_detected'
         } else if (source === 'camera_offline') {
           reason = 'camera_offline'
+        } else if (source === 'noise_or_speech') {
+          reason = 'excessive_noise_or_speech'
         }
 
         // Capture high-resolution photo evidence at this exact second
@@ -152,6 +156,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           toast.warning(`⚠️ Face not detected! Stay in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
         } else if (source === 'multiple_faces') {
           toast.warning(`⚠️ Multiple faces detected! Only the candidate may be in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
+        } else if (source === 'noise_or_speech') {
+          toast.warning(`⚠️ Excessive speech or noise detected! Please maintain absolute silence. Violations: ${count}/2.`, { autoClose: 6000 })
         } else if (source === 'camera_denied') {
           toast.error(`Camera access denied. Violation ${count}/2 recorded.`, { autoClose: false, closeOnClick: false })
         }
@@ -343,6 +349,51 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
         setCameraStatus('active')
         setPreviewStream(stream)
 
+        // ── Audio / Whisper & Noise Monitoring ───────────────────────
+        let loudNoiseConsecutiveCount = 0
+        try {
+          const audioTracks = stream.getAudioTracks()
+          if (audioTracks.length > 0) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext
+            if (AudioContextClass) {
+              const audioCtx = new AudioContextClass()
+              audioCtxRef.current = audioCtx
+              const analyser = audioCtx.createAnalyser()
+              analyser.fftSize = 256
+              analyser.smoothingTimeConstant = 0.5
+              const audioSource = audioCtx.createMediaStreamSource(stream)
+              audioSource.connect(analyser)
+
+              const bufferLength = analyser.frequencyBinCount
+              const dataArray = new Uint8Array(bufferLength)
+
+              audioIntervalRef.current = window.setInterval(() => {
+                if (!mountedRef.current || !readyRef.current) return
+                analyser.getByteFrequencyData(dataArray)
+
+                let sum = 0
+                const speechBins = Math.min(bufferLength, 50)
+                for (let i = 3; i < speechBins; i++) {
+                  sum += dataArray[i]
+                }
+                const avgSpeechVolume = sum / (speechBins - 3)
+
+                if (avgSpeechVolume > 72) {
+                  loudNoiseConsecutiveCount++
+                  if (loudNoiseConsecutiveCount >= 3) {
+                    loudNoiseConsecutiveCount = 0
+                    void postViolation('noise_or_speech')
+                  }
+                } else {
+                  loudNoiseConsecutiveCount = Math.max(0, loudNoiseConsecutiveCount - 1)
+                }
+              }, 1000)
+            }
+          }
+        } catch (audioErr) {
+          console.warn('[Proctoring] Audio analysis init skipped:', audioErr)
+        }
+
         const [faceReady, objReady] = await Promise.all([
           ensureFaceModelLoaded(),
           ensureObjectDetectorLoaded()
@@ -381,6 +432,11 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
       readyRef.current = false
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
       if (heartbeatIntervalRef.current) { window.clearInterval(heartbeatIntervalRef.current); heartbeatIntervalRef.current = null }
+      if (audioIntervalRef.current) { window.clearInterval(audioIntervalRef.current); audioIntervalRef.current = null }
+      if (audioCtxRef.current) {
+        try { audioCtxRef.current.close() } catch {}
+        audioCtxRef.current = null
+      }
       if (peerConnectionRef.current) {
         try { peerConnectionRef.current.close() } catch {}
         peerConnectionRef.current = null
