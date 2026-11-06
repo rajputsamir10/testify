@@ -106,4 +106,4 @@ jobs:
           path: |
             deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
-          retention-days: 90
+          retention-days: 2
