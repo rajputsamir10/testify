@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -126,7 +127,7 @@ def create_exam(user, payload):
         ensure_exam_limit(organization)
 
     now = timezone.now()
-    if payload["start_time"] < now:
+    if payload["start_time"] < now - timedelta(minutes=10):
         raise ValidationError({"start_time": "start_time cannot be in the past."})
     if payload["end_time"] < now:
         raise ValidationError({"end_time": "end_time cannot be in the past."})
@@ -198,7 +199,7 @@ def update_exam(user, exam_id, payload):
         exam.course = None
 
     now = timezone.now()
-    if "start_time" in payload and exam.start_time < now:
+    if "start_time" in payload and exam.start_time < now - timedelta(minutes=10):
         raise ValidationError({"start_time": "start_time cannot be in the past."})
     if "end_time" in payload and exam.end_time < now:
         raise ValidationError({"end_time": "end_time cannot be in the past."})

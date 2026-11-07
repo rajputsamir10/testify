@@ -159,7 +159,9 @@ function CreateExam() {
         return
       }
 
-      if (localStart < now) {
+      // Allow a 10-minute grace window for clock skew and immediate exam creation
+      const bufferMs = 10 * 60 * 1000
+      if (localStart.getTime() < now.getTime() - bufferMs) {
         form.setError('start_time', { type: 'validate', message: 'Start time cannot be in the past.' })
         toast.error('Start time cannot be in the past.')
         return
@@ -171,7 +173,7 @@ function CreateExam() {
         return
       }
 
-      if (localEnd < now) {
+      if (localEnd.getTime() < now.getTime() - bufferMs) {
         form.setError('end_time', { type: 'validate', message: 'End time cannot be in the past.' })
         toast.error('End time cannot be in the past.')
         return
