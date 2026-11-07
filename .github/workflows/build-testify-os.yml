@@ -24,6 +24,8 @@ jobs:
   build-iso:
     name: Build Free Alpine Live Testify OS
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -99,11 +101,20 @@ jobs:
               fi
             '
 
-      - name: Upload Testify OS ISO Artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish Testify OS ISO to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: testify-os-x86_64
-          path: |
+          tag_name: "v1.0-iso"
+          name: "Testify OS v1.0 Bootable ISO"
+          body: |
+            ## Testify OS - Live Bootable ISO
+            - **Target**: Secure Bare-Metal Computer Based Testing (CBT)
+            - **Kernel**: Alpine Linux 3.20 LTS (Hardened Kiosk)
+            - **Boot Modes**: UEFI (x86_64) + Legacy BIOS (Syslinux)
+            - **Checksums**: See attached `SHA256SUMS.txt`
+          files: |
             deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
-          retention-days: 2
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
