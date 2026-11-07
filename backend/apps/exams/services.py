@@ -158,6 +158,7 @@ def update_exam(user, exam_id, payload):
         raise NotFound("Exam not found.")
 
     _ensure_exam_editable_for_teacher(user, exam)
+    original_start_time = exam.start_time
 
     updatable_fields = [
         "title",
@@ -199,8 +200,10 @@ def update_exam(user, exam_id, payload):
         exam.course = None
 
     now = timezone.now()
-    if "start_time" in payload and exam.start_time < now - timedelta(minutes=10):
-        raise ValidationError({"start_time": "start_time cannot be in the past."})
+    # Only validate start_time if teacher is actually CHANGING it to a new value
+    if "start_time" in payload and payload.get("start_time") != original_start_time:
+        if exam.start_time < now - timedelta(minutes=10):
+            raise ValidationError({"start_time": "start_time cannot be in the past."})
     if "end_time" in payload and exam.end_time < now:
         raise ValidationError({"end_time": "end_time cannot be in the past."})
     if exam.start_time >= exam.end_time:

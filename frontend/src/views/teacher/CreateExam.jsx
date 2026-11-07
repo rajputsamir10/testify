@@ -159,9 +159,13 @@ function CreateExam() {
         return
       }
 
-      // Allow a 10-minute grace window for clock skew and immediate exam creation
+      // Only validate start_time against the past if creating a new exam OR changing start_time
+      const isEditing = Boolean(activeExam)
+      const originalStart = activeExam?.start_time ? new Date(activeExam.start_time).getTime() : null
+      const isStartTimeChanged = !originalStart || Math.abs(localStart.getTime() - originalStart) > 60000
+
       const bufferMs = 10 * 60 * 1000
-      if (localStart.getTime() < now.getTime() - bufferMs) {
+      if ((!isEditing || isStartTimeChanged) && localStart.getTime() < now.getTime() - bufferMs) {
         form.setError('start_time', { type: 'validate', message: 'Start time cannot be in the past.' })
         toast.error('Start time cannot be in the past.')
         return
@@ -330,7 +334,7 @@ function CreateExam() {
               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Start Time</label>
               <input
                 type="datetime-local"
-                min={nowMin}
+                min={activeExam ? undefined : nowMin}
                 className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 {...form.register('start_time', { required: true })}
               />
