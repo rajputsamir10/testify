@@ -37,9 +37,17 @@ done
     sleep 2
 done) &
 
+# Automatically detect display resolution dynamically to fit any lab monitor
+xrandr --auto 2>/dev/null || true
+DETECTED_RES=$(xrandr 2>/dev/null | grep '\*' | awk '{print $1}' | head -n 1)
+SCREEN_WIDTH=$(echo "$DETECTED_RES" | cut -d'x' -f1)
+SCREEN_HEIGHT=$(echo "$DETECTED_RES" | cut -d'x' -f2)
+SCREEN_WIDTH="${SCREEN_WIDTH:-1920}"
+SCREEN_HEIGHT="${SCREEN_HEIGHT:-1080}"
+
 # Prioritize hardened native compiled launcher (R8/ProGuard style binary with XOR obfuscation)
 if [ -x /usr/local/bin/testify-launcher ]; then
-    exec /usr/local/bin/testify-launcher "1920" "1080" "https://testify.software/student-login?kiosk=1"
+    exec /usr/local/bin/testify-launcher "$SCREEN_WIDTH" "$SCREEN_HEIGHT" "https://testify.software/student-login?kiosk=1"
 fi
 
 # Launch Chromium in hardened kiosk mode pointing directly to Testify

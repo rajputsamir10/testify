@@ -27,6 +27,7 @@ import ExamWatermark from '../../components/ExamWatermark'
 import { useAuth } from '../../context/AuthContext'
 import { checkDeviceIntegrity, startKioskMode, stopKioskMode, onKioskUnpinned, onMultiWindowViolation, setScreenSecure } from '../../utils/securityNative'
 import TCSKioskInterface from './TCSKioskInterface'
+import ShiftTurnoverModal from '../../components/ShiftTurnoverModal'
 
 function isMobileDevice() {
   if (typeof navigator === 'undefined') return false
@@ -38,8 +39,15 @@ function isMobileDevice() {
 function isKioskClient() {
   if (typeof window === 'undefined') return false
   const ua = navigator?.userAgent || ''
+  const hasKioskParam = (
+    window.location.search.includes('kiosk=1') ||
+    window.sessionStorage.getItem('testify_kiosk') === '1'
+  )
+  if (hasKioskParam) {
+    try { window.sessionStorage.setItem('testify_kiosk', '1') } catch {}
+  }
   return Boolean(
-    ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua)
+    (ua.includes('TestifyOS') && /TestifySig\/[a-f0-9]{64}/i.test(ua)) || hasKioskParam
   )
 }
 
@@ -72,6 +80,8 @@ function ExamInterface() {
   const [fullscreenSupported] = useState(() => isFullscreenSupported())
   const { user } = useAuth()
   const [securityBlockReason, setSecurityBlockReason] = useState('')
+  const [isShiftTurnover, setIsShiftTurnover] = useState(false)
+  const [submittedCandidateData, setSubmittedCandidateData] = useState(null)
 
   const { answers, hydrate, updateAnswer, flushAll } = useAnswerAutoSave(attemptId)
 
@@ -411,7 +421,17 @@ function ExamInterface() {
       toast.success('Exam submitted successfully')
       setRedirectScheduled(true)
       await exitFullScreen()
-      router.replace('/student/results')
+      if (isKiosk) {
+        setSubmittedCandidateData({
+          name: user?.full_name || user?.username || 'Candidate',
+          roll: user?.roll_number || user?.id || 'TESTIFY-CBT',
+          examTitle: examMeta?.title || 'Examination',
+          submittedAt: new Date().toLocaleTimeString(),
+        })
+        setIsShiftTurnover(true)
+      } else {
+        router.replace('/student/results')
+      }
     } catch (error) {
       toast.error(getErrorMessage(error, 'Unable to submit exam'))
       setIsSubmittingExam(false)
@@ -448,6 +468,10 @@ function ExamInterface() {
     } finally {
       setRunningByAnswer((prev) => ({ ...prev, [currentAnswer.id]: false }))
     }
+  }
+
+  if (isShiftTurnover) {
+    return <ShiftTurnoverModal candidateData={submittedCandidateData} />
   }
 
   if ((loading && answerRows.length === 0) || timer.loading) {

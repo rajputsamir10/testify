@@ -13,6 +13,6 @@ dhcp
 # ${next-server} automatically resolves to the host computer IP running Tiny PXE / dnsmasq
 set base-url http://${next-server}:80/files
 
-kernel ${base-url}/vmlinuz-lts ip=dhcp modloop=${base-url}/modloop-lts apkovl=${base-url}/testify-os.apkovl.tar.gz modules=loop,squashfs quiet loglevel=0
+kernel ${base-url}/vmlinuz-lts ip=dhcp modloop=${base-url}/modloop-lts apkovl=${base-url}/testify-os.apkovl.tar.gz modules=loop,squashfs quiet loglevel=0 console=tty3 vt.global_cursor_default=0 fbcon=nodefer
 initrd ${base-url}/initramfs-lts
 boot

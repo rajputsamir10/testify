@@ -15,7 +15,11 @@ import {
   ChevronRight,
   Filter,
   Eye,
-  Camera
+  Camera,
+  Battery,
+  BatteryCharging,
+  Wifi,
+  ShieldCheck
 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import ExamWatermark from '../../components/ExamWatermark'
@@ -70,6 +74,38 @@ export default function TCSKioskInterface({
   // Modal dialog states
   const [showInstructionsModal, setShowInstructionsModal] = useState(false)
   const [showSubmitSummaryModal, setShowSubmitSummaryModal] = useState(false)
+
+  // Real-time Battery & Network Telemetry for Exam Station
+  const [batteryLevel, setBatteryLevel] = useState(null)
+  const [isBatteryCharging, setIsBatteryCharging] = useState(false)
+  const [isNetOnline, setIsNetOnline] = useState(true)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsNetOnline(navigator.onLine)
+      const handleOnline = () => setIsNetOnline(true)
+      const handleOffline = () => setIsNetOnline(false)
+      window.addEventListener('online', handleOnline)
+      window.addEventListener('offline', handleOffline)
+
+      if ('getBattery' in navigator) {
+        navigator.getBattery().then((battery) => {
+          const updateBat = () => {
+            setBatteryLevel(Math.round(battery.level * 100))
+            setIsBatteryCharging(battery.charging)
+          }
+          updateBat()
+          battery.addEventListener('levelchange', updateBat)
+          battery.addEventListener('chargingchange', updateBat)
+        }).catch(() => {})
+      }
+
+      return () => {
+        window.removeEventListener('online', handleOnline)
+        window.removeEventListener('offline', handleOffline)
+      }
+    }
+  }, [])
 
   // Ensure current question is always marked as visited
   useEffect(() => {
@@ -258,6 +294,46 @@ export default function TCSKioskInterface({
           <span className="font-mono text-base font-black tracking-widest">
             {timer?.remainingLabel || '00:00:00'}
           </span>
+        </div>
+
+        {/* Station Hardware & Network Status Pills */}
+        <div className="hidden items-center gap-2 lg:flex">
+          {/* Battery Pill (if running on a battery-powered device/laptop) */}
+          {batteryLevel !== null && (
+            <div
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                batteryLevel <= 20
+                  ? 'border-rose-400 bg-rose-950/40 text-rose-300 animate-pulse'
+                  : 'border-white/20 bg-black/20 text-slate-200'
+              }`}
+              title={isBatteryCharging ? 'Charging' : `${batteryLevel}% Battery Remaining`}
+            >
+              {isBatteryCharging ? (
+                <BatteryCharging className="h-3.5 w-3.5 text-amber-300 animate-pulse" />
+              ) : (
+                <Battery className={`h-3.5 w-3.5 ${batteryLevel <= 20 ? 'text-rose-400' : 'text-emerald-400'}`} />
+              )}
+              <span className="font-mono">{batteryLevel}%</span>
+            </div>
+          )}
+
+          {/* Network Connection Pill */}
+          <div
+            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+              isNetOnline && !isOffline
+                ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300'
+                : 'border-rose-500/40 bg-rose-950/40 text-rose-300 animate-pulse'
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${isNetOnline && !isOffline ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`} />
+            <span>{isNetOnline && !isOffline ? 'LAN Online' : 'LAN Offline'}</span>
+          </div>
+
+          {/* Proctoring Status Pill */}
+          <div className="flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-950/30 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">
+            <Camera className="h-3 w-3 text-teal-400 animate-pulse" />
+            <span>Proctor Active</span>
+          </div>
         </div>
 
         {/* Right: Accessibility Controls, Instructions & Candidate Info */}

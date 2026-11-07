@@ -1,7 +1,15 @@
 #!/bin/sh
 # Testify OS - Secured Launch Sequence
-WIDTH="${1:-1920}"
-HEIGHT="${2:-1080}"
+# Dynamic display auto-resolution detection
+xrandr --auto 2>/dev/null || true
+DETECTED_RES=$(xrandr 2>/dev/null | grep '\*' | awk '{print $1}' | head -n 1)
+if [ -n "$DETECTED_RES" ]; then
+    WIDTH=$(echo "$DETECTED_RES" | cut -d'x' -f1)
+    HEIGHT=$(echo "$DETECTED_RES" | cut -d'x' -f2)
+else
+    WIDTH="${1:-1920}"
+    HEIGHT="${2:-1080}"
+fi
 TARGET_URL="${3:-file:///home/student/splash.html}"
 
 # Dynamic Daily Hardware Signature
