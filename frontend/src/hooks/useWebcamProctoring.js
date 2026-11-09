@@ -85,6 +85,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
   const readyRef = useRef(false)
+  const cameraLiveRef = useRef(false)
   const onAutoSubmitRef = useRef(onAutoSubmit)
   const currentQuestionRef = useRef(currentQuestion)
 
@@ -170,7 +171,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
 
     // ── Live Heartbeat & Frame Streaming (every 2.5s) ───────────────────
     const sendLiveHeartbeat = async () => {
-      if (isHeartbeatSendingRef.current || !readyRef.current || !mountedRef.current) return
+      if (isHeartbeatSendingRef.current || !cameraLiveRef.current || !mountedRef.current) return
       isHeartbeatSendingRef.current = true
       try {
         const frameData = captureFrame(0.35, 320, 240)
@@ -348,6 +349,14 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
 
         setCameraStatus('active')
         setPreviewStream(stream)
+        cameraLiveRef.current = true
+
+        // ── 1. INSTANT LIVE STREAMING TO TEACHER (Zero Delay) ─────────────
+        // Send initial frame immediately without waiting for heavy ML models
+        void sendLiveHeartbeat()
+
+        // Continuous heartbeat & frame stream every 2.5 seconds
+        heartbeatIntervalRef.current = window.setInterval(() => void sendLiveHeartbeat(), 2500)
 
         // ── Audio / Whisper & Noise Monitoring ───────────────────────
         let loudNoiseConsecutiveCount = 0
@@ -394,24 +403,26 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           console.warn('[Proctoring] Audio analysis init skipped:', audioErr)
         }
 
-        const [faceReady, objReady] = await Promise.all([
+        // ── 2. BACKGROUND AI MODELS INITIALIZATION ───────────────────────
+        // Load TensorFlow & TinyFaceDetector asynchronously in background
+        Promise.all([
           ensureFaceModelLoaded(),
           ensureObjectDetectorLoaded()
-        ])
-        if (!mountedRef.current) return
+        ]).then(([faceReady, objReady]) => {
+          if (!mountedRef.current) return
 
-        if (!faceReady && !objReady) {
-          console.warn('[Proctoring] Models failed to load. Camera on, ML checks disabled.')
-          toast.warning('Proctoring models unavailable. Camera is on but AI checks are disabled.', { autoClose: 8000 })
-        }
+          if (!faceReady && !objReady) {
+            console.warn('[Proctoring] Models failed to load. Camera on, ML checks disabled.')
+            toast.warning('Proctoring models unavailable. Camera is on but AI checks are disabled.', { autoClose: 8000 })
+          }
 
-        readyRef.current = true
+          readyRef.current = true
 
-        // 1. Detection tick (every 3 seconds)
-        intervalRef.current = window.setInterval(() => void runDetection(), 3000)
-
-        // 2. Heartbeat & live streaming frame upload (every 2.5 seconds)
-        heartbeatIntervalRef.current = window.setInterval(() => void sendLiveHeartbeat(), 2500)
+          // AI Detection tick starts only once models are parsed
+          intervalRef.current = window.setInterval(() => void runDetection(), 3000)
+        }).catch((modelErr) => {
+          console.warn('[Proctoring] ML models initialization error:', modelErr)
+        })
 
       } catch (err) {
         if (!mountedRef.current) return
@@ -430,6 +441,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
     return () => {
       mountedRef.current = false
       readyRef.current = false
+      cameraLiveRef.current = false
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
       if (heartbeatIntervalRef.current) { window.clearInterval(heartbeatIntervalRef.current); heartbeatIntervalRef.current = null }
       if (audioIntervalRef.current) { window.clearInterval(audioIntervalRef.current); audioIntervalRef.current = null }

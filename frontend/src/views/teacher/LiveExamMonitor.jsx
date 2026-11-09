@@ -134,13 +134,23 @@ export default function LiveExamMonitor({ examId }) {
     void fetchMonitorData()
   }, [fetchMonitorData])
 
-  // Periodic polling every 2.5 seconds for real-time classroom grid updates
+  // Periodic polling every 2 seconds for real-time classroom grid updates + instant refresh on window focus
   useEffect(() => {
-    if (!autoRefresh) return
+    const handleFocus = () => void fetchMonitorData(false)
+    window.addEventListener('focus', handleFocus)
+
+    if (!autoRefresh) {
+      return () => window.removeEventListener('focus', handleFocus)
+    }
+
     const interval = setInterval(() => {
       void fetchMonitorData(false)
-    }, 2500)
-    return () => clearInterval(interval)
+    }, 2000)
+
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('focus', handleFocus)
+    }
   }, [autoRefresh, fetchMonitorData])
 
   // Filter & priority sort students (Flagged/Violations float to top)
