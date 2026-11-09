@@ -227,6 +227,15 @@ class TeacherTerminateAttemptView(APIView):
         return Response(result, status=status.HTTP_200_OK)
 
 
+class TeacherRevokeViolationView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, attempt_id):
+        reason = request.data.get("reason", "Dismissed by invigilator")
+        result = services.teacher_revoke_violation(request.user, attempt_id, reason=reason)
+        return Response(result, status=status.HTTP_200_OK)
+
+
 class WebRTCSignalingView(APIView):
     permission_classes = [IsAuthenticated]
 

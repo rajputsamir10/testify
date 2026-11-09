@@ -27,6 +27,7 @@ from apps.attempts.views import (
     TeacherWarningView,
     TeacherManualViolationView,
     TeacherTerminateAttemptView,
+    TeacherRevokeViolationView,
     WebRTCSignalingView,
 )
 
@@ -53,6 +54,7 @@ urlpatterns = [
     path("attempts/<uuid:attempt_id>/teacher-warning/", TeacherWarningView.as_view()),
     path("attempts/<uuid:attempt_id>/teacher-violation/", TeacherManualViolationView.as_view()),
     path("attempts/<uuid:attempt_id>/teacher-terminate/", TeacherTerminateAttemptView.as_view()),
+    path("attempts/<uuid:attempt_id>/teacher-revoke-violation/", TeacherRevokeViolationView.as_view()),
     path("attempts/<uuid:attempt_id>/webrtc-signal/", WebRTCSignalingView.as_view()),
     path("results/", StudentResultsView.as_view()),
     path("results/<uuid:result_id>/", StudentResultDetailView.as_view()),

@@ -23,7 +23,8 @@ import {
   X,
   FileText,
   AlertOctagon,
-  Laptop
+  Laptop,
+  RotateCcw
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { examAPI } from '../../api/examAPI'
@@ -205,6 +206,25 @@ export default function LiveExamMonitor({ examId }) {
       void fetchMonitorData(true)
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to issue strike.'))
+    }
+  }
+
+  const handleRevokeStrike = async (student) => {
+    if (student.violation_count <= 0) {
+      toast.info(`${student.name} has 0 strikes to revoke.`)
+      return
+    }
+    const reason = prompt(
+      `Revoke 1 violation strike for ${student.name}? (Current: ${student.violation_count}/2)\nEnter brief note / reason:`,
+      'False alarm - reviewed by invigilator'
+    )
+    if (reason === null) return
+    try {
+      await examAPI.revokeTeacherViolation(student.attempt_id, reason.trim())
+      toast.success(`Violation strike revoked for ${student.name}`)
+      void fetchMonitorData(true)
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to revoke strike.'))
     }
   }
 
@@ -616,10 +636,11 @@ export default function LiveExamMonitor({ examId }) {
                     </div>
 
                     {!isTerminated && (
-                      <div className="grid grid-cols-3 gap-1.5">
+                      <div className={`grid ${student.violation_count > 0 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5`}>
                         <button
                           onClick={() => setWarningModalStudent(student)}
                           className="flex items-center justify-center gap-1 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl py-1 text-[11px] font-bold transition-all"
+                          title="Send Real-Time Warning Banner"
                         >
                           <Send className="h-3 w-3" />
                           Warn
@@ -627,13 +648,25 @@ export default function LiveExamMonitor({ examId }) {
                         <button
                           onClick={() => void handleIssueStrike(student)}
                           className="flex items-center justify-center gap-1 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl py-1 text-[11px] font-bold transition-all"
+                          title="Issue Manual Penalty Strike"
                         >
                           <AlertOctagon className="h-3 w-3" />
                           Strike
                         </button>
+                        {student.violation_count > 0 && (
+                          <button
+                            onClick={() => void handleRevokeStrike(student)}
+                            className="flex items-center justify-center gap-1 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl py-1 text-[11px] font-bold transition-all"
+                            title="Pardon / Revoke 1 Strike (False Alarm)"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            Revoke
+                          </button>
+                        )}
                         <button
                           onClick={() => void handleTerminateAttempt(student)}
                           className="flex items-center justify-center gap-1 bg-red-600 hover:bg-red-700 text-white rounded-xl py-1 text-[11px] font-bold transition-all shadow-sm"
+                          title="Terminate Exam & Auto-Submit Immediately"
                         >
                           <Ban className="h-3 w-3" />
                           Terminate
@@ -750,7 +783,28 @@ export default function LiveExamMonitor({ examId }) {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+            <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                {selectedStudentForEvidence.violation_count > 0 && !selectedStudentForEvidence.is_auto_submitted && (
+                  <button
+                    onClick={async () => {
+                      await handleRevokeStrike(selectedStudentForEvidence)
+                      setSelectedStudentForEvidence((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              violation_count: Math.max(0, prev.violation_count - 1),
+                            }
+                          : null
+                      )
+                    }}
+                    className="flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Pardon / Revoke 1 Strike (False Alarm)
+                  </button>
+                )}
+              </div>
               <button
                 onClick={() => setSelectedStudentForEvidence(null)}
                 className="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors"

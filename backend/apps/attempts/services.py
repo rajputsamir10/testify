@@ -771,6 +771,40 @@ def teacher_terminate_attempt(user, attempt_id, reason="teacher_terminated"):
     return {"success": True, "message": "Exam terminated and auto-submitted."}
 
 
+def teacher_revoke_violation(user, attempt_id, reason="Revoked by teacher"):
+    attempt = _get_attempt_for_staff(user, attempt_id)
+
+    if attempt.violation_count > 0:
+        attempt.violation_count = max(0, attempt.violation_count - 1)
+        clean_reason = str(reason or "Dismissed by invigilator").strip()[:300]
+
+        current_log = list(getattr(attempt, "violation_log", []) or [])
+        current_log.append({
+            "reason": f"Strike Revoked: {clean_reason}",
+            "timestamp": timezone.now().isoformat(),
+            "violation_number": attempt.violation_count,
+            "issued_by": "teacher",
+            "action": "revoked",
+        })
+        attempt.violation_log = current_log
+        attempt.teacher_warning = (
+            f"Notice: A previous violation strike was reviewed and revoked by the invigilator ({clean_reason}). "
+            f"Your current violation count is now {attempt.violation_count}/2."
+        )
+        attempt.save(update_fields=["violation_count", "violation_log", "teacher_warning"])
+        return {
+            "success": True,
+            "message": f"Violation strike revoked. Current count: {attempt.violation_count}/2.",
+            "violation_count": attempt.violation_count,
+        }
+
+    return {
+        "success": False,
+        "message": "Student has 0 violations to revoke.",
+        "violation_count": 0,
+    }
+
+
 def handle_webrtc_signaling(user, attempt_id, payload):
     user_role = getattr(user, "role", "")
     if user_role == "student":

@@ -42,6 +42,7 @@ export const examAPI = {
   getLiveExamMonitor: (examId) => api.get(`/student/exams/${examId}/live-monitor/`),
   sendTeacherWarning: (attemptId, message) => api.post(`/student/attempts/${attemptId}/teacher-warning/`, { message }),
   sendTeacherViolation: (attemptId, reason) => api.post(`/student/attempts/${attemptId}/teacher-violation/`, { reason }),
+  revokeTeacherViolation: (attemptId, reason = '') => api.post(`/student/attempts/${attemptId}/teacher-revoke-violation/`, { reason }),
   terminateExamAttempt: (attemptId, reason) => api.post(`/student/attempts/${attemptId}/teacher-terminate/`, { reason }),
   sendTeacherWebRTCSignal: (attemptId, payload) => api.post(`/student/attempts/${attemptId}/webrtc-signal/`, { payload }),
 }
