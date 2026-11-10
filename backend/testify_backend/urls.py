@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from django.http import JsonResponse
+from apps.organizations.views import VerifyStationKeyView
 
 urlpatterns = [
     path('api/health/', lambda r: JsonResponse({'status': 'healthy'})),
@@ -17,6 +18,7 @@ urlpatterns = [
     path("api/student/", include("apps.attempts.urls")),
     path("api/questions/", include("apps.questions.urls")),
     path("api/notifications/", include("apps.notifications.urls")),
+    path("api/station/verify-key/", VerifyStationKeyView.as_view()),
 ]
 
 if settings.DEBUG:

@@ -35,4 +35,10 @@ export const adminAPI = {
   
   listExams: () => api.get('/teacher/exams/'),
   deleteExam: (id) => api.delete(`/teacher/exams/${id}/`),
+
+  // Testify OS & Daily Station Keys
+  getDailyStationKey: () => api.get('/admin/organization/daily-station-key/'),
+  regenerateDailyStationKey: () => api.post('/admin/organization/daily-station-key/'),
+  downloadTestifyOS: () => api.get('/admin/organization/download-iso/'),
+  verifyStationKey: (stationKey) => api.post('/station/verify-key/', { station_key: stationKey }),
 }

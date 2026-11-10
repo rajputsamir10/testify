@@ -84,3 +84,120 @@ def upgrade_organization_plan(user, plan):
     org.plan = plan
     org.save(update_fields=["plan"])
     return org
+
+
+def get_or_create_daily_station_key(user, force_regenerate=False):
+    org = _get_admin_org(user)
+    if org.plan not in ["pro", "enterprise"] or not org.is_active:
+        raise PermissionDenied("Daily Station Keys require an active Institutional Pro or Enterprise subscription.")
+
+    import secrets
+    import string
+    from django.utils import timezone
+
+    today_str = timezone.now().strftime("%Y-%m-%d")
+    limits = dict(getattr(org, "custom_limits", {}) or {})
+    key_data = dict(limits.get("daily_station_key", {}) or {})
+
+    if force_regenerate or key_data.get("date") != today_str or not key_data.get("key"):
+        alphabet = string.ascii_uppercase + string.digits
+        # 6-character random alphanumeric code
+        random_code = "".join(secrets.choice(alphabet) for _ in range(6))
+        new_key = f"TK-{random_code}"
+        key_data = {
+            "date": today_str,
+            "key": new_key,
+            "created_at": timezone.now().isoformat(),
+        }
+        limits["daily_station_key"] = key_data
+        org.custom_limits = limits
+        org.save(update_fields=["custom_limits"])
+
+    return {
+        "station_key": key_data["key"],
+        "date": key_data["date"],
+        "organization_name": org.name,
+        "plan": org.plan,
+    }
+
+
+def verify_station_key(station_key):
+    clean_key = str(station_key or "").strip().upper()
+    if not clean_key:
+        return {"valid": False, "message": "Station Key is required."}
+
+    from django.utils import timezone
+    today_str = timezone.now().strftime("%Y-%m-%d")
+
+    # Search organizations with active paid plans
+    orgs = Organization.objects.filter(is_active=True, plan__in=["pro", "enterprise"])
+    for org in orgs:
+        limits = getattr(org, "custom_limits", {}) or {}
+        key_data = limits.get("daily_station_key", {}) or {}
+        if key_data.get("date") == today_str and key_data.get("key") == clean_key:
+            return {
+                "valid": True,
+                "organization_id": str(org.id),
+                "organization_name": org.name,
+                "message": "Station Verified",
+            }
+
+    return {
+        "valid": False,
+        "message": "Invalid or expired Station Key. Please contact your Institution Admin.",
+    }
+
+
+def get_testify_os_download_url(user):
+    org = _get_admin_org(user)
+    if org.plan not in ["pro", "enterprise"] or not org.is_active:
+        raise PermissionDenied("Testify OS Bare-Metal ISO download requires an active Institutional Pro or Enterprise subscription.")
+
+    import os
+    import requests
+    from django.conf import settings
+
+    github_token = getattr(settings, "GITHUB_TOKEN", None) or os.environ.get("GITHUB_TOKEN", "")
+    repo = getattr(settings, "GITHUB_REPOSITORY", None) or os.environ.get("GITHUB_REPOSITORY", "opinder23/testify")
+
+    headers = {"Accept": "application/vnd.github.v3+json"}
+    if github_token:
+        headers["Authorization"] = f"token {github_token}"
+
+    release_url = f"https://api.github.com/repos/{repo}/releases/tags/v1.0-iso"
+    try:
+        res = requests.get(release_url, headers=headers, timeout=10)
+    except Exception as err:
+        raise ValidationError({"detail": f"Failed to contact release server: {str(err)}"})
+
+    if res.status_code != 200:
+        raise ValidationError({"detail": f"Could not retrieve Testify OS release ({res.status_code}). Please verify release assets."})
+
+    release_data = res.json()
+    assets = release_data.get("assets", [])
+    iso_asset = next((a for a in assets if a.get("name") == "testify-os-x86_64.iso"), None)
+    if not iso_asset:
+        raise ValidationError({"detail": "Testify OS ISO asset not found in release."})
+
+    asset_id = iso_asset.get("id")
+    asset_url = f"https://api.github.com/repos/{repo}/releases/assets/{asset_id}"
+    headers_asset = {"Accept": "application/octet-stream"}
+    if github_token:
+        headers_asset["Authorization"] = f"token {github_token}"
+
+    try:
+        asset_res = requests.get(asset_url, headers=headers_asset, allow_redirects=False, timeout=10)
+        if asset_res.status_code in [301, 302, 307] and "Location" in asset_res.headers:
+            return {
+                "download_url": asset_res.headers["Location"],
+                "filename": "testify-os-x86_64.iso",
+                "size_bytes": iso_asset.get("size", 0),
+            }
+    except Exception:
+        pass
+
+    return {
+        "download_url": iso_asset.get("browser_download_url"),
+        "filename": "testify-os-x86_64.iso",
+        "size_bytes": iso_asset.get("size", 0),
+    }

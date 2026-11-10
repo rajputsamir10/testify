@@ -1,10 +1,13 @@
 from django.urls import path
 
 from apps.organizations.views import (
+    AdminDailyStationKeyView,
+    AdminDownloadTestifyOSView,
     AdminOrganizationPlanView,
     AdminOrganizationPlanUpgradeView,
     AdminOrganizationStatsView,
     AdminOrganizationView,
+    VerifyStationKeyView,
 )
 
 urlpatterns = [
@@ -12,4 +15,7 @@ urlpatterns = [
     path("organization/stats/", AdminOrganizationStatsView.as_view()),
     path("organization/plan/", AdminOrganizationPlanView.as_view()),
     path("organization/plan/upgrade/", AdminOrganizationPlanUpgradeView.as_view()),
+    path("organization/daily-station-key/", AdminDailyStationKeyView.as_view()),
+    path("organization/download-iso/", AdminDownloadTestifyOSView.as_view()),
+    path("station/verify-key/", VerifyStationKeyView.as_view()),
 ]
