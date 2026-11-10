@@ -2,7 +2,18 @@
 
 import { createElement, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight, ArrowRight, Clock, HardDrive } from 'lucide-react'
+import {
+  BookOpenCheck,
+  Building2,
+  LibraryBig,
+  Users2,
+  ArrowUpRight,
+  ArrowRight,
+  Clock,
+  HardDrive,
+  Download,
+  Key,
+} from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
@@ -43,7 +54,30 @@ function AdminDashboard() {
   const [enterpriseRequests, setEnterpriseRequests] = useState([])
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
+  const [downloadingIso, setDownloadingIso] = useState(false)
   const enterpriseToastShownRef = useRef(false)
+
+  const handleDownloadIso = async () => {
+    setDownloadingIso(true)
+    try {
+      const { data } = await adminAPI.downloadTestifyOS()
+      if (data?.download_url) {
+        toast.success('Directing to secure Testify OS download...')
+        window.location.href = data.download_url
+      } else {
+        toast.error('Download link could not be generated. Please contact support.')
+      }
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          'Failed to retrieve Testify OS download. Institutional Pro or Enterprise plan required.'
+        )
+      )
+    } finally {
+      setDownloadingIso(false)
+    }
+  }
 
   // Chat State
   const [activeChatReq, setActiveChatReq] = useState(null)
@@ -501,14 +535,25 @@ function AdminDashboard() {
           </div>
         </div>
 
-        <button
-          onClick={() => router.push('/admin/organization')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:brightness-105"
-        >
-          <HardDrive className="h-3.5 w-3.5" />
-          Download ISO & View Station Key
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleDownloadIso}
+            disabled={downloadingIso}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:brightness-105 disabled:opacity-50"
+          >
+            <Download className={`h-3.5 w-3.5 ${downloadingIso ? 'animate-bounce' : ''}`} />
+            {downloadingIso ? 'Generating Link...' : 'Download ISO (x86_64)'}
+          </button>
+
+          <button
+            onClick={() => router.push('/admin/organization')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Key className="h-3.5 w-3.5 text-indigo-600 dark:text-cyan-400" />
+            Station Keys
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3 items-start">
