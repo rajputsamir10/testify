@@ -275,7 +275,10 @@ class ForgotPasswordView(APIView):
     def post(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        email = services.forgot_password(serializer.validated_data["identifier"])
+        email = services.forgot_password(
+            serializer.validated_data["identifier"],
+            role=serializer.validated_data.get("role"),
+        )
         return Response(
             {"detail": "OTP sent to email.", "email": email},
             status=status.HTTP_200_OK,
@@ -292,6 +295,7 @@ class VerifyOTPView(APIView):
         reset_token = services.verify_otp(
             serializer.validated_data["email"],
             serializer.validated_data["otp"],
+            role=serializer.validated_data.get("role"),
         )
         return Response(
             {"detail": "OTP verified successfully.", "reset_token": reset_token},
@@ -310,6 +314,7 @@ class ResetPasswordView(APIView):
             serializer.validated_data["email"],
             serializer.validated_data["reset_token"],
             serializer.validated_data["new_password"],
+            role=serializer.validated_data.get("role"),
         )
         return Response({"detail": "Password reset successful."}, status=status.HTTP_200_OK)
 

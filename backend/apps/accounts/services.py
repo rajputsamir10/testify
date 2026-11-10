@@ -411,18 +411,23 @@ def change_password(user: CustomUser, old_password: str, new_password: str):
     )
 
 
-def _resolve_user_for_forgot_password(identifier: str) -> CustomUser:
+def _resolve_user_for_forgot_password(identifier: str, role: str = None) -> CustomUser:
     cleaned = str(identifier).strip()
 
     if not cleaned:
         raise ValidationError({"identifier": "Identifier is required."})
 
     if "@" in cleaned:
-        try:
-            return CustomUser.objects.get(email__iexact=cleaned)
-        except CustomUser.DoesNotExist:
-            logger.info("Password reset requested for unknown email: %s", cleaned)
-            return None
+        qs = CustomUser.objects.filter(email__iexact=cleaned)
+        if role:
+            role_match = qs.filter(role=role).first()
+            if role_match:
+                return role_match
+        first_match = qs.first()
+        if first_match:
+            return first_match
+        logger.info("Password reset requested for unknown email: %s", cleaned)
+        return None
 
     teacher_matches = list(CustomUser.objects.filter(teacher_id=cleaned))
     roll_matches = list(CustomUser.objects.filter(roll_number=cleaned))
@@ -432,17 +437,18 @@ def _resolve_user_for_forgot_password(identifier: str) -> CustomUser:
         logger.info("Password reset requested for unknown identifier: %s", cleaned)
         return None
 
-    if len(matches) > 1:
-        logger.info("Password reset ambiguous identifier: %s", cleaned)
-        return None
+    if role:
+        for u in matches:
+            if u.role == role:
+                return u
 
     return matches[0]
 
 
-def forgot_password(identifier: str):
-    user = _resolve_user_for_forgot_password(identifier)
+def forgot_password(identifier: str, role: str = None):
+    user = _resolve_user_for_forgot_password(identifier, role=role)
     if not user:
-        return str(identifier).strip()
+        raise ValidationError({"identifier": "No active account found with this email, roll number, or teacher ID."})
 
     email = user.email
 
@@ -457,22 +463,35 @@ def forgot_password(identifier: str):
         expires_at=expires_at,
     )
 
-    logger.info("OTP requested for %s", email)
-    send_mail(
-        subject="Testify password reset OTP",
-        message=f"Your OTP is {raw_code}. It expires in {OTP_MINUTES} minutes.",
-        from_email=None,
-        recipient_list=[email],
-        fail_silently=False,
-    )
+    logger.info("==========================================")
+    logger.info("🔑 PASSWORD RESET OTP for %s (%s): %s", email, user.role, raw_code)
+    logger.info("==========================================")
+
+    try:
+        send_mail(
+            subject="Testify password reset OTP",
+            message=f"Your OTP is {raw_code}. It expires in {OTP_MINUTES} minutes.",
+            from_email=None,
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        logger.error("Failed to send OTP email to %s: %s", email, exc)
+        from django.conf import settings
+        if not getattr(settings, 'DEBUG', False):
+            raise ValidationError({"detail": f"Failed to deliver email: {str(exc)}. Please verify your mail provider credentials."})
 
     return email
 
 
-def verify_otp(email: str, submitted_code: str) -> str:
-    try:
-        user = CustomUser.objects.get(email=email)
-    except CustomUser.DoesNotExist:
+def verify_otp(email: str, submitted_code: str, role: str = None) -> str:
+    qs = CustomUser.objects.filter(email__iexact=email)
+    if role:
+        user = qs.filter(role=role).first()
+    else:
+        user = qs.first()
+
+    if not user:
         raise ValidationError({"detail": "Invalid or expired OTP."})
 
     otp = OTPCode.objects.filter(user=user, is_used=False).order_by("-created_at").first()
@@ -503,10 +522,14 @@ def verify_otp(email: str, submitted_code: str) -> str:
     return reset_token
 
 
-def reset_password(email: str, reset_token: str, new_password: str):
-    try:
-        user = CustomUser.objects.get(email=email)
-    except CustomUser.DoesNotExist:
+def reset_password(email: str, reset_token: str, new_password: str, role: str = None):
+    qs = CustomUser.objects.filter(email__iexact=email)
+    if role:
+        user = qs.filter(role=role).first()
+    else:
+        user = qs.first()
+
+    if not user:
         raise ValidationError({"detail": "Unable to reset password."})
 
     if not reset_token:
