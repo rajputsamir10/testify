@@ -300,9 +300,9 @@ function StudentLogin({ initialKiosk = false }) {
                     <div className="group relative">
                       <Key className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-600 dark:group-focus-within:text-cyan-400" />
                       <input
-                        className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-4 text-center font-mono text-xl font-black uppercase tracking-[0.25em] text-slate-900 placeholder:text-slate-400 transition-all focus:border-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-600/15 dark:border-slate-600 dark:bg-[#1a2945] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/20"
-                        placeholder="TK-XXXXXX"
-                        maxLength={10}
+                        className="auth-input w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-4 text-center font-mono text-xl font-black uppercase tracking-[0.2em] text-slate-900 placeholder:text-slate-400 transition-all focus:border-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-600/15 dark:border-slate-600 dark:bg-[#1a2945] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/20"
+                        placeholder="TK-XXXX-XXXX"
+                        maxLength={14}
                         value={stationKeyInput}
                         onChange={(e) => setStationKeyInput(e.target.value.toUpperCase())}
                       />

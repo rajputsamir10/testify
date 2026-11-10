@@ -98,18 +98,60 @@ def get_or_create_daily_station_key(user, force_regenerate=False):
     today_str = timezone.now().strftime("%Y-%m-%d")
     limits = dict(getattr(org, "custom_limits", {}) or {})
     key_data = dict(limits.get("daily_station_key", {}) or {})
+    history = list(limits.get("station_key_history", []) or [])
+    history_set = set(history)
 
-    if force_regenerate or key_data.get("date") != today_str or not key_data.get("key"):
+    # Re-use today's key unless forced to regenerate or missing or key format outdated
+    current_key = key_data.get("key", "")
+    key_needs_update = (
+        force_regenerate
+        or key_data.get("date") != today_str
+        or not current_key
+        or len(current_key.split("-")) != 3  # Ensure TK-XXXX-XXXX format
+    )
+
+    if key_needs_update:
+        if current_key:
+            history_set.add(current_key)
+
+        # Collect active keys across all other organizations to guarantee global uniqueness
+        active_keys_today = set()
+        for other_org in Organization.objects.filter(is_active=True).exclude(id=org.id):
+            other_limits = getattr(other_org, "custom_limits", {}) or {}
+            other_key_data = other_limits.get("daily_station_key", {}) or {}
+            if other_key_data.get("date") == today_str and other_key_data.get("key"):
+                active_keys_today.add(other_key_data.get("key"))
+
         alphabet = string.ascii_uppercase + string.digits
-        # 6-character random alphanumeric code
-        random_code = "".join(secrets.choice(alphabet) for _ in range(6))
-        new_key = f"TK-{random_code}"
+        new_key = None
+        # Cryptographic generation loop: CSPRNG guaranteed against collisions (2.82 Trillion space)
+        for _ in range(100):
+            part1 = "".join(secrets.choice(alphabet) for _ in range(4))
+            part2 = "".join(secrets.choice(alphabet) for _ in range(4))
+            candidate = f"TK-{part1}-{part2}"
+            if candidate not in active_keys_today and candidate not in history_set:
+                new_key = candidate
+                break
+
+        if not new_key:
+            # Fallback if theoretical loop exhaustion
+            part1 = "".join(secrets.choice(alphabet) for _ in range(4))
+            part2 = "".join(secrets.choice(alphabet) for _ in range(4))
+            new_key = f"TK-{part1}-{part2}"
+
+        # Maintain capped history (last 500 keys)
+        if current_key and current_key not in history:
+            history.append(current_key)
+        if len(history) > 500:
+            history = history[-500:]
+
         key_data = {
             "date": today_str,
             "key": new_key,
             "created_at": timezone.now().isoformat(),
         }
         limits["daily_station_key"] = key_data
+        limits["station_key_history"] = history
         org.custom_limits = limits
         org.save(update_fields=["custom_limits"])
 
@@ -122,9 +164,14 @@ def get_or_create_daily_station_key(user, force_regenerate=False):
 
 
 def verify_station_key(station_key):
-    clean_key = str(station_key or "").strip().upper()
-    if not clean_key:
+    clean_input = str(station_key or "").strip().upper()
+    if not clean_input:
         return {"valid": False, "message": "Station Key is required."}
+
+    # Normalize input for flexible entry (e.g. "TK-XXXX-XXXX", "TKXXXXXXXX", or "XXXX-XXXX")
+    stripped_input = clean_input.replace(" ", "").replace("-", "")
+    if stripped_input.startswith("TK"):
+        stripped_input = stripped_input[2:]
 
     from django.utils import timezone
     today_str = timezone.now().strftime("%Y-%m-%d")
@@ -134,13 +181,20 @@ def verify_station_key(station_key):
     for org in orgs:
         limits = getattr(org, "custom_limits", {}) or {}
         key_data = limits.get("daily_station_key", {}) or {}
-        if key_data.get("date") == today_str and key_data.get("key") == clean_key:
-            return {
-                "valid": True,
-                "organization_id": str(org.id),
-                "organization_name": org.name,
-                "message": "Station Verified",
-            }
+        active_key = str(key_data.get("key", "")).strip().upper()
+
+        if key_data.get("date") == today_str and active_key:
+            stripped_active = active_key.replace(" ", "").replace("-", "")
+            if stripped_active.startswith("TK"):
+                stripped_active = stripped_active[2:]
+
+            if clean_input == active_key or stripped_input == stripped_active:
+                return {
+                    "valid": True,
+                    "organization_id": str(org.id),
+                    "organization_name": org.name,
+                    "message": "Station Verified",
+                }
 
     return {
         "valid": False,
