@@ -2,7 +2,7 @@
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+![License](https://img.shields.io/badge/license-Proprietary-red)
 ![Next.js](https://img.shields.io/badge/Next.js-App_Router-black)
 ![Django](https://img.shields.io/badge/Django-5.0-darkgreen)
 
@@ -353,10 +353,10 @@ Deploy the frontend statically using your preferred modern hosting provider and 
 
 ## 19. License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project, including the Testify core platform, Testify OS bare-metal ISO, and backend APIs, is proprietary software licensed under the **Sharkgrid Proprietary License**. See the [LICENSE](LICENSE) file for complete details.
 
 ---
 
 ## 20. Author / Credits
 
-Designed and developed by the **Testify Engineering Team**.
+Architected, engineered, and maintained by **Sharkgrid**.
