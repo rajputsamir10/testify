@@ -123,30 +123,30 @@ export default function Landing() {
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0b1322]/90">
         <nav className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-3 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white shadow-lg shadow-indigo-600/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div className="flex flex-col">
               <span className="leading-none">Testify</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-[#56B6C6]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">
                 Secure CBT Ecosystem
               </span>
             </div>
           </div>
 
           <div className="hidden items-center gap-8 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 md:flex">
-            <a href="#features" className="transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Features</a>
-            <a href="#testify-os" className="transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Testify OS</a>
-            <a href="#proctoring" className="transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">AI Proctoring</a>
-            <a href="#portals" className="transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Portals</a>
-            <a href="#pricing" className="transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Licensing</a>
+            <a href="#features" className="transition hover:text-indigo-600 dark:hover:text-cyan-400">Features</a>
+            <a href="#testify-os" className="transition hover:text-indigo-600 dark:hover:text-cyan-400">Testify OS</a>
+            <a href="#proctoring" className="transition hover:text-indigo-600 dark:hover:text-cyan-400">AI Proctoring</a>
+            <a href="#portals" className="transition hover:text-indigo-600 dark:hover:text-cyan-400">Portals</a>
+            <a href="#pricing" className="transition hover:text-indigo-600 dark:hover:text-cyan-400">Licensing</a>
           </div>
 
           <div className="flex items-center gap-3">
             <ThemeToggleButton compact />
             <Link
               href="/login-selection"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-indigo-600/25 transition-all hover:shadow-lg hover:shadow-indigo-600/40"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-indigo-600/25 transition-all hover:shadow-lg hover:shadow-indigo-600/40"
             >
               Exam Portal Login
               <ArrowRight className="h-4 w-4" />
@@ -159,22 +159,22 @@ export default function Landing() {
         {/* ── HERO SECTION ── */}
         <section className="relative overflow-hidden px-6 pt-20 pb-28">
           <div className="pointer-events-none absolute -top-40 -right-40 h-[550px] w-[550px] rounded-full bg-indigo-500/10 blur-[130px]" />
-          <div className="pointer-events-none absolute -bottom-40 -left-40 h-[550px] w-[550px] rounded-full bg-[#56B6C6]/10 blur-[130px]" />
+          <div className="pointer-events-none absolute -bottom-40 -left-40 h-[550px] w-[550px] rounded-full bg-cyan-500/10 blur-[130px]" />
 
           <div className="mx-auto max-w-7xl">
             <div className="text-center">
               {/* Trust Badge */}
               <div className="inline-flex items-center gap-2.5 rounded-full border border-indigo-200 bg-indigo-50/80 px-4 py-1.5 text-xs font-bold tracking-wide text-indigo-700 shadow-sm backdrop-blur dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300">
-                <Shield className="h-4 w-4 text-indigo-600 dark:text-[#56B6C6]" />
+                <Shield className="h-4 w-4 text-indigo-600 dark:text-cyan-400" />
                 <span>Institutional-Grade Computer-Based Testing & Proctoring</span>
                 <span className="hidden sm:inline text-indigo-400 dark:text-indigo-500">•</span>
-                <span className="hidden sm:inline font-mono text-[11px] text-indigo-600 dark:text-[#56B6C6]">Air-Gapped & Cloud Ready</span>
+                <span className="hidden sm:inline font-mono text-[11px] text-indigo-600 dark:text-cyan-400">Air-Gapped & Cloud Ready</span>
               </div>
 
               {/* Main Headline */}
               <h1 className="mt-8 text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
                 Tamper-Proof Examinations. <br />
-                <span className="bg-gradient-to-r from-[#170C79] via-indigo-600 to-[#56B6C6] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 bg-clip-text text-transparent">
                   Zero Integrity Compromise.
                 </span>
               </h1>
@@ -190,7 +190,7 @@ export default function Landing() {
               <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#170C79] to-[#56B6C6] px-8 py-4 text-sm font-extrabold text-white shadow-xl shadow-indigo-600/30 transition-all hover:scale-[1.02] hover:shadow-2xl hover:shadow-indigo-600/40"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-8 py-4 text-sm font-extrabold text-white shadow-xl shadow-indigo-600/30 transition-all hover:scale-[1.02] hover:shadow-2xl hover:shadow-indigo-600/40"
                 >
                   <GraduationCap className="h-5 w-5" />
                   Enter Examination Portal
@@ -201,7 +201,7 @@ export default function Landing() {
                   href="#testify-os"
                   className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-7 py-4 text-sm font-bold text-slate-800 shadow-sm transition-all hover:border-indigo-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111e33] dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:bg-slate-800"
                 >
-                  <Terminal className="h-5 w-5 text-indigo-600 dark:text-[#56B6C6]" />
+                  <Terminal className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
                   Discover Testify OS
                 </a>
               </div>
@@ -570,7 +570,7 @@ export default function Landing() {
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               {/* Feature 1 */}
               <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/50 p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-[#0e1828]">
-                <div className="mb-6 inline-flex rounded-2xl bg-indigo-100 p-4 text-[#170C79] dark:bg-indigo-950 dark:text-indigo-300">
+                <div className="mb-6 inline-flex rounded-2xl bg-indigo-100 p-4 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
                   <Terminal className="h-6 w-6" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Bare-Metal Kiosk OS</h3>
@@ -581,7 +581,7 @@ export default function Landing() {
 
               {/* Feature 2 */}
               <div className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/50 p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-[#0e1828]">
-                <div className="mb-6 inline-flex rounded-2xl bg-[#56B6C6]/20 p-4 text-[#170C79] dark:text-[#56B6C6]">
+                <div className="mb-6 inline-flex rounded-2xl bg-cyan-100/70 p-4 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400">
                   <Eye className="h-6 w-6" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Edge AI Computer Vision</h3>
@@ -730,7 +730,7 @@ export default function Landing() {
             <div className="grid gap-8 md:grid-cols-3">
               {/* Card 1 */}
               <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-8 space-y-4 dark:border-slate-800 dark:bg-[#0e1828]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-[#170C79] dark:bg-indigo-950 dark:text-indigo-300">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
                   <Smartphone className="h-6 w-6" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Edge Mobile Phone Detection</h3>
@@ -741,7 +741,7 @@ export default function Landing() {
 
               {/* Card 2 */}
               <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-8 space-y-4 dark:border-slate-800 dark:bg-[#0e1828]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#56B6C6]/20 text-[#170C79] dark:text-[#56B6C6]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-100/70 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400">
                   <Video className="h-6 w-6" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Zero-Delay WebRTC Feed</h3>
@@ -806,7 +806,7 @@ export default function Landing() {
                 </ul>
                 <Link
                   href="/student-login"
-                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-[#56B6C6]"
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-cyan-400"
                 >
                   Student Login <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -837,7 +837,7 @@ export default function Landing() {
                 </ul>
                 <Link
                   href="/teacher-login"
-                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-[#56B6C6]"
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-cyan-400"
                 >
                   Faculty Login <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -868,7 +868,7 @@ export default function Landing() {
                 </ul>
                 <Link
                   href="/admin-login"
-                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-[#56B6C6]"
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-cyan-400"
                 >
                   Admin Login <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -935,7 +935,7 @@ export default function Landing() {
                     onClick={() => handlePlanAction(plan)}
                     className={`mt-10 w-full rounded-xl py-3.5 text-xs font-extrabold uppercase tracking-wider transition-all ${
                       plan.is_featured
-                        ? 'bg-gradient-to-r from-[#170C79] to-[#56B6C6] text-white shadow-md hover:shadow-lg'
+                        ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-md hover:shadow-lg'
                         : 'border border-slate-300 bg-white text-slate-900 hover:border-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-indigo-500'
                     }`}
                   >
@@ -949,7 +949,7 @@ export default function Landing() {
 
         {/* ── CALL TO ACTION BANNER ── */}
         <section className="px-6 py-28 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#070d18]">
-          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-900 via-[#170C79] to-[#0c1626] p-12 text-center text-white shadow-2xl md:p-16">
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 p-12 text-center text-white shadow-2xl md:p-16">
             <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
             <div className="relative z-10 space-y-6">
               <h2 className="text-3xl font-black sm:text-5xl tracking-tight">
@@ -961,7 +961,7 @@ export default function Landing() {
               <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
                 <Link
                   href="/login-selection"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-sm font-extrabold text-[#170C79] shadow-xl transition-all hover:bg-slate-100"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-sm font-extrabold text-indigo-900 shadow-xl transition-all hover:bg-slate-100"
                 >
                   Access Exam Portal
                   <ArrowRight className="h-4 w-4" />
@@ -983,7 +983,7 @@ export default function Landing() {
         <div className="mx-auto grid w-full max-w-7xl gap-10 md:grid-cols-4">
           <div>
             <div className="flex items-center gap-2.5 text-2xl font-black text-slate-900 dark:text-white">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#170C79] to-[#56B6C6] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <span>Testify</span>
@@ -996,20 +996,20 @@ export default function Landing() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Architecture</h4>
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
-              <a href="#testify-os" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Testify OS Kiosk</a>
-              <a href="#proctoring" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Edge AI Proctoring</a>
-              <a href="#features" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Hardware Port Lockdown</a>
-              <a href="#features" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">20s Shift Reset</a>
+              <a href="#testify-os" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Testify OS Kiosk</a>
+              <a href="#proctoring" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Edge AI Proctoring</a>
+              <a href="#features" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Hardware Port Lockdown</a>
+              <a href="#features" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">20s Shift Reset</a>
             </div>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Portals</h4>
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
-              <Link href="/student-login" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Candidate Testing</Link>
-              <Link href="/teacher-login" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Faculty & Proctoring</Link>
-              <Link href="/admin-login" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Institution Admin</Link>
-              <Link href="/login-selection" className="block transition hover:text-indigo-600 dark:hover:text-[#56B6C6]">Unified Login Hub</Link>
+              <Link href="/student-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Candidate Testing</Link>
+              <Link href="/teacher-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Faculty & Proctoring</Link>
+              <Link href="/admin-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Institution Admin</Link>
+              <Link href="/login-selection" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Unified Login Hub</Link>
             </div>
           </div>
 
@@ -1034,7 +1034,7 @@ export default function Landing() {
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 dark:border-slate-800 md:flex-row">
           <p>© 2026 Testify Ecosystem. All rights reserved.</p>
-          <div className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-[#56B6C6]">
+          <div className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-cyan-400">
             <ShieldCheck className="h-4 w-4" />
             Zero-Compromise Examination Integrity
           </div>

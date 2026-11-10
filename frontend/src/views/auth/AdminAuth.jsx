@@ -300,16 +300,16 @@ function AdminAuth() {
   }
 
   return (
-    <div className="auth-page min-h-screen bg-[#8ACBD0] font-body text-[#0F172A]">
+    <div className="auth-page min-h-screen bg-slate-50 font-body text-slate-900 transition-colors duration-200 dark:bg-[#070d18] dark:text-[#f8fafc]">
       <div className="flex min-h-screen flex-col lg:flex-row">
-        <section className="relative hidden items-center justify-center overflow-hidden bg-[#170C79] p-8 text-white lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
-          <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/50 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-indigo-900/50 blur-3xl" />
+        <section className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-[#070d18] p-8 text-white lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 lg:p-16">
+          <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl" />
+          <div className="absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-cyan-600/20 blur-3xl" />
 
           <div className="relative z-10 w-full max-w-xl">
             <div className="mb-16 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-lg">
-                <GraduationCap className="h-7 w-7 text-[#170C79]" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-lg text-indigo-600">
+                <GraduationCap className="h-7 w-7" />
               </div>
               <span className="font-headline text-3xl font-extrabold tracking-tight">Testify</span>
             </div>
@@ -318,41 +318,41 @@ function AdminAuth() {
               <h2 className="font-headline text-4xl font-extrabold leading-tight lg:text-6xl">
                 Welcome back,
                 <br />
-                <span className="text-indigo-200">Admin</span>
+                <span className="text-cyan-400">Administrator</span>
               </h2>
-              <p className="max-w-md text-lg font-medium text-indigo-100 opacity-90 lg:text-xl">
+              <p className="max-w-md text-lg font-medium text-slate-300 opacity-90 lg:text-xl">
                 Manage institutions, users, and global configurations from your central dashboard.
               </p>
             </div>
 
             <div className="mt-16 grid gap-6">
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 transition-all group-hover:bg-white group-hover:text-indigo-600">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-lg font-bold">Manage Organizations</h4>
-                  <p className="text-sm text-indigo-200">Oversee all tenant structures and policies.</p>
+                  <p className="text-sm text-slate-400">Oversee all tenant structures and policies.</p>
                 </div>
               </div>
 
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 transition-all group-hover:bg-white group-hover:text-indigo-600">
                   <Activity className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-lg font-bold">System Health</h4>
-                  <p className="text-sm text-indigo-200">Real-time metrics on platform performance.</p>
+                  <p className="text-sm text-slate-400">Real-time metrics on platform performance.</p>
                 </div>
               </div>
 
               <div className="group flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-all group-hover:bg-white group-hover:text-[#170C79]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 transition-all group-hover:bg-white group-hover:text-indigo-600">
                   <UserCog className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-lg font-bold">Global User Control</h4>
-                  <p className="text-sm text-indigo-200">Comprehensive access management tools.</p>
+                  <p className="text-sm text-slate-400">Comprehensive access management tools.</p>
                 </div>
               </div>
             </div>
@@ -361,27 +361,27 @@ function AdminAuth() {
 
         <main
           className={[
-            'auth-panel flex flex-col items-center bg-[#8ACBD0] p-8 lg:min-h-screen lg:w-1/2 lg:p-16',
+            'auth-panel flex flex-col items-center bg-slate-50 p-8 dark:bg-[#070d18] lg:min-h-screen lg:w-1/2 lg:p-16',
             tab === 'signup' ? 'lg:justify-start lg:overflow-visible' : 'lg:justify-center lg:overflow-visible',
           ].join(' ')}
         >
           <div className="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#170C79] shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-[#8ACBD0]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Link>
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#170C79] text-white shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <span className="font-headline text-lg font-black tracking-tight text-[#170C79] dark:text-[#8ACBD0]">Testify</span>
+              <span className="font-headline text-lg font-black tracking-tight text-slate-900 dark:text-white">Testify</span>
             </div>
           </div>
 
-          <div className="auth-frame-card w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl sm:p-8 backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111e33]/95">
+          <div className="auth-frame-card w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl sm:p-8 backdrop-blur-md dark:border-slate-800 dark:bg-[#0c1626]">
             <div className="mb-8">
               <h1 className="font-headline mb-2 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-white">
                 {requires2FA ? 'Two-Factor Auth' : 'Admin Portal'}
@@ -412,7 +412,7 @@ function AdminAuth() {
                 <button
                   type="submit"
                   disabled={verifying2FA || twoFactorToken.length < 6}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] disabled:opacity-50"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 py-3.5 font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:scale-[1.01] active:scale-[0.98] disabled:opacity-50"
                 >
                   {verifying2FA ? (
                     <>
@@ -430,7 +430,7 @@ function AdminAuth() {
                 <button
                   type="button"
                   onClick={() => setRequires2FA(false)}
-                  className="w-full text-center text-sm font-bold text-[#475569] hover:text-[#170C79]"
+                  className="w-full text-center text-xs font-bold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
                   Back to Login
                 </button>
@@ -485,7 +485,7 @@ function AdminAuth() {
                     <button
                       type="submit"
                       disabled={loginForm.formState.isSubmitting}
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 active:scale-[0.98]"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 py-3.5 font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:scale-[1.01] active:scale-[0.98]"
                     >
                       {loginForm.formState.isSubmitting ? (
                         <>
@@ -524,7 +524,7 @@ function AdminAuth() {
                       type="button"
                       onClick={onSendSignupOtp}
                       disabled={otpBusy || !signupEmail || otpResendSeconds > 0 || !!emailExistsError}
-                      className="w-full rounded-xl border border-[#170C79]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#170C79] transition-colors hover:bg-[#8ACBD0] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-900/60 dark:bg-slate-900 dark:text-cyan-400 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {otpResendSeconds > 0
                         ? `Resend Verification Code (${otpResendSeconds}s)`
@@ -547,7 +547,7 @@ function AdminAuth() {
                           type="button"
                           onClick={onVerifySignupOtp}
                           disabled={otpBusy || otpVerified}
-                          className="w-full rounded-xl border border-[#170C79] bg-[#170C79] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#11085c] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {otpVerified ? 'Email Verified' : 'Verify Code'}
                         </button>
@@ -593,7 +593,7 @@ function AdminAuth() {
                     <button
                       type="submit"
                       disabled={disableSignupSubmit || signupForm.formState.isSubmitting}
-                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#170C79] py-4 font-bold text-[#f4f1ff] shadow-lg shadow-[#170C79]/20 transition-all hover:bg-[#11085c] hover:shadow-[#170C79]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 py-3.5 font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {signupForm.formState.isSubmitting ? (
                         <>
@@ -613,17 +613,17 @@ function AdminAuth() {
             )}
 
             <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Link href="/forgot-password" className="text-sm font-semibold text-[#170C79] dark:text-[#8ACBD0] transition-colors hover:underline">
+              <Link href="/forgot-password" className="text-xs font-bold text-indigo-600 dark:text-cyan-400 transition-colors hover:underline">
                 Forgot Password?
               </Link>
               <div className="flex gap-4">
-                <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white">
+                <button type="button" className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-800 dark:hover:text-white">
                   <CircleHelp className="h-4 w-4" />
                   Need Help?
                 </button>
                 <button
                   type="button"
-                  className="flex items-center gap-1 text-sm font-semibold text-[#475569] dark:text-slate-300 transition-colors hover:text-[#0F172A] dark:hover:text-white"
+                  className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-800 dark:hover:text-white"
                   onClick={() => router.push('/')}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -633,13 +633,13 @@ function AdminAuth() {
             </div>
           </div>
 
-          <div className="auth-support-card mt-6 flex w-full max-w-md items-center gap-4 rounded-xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-[#111e33]/80">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#170C79]/10 text-[#170C79] dark:bg-indigo-500/15 dark:text-[#8ACBD0]">
+          <div className="auth-support-card mt-6 flex w-full max-w-md items-center gap-4 rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-[#0c1626]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-cyan-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-white">Secure Access</h3>
-              <p className="mt-0.5 text-[11px] text-[#475569] dark:text-slate-300">Admin sessions are monitored for security and compliance.</p>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Secure Access</h3>
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Admin sessions are monitored for security and compliance.</p>
             </div>
           </div>
 

@@ -39,23 +39,23 @@ export default function AppLanding() {
       className={`min-h-screen flex flex-col justify-between relative overflow-hidden font-sans transition-colors duration-200 ${
         isDark
           ? 'bg-gradient-to-b from-[#0b1322] via-[#0d182b] to-[#060f1f] text-[#e8efff]'
-          : 'bg-gradient-to-b from-[#e5f4f5] via-[#f0f8f9] to-[#e8f5f6] text-[#0F172A]'
+          : 'bg-gradient-to-b from-slate-50 via-indigo-50/20 to-slate-100 text-slate-900'
       }`}
     >
-      {/* Background glowing ambient gradients matching Testify brand mist & navy */}
+      {/* Background glowing ambient gradients matching Testify modern indigo & cyan */}
       <div
         className={`absolute -top-32 -left-32 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isDark ? 'bg-indigo-600/20' : 'bg-[#8ACBD0]/40'
+          isDark ? 'bg-indigo-600/20' : 'bg-indigo-500/15'
         }`}
       />
       <div
         className={`absolute top-1/3 -right-32 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isDark ? 'bg-[#170C79]/40' : 'bg-[#170C79]/10'
+          isDark ? 'bg-cyan-500/10' : 'bg-cyan-500/10'
         }`}
       />
       <div
         className={`absolute -bottom-32 left-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isDark ? 'bg-teal-500/15' : 'bg-[#8ACBD0]/30'
+          isDark ? 'bg-teal-500/15' : 'bg-indigo-300/15'
         }`}
       />
 
@@ -65,13 +65,13 @@ export default function AppLanding() {
           onClick={handleLogoTap}
           className="flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform"
         >
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-[#170C79] to-[#56B6C6] flex items-center justify-center shadow-lg shadow-[#170C79]/25 text-white">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-600/25 text-white">
             <GraduationCap className="h-6 w-6" />
           </div>
           <div>
             <span
               className={`text-xl font-black tracking-tight block leading-none ${
-                isDark ? 'text-white' : 'text-[#170C79]'
+                isDark ? 'text-white' : 'text-slate-900'
               }`}
             >
               Testify
@@ -175,7 +175,7 @@ export default function AppLanding() {
             className={`group block w-full p-4 rounded-2xl active:scale-[0.98] transition-all border shadow-sm backdrop-blur-md ${
               isDark
                 ? 'bg-[#111e33]/90 hover:bg-[#162540] border-slate-700/60 text-[#e8efff]'
-                : 'bg-white/95 hover:bg-white border-[#8ACBD0]/50 text-[#0F172A]'
+                : 'bg-white/95 hover:bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -184,7 +184,7 @@ export default function AppLanding() {
                   className={`h-12 w-12 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform border ${
                     isDark
                       ? 'bg-purple-500/15 border-purple-500/30 text-purple-300'
-                      : 'bg-[#170C79]/10 border-[#170C79]/15 text-[#170C79]'
+                      : 'bg-purple-50 border-purple-200 text-purple-600'
                   }`}
                 >
                   <BookOpenCheck className="h-6 w-6" />
@@ -192,14 +192,14 @@ export default function AppLanding() {
                 <div className="text-left">
                   <div
                     className={`text-base font-bold ${
-                      isDark ? 'text-white' : 'text-[#0F172A]'
+                      isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
                     Teacher Portal
                   </div>
                   <p
                     className={`text-xs mt-0.5 ${
-                      isDark ? 'text-slate-300' : 'text-[#475569]'
+                      isDark ? 'text-slate-300' : 'text-slate-500'
                     }`}
                   >
                     Evaluate papers & oversee sessions
@@ -210,7 +210,7 @@ export default function AppLanding() {
                 className={`h-5 w-5 group-hover:translate-x-1 transition-all ${
                   isDark
                     ? 'text-slate-400 group-hover:text-white'
-                    : 'text-[#475569] group-hover:text-[#170C79]'
+                    : 'text-slate-400 group-hover:text-purple-600'
                 }`}
               />
             </div>
@@ -222,7 +222,7 @@ export default function AppLanding() {
             className={`group block w-full p-3.5 rounded-2xl active:scale-[0.98] transition-all border shadow-sm ${
               isDark
                 ? 'bg-[#111e33]/70 hover:bg-[#162540] border-slate-700/50 text-[#e8efff]'
-                : 'bg-white/85 hover:bg-white border-[#8ACBD0]/40 text-[#0F172A]'
+                : 'bg-white/90 hover:bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -231,7 +231,7 @@ export default function AppLanding() {
                   className={`h-9 w-9 rounded-lg flex items-center justify-center border ${
                     isDark
                       ? 'bg-teal-500/15 border-teal-500/30 text-teal-300'
-                      : 'bg-[#0d9488]/10 border-[#0d9488]/15 text-[#0d9488]'
+                      : 'bg-indigo-50 border-indigo-200 text-indigo-600'
                   }`}
                 >
                   <School className="h-4 w-4" />
@@ -239,14 +239,14 @@ export default function AppLanding() {
                 <div className="text-left">
                   <div
                     className={`text-sm font-semibold ${
-                      isDark ? 'text-white' : 'text-[#0F172A]'
+                      isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
                     Institution Admin
                   </div>
                   <p
                     className={`text-[11px] ${
-                      isDark ? 'text-slate-300' : 'text-[#475569]'
+                      isDark ? 'text-slate-300' : 'text-slate-500'
                     }`}
                   >
                     Manage workspace, faculty & seats
@@ -257,7 +257,7 @@ export default function AppLanding() {
                 className={`h-4 w-4 group-hover:translate-x-0.5 transition-all ${
                   isDark
                     ? 'text-slate-400 group-hover:text-white'
-                    : 'text-[#475569] group-hover:text-[#170C79]'
+                    : 'text-slate-400 group-hover:text-indigo-600'
                 }`}
               />
             </div>
@@ -269,15 +269,15 @@ export default function AppLanding() {
           className={`mt-6 p-3.5 rounded-xl border backdrop-blur-sm shadow-sm ${
             isDark
               ? 'bg-[#111e33]/90 border-slate-700/60 text-[#e8efff]'
-              : 'bg-white/95 border-[#8ACBD0]/40 text-[#0F172A]'
+              : 'bg-white/95 border-slate-200 text-slate-900'
           }`}
         >
           <div
             className={`text-[11px] font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5 ${
-              isDark ? 'text-slate-300' : 'text-[#170C79]'
+              isDark ? 'text-slate-300' : 'text-indigo-600'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#56B6C6]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-cyan-500" />
             Security & Proctoring Ready
           </div>
           <div className="grid grid-cols-3 gap-2 text-[11px]">
@@ -314,7 +314,7 @@ export default function AppLanding() {
         className={`py-4 px-6 text-center z-10 border-t ${
           isDark
             ? 'border-slate-800/80 text-slate-400'
-            : 'border-[#8ACBD0]/30 text-[#475569]'
+            : 'border-slate-200 text-slate-500'
         }`}
       >
         <p className="text-[11px] font-semibold">

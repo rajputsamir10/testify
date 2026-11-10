@@ -20,7 +20,7 @@ function ThemeToggleButton({ className = '', compact = false }) {
         className,
       ].join(' ')}
     >
-      {isDark ? <SunMedium className="h-4 w-4 text-amber-400" /> : <MoonStar className="h-4 w-4 text-[#170C79]" />}
+      {isDark ? <SunMedium className="h-4 w-4 text-amber-400" /> : <MoonStar className="h-4 w-4 text-indigo-600" />}
       {!compact && <span>{isDark ? 'Light' : 'Dark'} mode</span>}
     </button>
   )

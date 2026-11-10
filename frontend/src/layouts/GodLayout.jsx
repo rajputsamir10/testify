@@ -15,7 +15,7 @@ function GodLayout({ children }) {
   return (
     <AppShell
       roleLabel="god"
-      accentClass="bg-gradient-to-br from-[#170C79] to-[#56B6C6]"
+      accentClass="bg-gradient-to-br from-indigo-600 to-cyan-500"
       links={links}
       showSidebarLogout
       showHeaderLogout={false}
