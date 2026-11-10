@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight, Clock } from 'lucide-react'
+import { BookOpenCheck, Building2, LibraryBig, Users2, ArrowUpRight, ArrowRight, Clock, HardDrive } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../../api/adminAPI'
 import LoadingSpinner from '../../components/LoadingSpinner'
@@ -478,6 +478,37 @@ function AdminDashboard() {
           dotClass="bg-emerald-500"
           onClick={() => router.push('/admin/exams')}
         />
+      </div>
+
+      {/* Testify OS & Lab Station Quick Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-[#0c1626]">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-cyan-400">
+            <HardDrive className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Testify OS Bare-Metal Kiosk & Station Sentry
+              </h3>
+              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-black uppercase text-indigo-600 dark:bg-indigo-950/60 dark:text-cyan-400">
+                x86_64 ISO
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Download the secure bootable lab kiosk ISO appliance and manage today&apos;s rolling station authorization key.
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => router.push('/admin/organization')}
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:brightness-105"
+        >
+          <HardDrive className="h-3.5 w-3.5" />
+          Download ISO & View Station Key
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3 items-start">

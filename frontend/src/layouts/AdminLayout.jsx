@@ -8,7 +8,7 @@ const links = [
   { to: '/admin/users', label: 'Users', icon: Users2 },
   { to: '/admin/departments', label: 'Departments', icon: LibraryBig },
   { to: '/admin/courses', label: 'Courses', icon: LibraryBig },
-  { to: '/admin/organization', label: 'Profile', icon: Building },
+  { to: '/admin/organization', label: 'Organization & Stations', icon: Building },
 ]
 
 function AdminLayout({ children }) {
