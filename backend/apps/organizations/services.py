@@ -212,7 +212,7 @@ def get_testify_os_download_url(user):
     from django.conf import settings
 
     github_token = getattr(settings, "GITHUB_TOKEN", None) or os.environ.get("GITHUB_TOKEN", "")
-    repo = getattr(settings, "GITHUB_REPOSITORY", None) or os.environ.get("GITHUB_REPOSITORY", "opinder23/testify")
+    repo = getattr(settings, "GITHUB_REPOSITORY", None) or os.environ.get("GITHUB_REPOSITORY", "sharkgrid/testify")
 
     headers = {"Accept": "application/vnd.github.v3+json"}
     if github_token:

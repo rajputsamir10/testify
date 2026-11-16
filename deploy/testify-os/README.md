@@ -10,7 +10,7 @@ Target Examination Portal: **`https://testify.software/student-login`**
 
 The ISO is compiled directly in GitHub Actions using Alpine Linux's official `mkimage` engine:
 
-1. Go to your repository on GitHub: **`https://github.com/opinder23/testify`**
+1. Go to your repository on GitHub: **`https://github.com/sharkgrid/testify`**
 2. Click the **Actions** tab at the top.
 3. In the left sidebar, click **"Build Pre-Baked Testify OS ISO (Alpine Linux)"**.
 4. Click the **Run workflow** dropdown:
