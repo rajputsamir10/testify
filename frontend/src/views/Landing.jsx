@@ -235,9 +235,6 @@ export default function Landing() {
                   <div className="h-3 w-3 rounded-full bg-rose-500/80" />
                   <div className="h-3 w-3 rounded-full bg-amber-500/80" />
                   <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                  <span className="ml-3 font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
-                    testify-ecosystem-preview.live
-                  </span>
                 </div>
 
                 {/* Tab Selectors */}
