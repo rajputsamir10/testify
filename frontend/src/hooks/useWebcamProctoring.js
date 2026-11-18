@@ -4,7 +4,6 @@ import * as faceapi from 'face-api.js'
 import { studentAPI } from '../api/studentAPI'
 
 // Model weights are served from the app's own /models/ folder (public/models/)
-// This avoids all CDN dependencies and network failures at exam time.
 const MODEL_URL = '/models'
 
 let faceModelLoaded = false
@@ -46,11 +45,20 @@ async function ensureObjectDetectorLoaded() {
   try {
     await import('@tensorflow/tfjs')
     const cocoSsd = await import('@tensorflow-models/coco-ssd')
-    objectDetector = await cocoSsd.load({
-      base: 'lite_mobilenet_v2',
-      modelUrl: '/models/coco-ssd/model.json',
-    })
-    console.log('[Proctoring] COCO-SSD Object Detector loaded locally from /models/coco-ssd/')
+    try {
+      // First attempt loading local cached weights
+      objectDetector = await cocoSsd.load({
+        base: 'lite_mobilenet_v2',
+        modelUrl: '/models/coco-ssd/model.json',
+      })
+      console.log('[Proctoring] COCO-SSD Object Detector loaded locally from /models/coco-ssd/')
+    } catch (localErr) {
+      console.warn('[Proctoring] Local coco-ssd model load failed, falling back to CDN:', localErr)
+      objectDetector = await cocoSsd.load({
+        base: 'lite_mobilenet_v2',
+      })
+      console.log('[Proctoring] COCO-SSD Object Detector loaded from CDN')
+    }
     objectDetectorCallbacks.forEach((cb) => cb(objectDetector))
     objectDetectorCallbacks = []
     return objectDetector
@@ -84,7 +92,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   const isHeartbeatSendingRef = useRef(false)
   const processingRef = useRef(false)
   const mountedRef = useRef(true)
-  const readyRef = useRef(false)
+  const faceReadyRef = useRef(false)
+  const objectReadyRef = useRef(false)
   const cameraLiveRef = useRef(false)
   const onAutoSubmitRef = useRef(onAutoSubmit)
   const currentQuestionRef = useRef(currentQuestion)
@@ -93,7 +102,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   useEffect(() => { currentQuestionRef.current = currentQuestion }, [currentQuestion])
 
   // Helper to extract clean JPEG data URL from video element
-  const captureFrame = (quality = 0.4, width = 320, height = 240) => {
+  const captureFrame = (quality = 0.45, width = 320, height = 240) => {
     const video = videoRef.current
     if (!video || video.readyState < 2) return null
     try {
@@ -117,6 +126,27 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
       (navigator?.userAgent && navigator.userAgent.includes('TestifyOS')) ||
       Boolean(window.__TESTIFY_OS__)
     )
+
+    // ── Audible Warning Chime ──────────────────────────────────────────
+    const playWarningBeep = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext
+        if (!AudioCtx) return
+        const ctx = new AudioCtx()
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(440, ctx.currentTime)
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15)
+        osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.35)
+        gain.gain.setValueAtTime(0.25, ctx.currentTime)
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start()
+        osc.stop(ctx.currentTime + 0.35)
+      } catch {}
+    }
 
     // ── Violation reporter with HD Snapshot Evidence ────────────────────
     const postViolation = async (source = 'no_face') => {
@@ -145,25 +175,30 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
         const count = Number(data?.violation_count || 0)
         setViolationCount(count)
 
+        playWarningBeep()
+
         if (data?.auto_submitted) {
-          toast.error(`Exam auto-submitted after ${count} proctoring violations.`, { autoClose: false, closeOnClick: false })
+          toast.error(`🚨 Exam auto-submitted after ${count}/2 proctoring violations.`, { autoClose: false, closeOnClick: false })
           onAutoSubmitRef.current?.('camera_violation')
           return
         }
 
         if (source === 'cell_phone') {
-          toast.warning(`⚠️ Unauthorized mobile phone detected! Remove all secondary electronic devices. Violations: ${count}/2.`, { autoClose: 6000 })
+          toast.warning(`⚠️ Unauthorized mobile phone detected! Remove all secondary electronic devices immediately. Violations: ${count}/2.`, { autoClose: 7000 })
         } else if (source === 'no_face') {
-          toast.warning(`⚠️ Face not detected! Stay in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
+          toast.warning(`⚠️ Face not detected! Please look directly into the camera. Violations: ${count}/2.`, { autoClose: 7000 })
         } else if (source === 'multiple_faces') {
-          toast.warning(`⚠️ Multiple faces detected! Only the candidate may be in camera view. Violations: ${count}/2.`, { autoClose: 6000 })
+          toast.warning(`⚠️ Multiple faces detected! Only the registered candidate may be in view. Violations: ${count}/2.`, { autoClose: 7000 })
         } else if (source === 'noise_or_speech') {
-          toast.warning(`⚠️ Excessive speech or noise detected! Please maintain absolute silence. Violations: ${count}/2.`, { autoClose: 6000 })
+          toast.warning(`⚠️ Excessive speech or noise detected! Please maintain absolute silence. Violations: ${count}/2.`, { autoClose: 7000 })
         } else if (source === 'camera_denied') {
           toast.error(`Camera access denied. Violation ${count}/2 recorded.`, { autoClose: false, closeOnClick: false })
         }
-      } catch {
-        if (mountedRef.current) toast.error('Unable to register proctoring violation.')
+      } catch (err) {
+        if (mountedRef.current) {
+          console.error('[Proctoring] Failed to register violation:', err)
+          toast.error('Unable to register proctoring violation.')
+        }
       } finally {
         processingRef.current = false
       }
@@ -172,6 +207,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
     // ── Live Heartbeat & Frame Streaming (every 2.5s) ───────────────────
     const sendLiveHeartbeat = async () => {
       if (isHeartbeatSendingRef.current || !cameraLiveRef.current || !mountedRef.current) return
+      const video = videoRef.current
+      if (video && video.paused) {
+        void video.play().catch(() => {})
+      }
       isHeartbeatSendingRef.current = true
       try {
         const frameData = captureFrame(0.35, 320, 240)
@@ -236,69 +275,109 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
             console.warn('[Proctoring] WebRTC answer error:', webrtcErr)
           }
         }
-      } catch (err) {
+      } catch {
         // Silent catch for transient network blips
       } finally {
         isHeartbeatSendingRef.current = false
       }
     }
 
-    // ── Continuous AI Detection tick (every 3s) ─────────────────────────
+    // ── Continuous AI Detection tick (every 1.5s) ───────────────────────
     const runDetection = async () => {
-      if (isDetectingRef.current || !readyRef.current) return
+      if (isDetectingRef.current || !mountedRef.current) return
       const video = videoRef.current
-      if (!video || video.readyState < 2 || video.paused) return
+      if (!video) return
+
+      // Ensure video is actively playing frames
+      if (video.paused) {
+        try {
+          await video.play()
+        } catch {
+          return
+        }
+      }
+      if (video.readyState < 2) return
 
       isDetectingRef.current = true
       try {
-        const [detections, objectPredictions] = await Promise.all([
-          faceapi.detectAllFaces(
-            video,
-            new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 })
-          ).catch(() => []),
-          objectDetector ? objectDetector.detect(video, 10, 0.40).catch(() => []) : Promise.resolve([])
-        ])
+        const detectionTasks = []
+
+        // 1. Face Detection Task
+        if (faceReadyRef.current) {
+          detectionTasks.push(
+            faceapi.detectAllFaces(
+              video,
+              new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.30 })
+            ).catch((err) => {
+              console.warn('[Proctoring] Face detection inference error:', err)
+              return null
+            })
+          )
+        } else {
+          detectionTasks.push(Promise.resolve(null))
+        }
+
+        // 2. Object & Mobile Phone Detection Task
+        if (objectReadyRef.current && objectDetector) {
+          detectionTasks.push(
+            objectDetector.detect(video, 10, 0.25).catch((err) => {
+              console.warn('[Proctoring] Object detection inference error:', err)
+              return null
+            })
+          )
+        } else {
+          detectionTasks.push(Promise.resolve(null))
+        }
+
+        const [detections, objectPredictions] = await Promise.all(detectionTasks)
         if (!mountedRef.current) return
 
-        // 1. Mobile Phone Detection Check
-        const phone = Array.isArray(objectPredictions)
-          ? objectPredictions.find((p) => p.class === 'cell phone' && p.score >= 0.45)
-          : null
+        // ── 1. Check Mobile Phone ─────────────────────────────────────
+        if (Array.isArray(objectPredictions)) {
+          const phone = objectPredictions.find(
+            (p) => (p.class === 'cell phone' || p.class === 'remote' || p.class === 'telephone') && p.score >= 0.30
+          )
 
-        if (phone) {
-          phoneCountRef.current += 1
-          console.warn(`[Proctoring] Mobile phone detected! Score: ${phone.score}. Count: ${phoneCountRef.current}/2`)
-          if (phoneCountRef.current >= 2) {
-            phoneCountRef.current = 0
-            void postViolation('cell_phone')
+          if (phone) {
+            phoneCountRef.current += 1
+            console.warn(`[Proctoring] Unauthorized device detected! (${phone.class}, score: ${phone.score.toFixed(2)}). Count: ${phoneCountRef.current}`)
+            // Immediate strike if high confidence or 2 consecutive frames
+            if (phone.score >= 0.40 || phoneCountRef.current >= 2) {
+              phoneCountRef.current = 0
+              void postViolation('cell_phone')
+            }
+          } else {
+            phoneCountRef.current = Math.max(0, phoneCountRef.current - 1)
           }
-        } else {
-          phoneCountRef.current = 0
         }
 
-        // 2. Face Count Check
-        if (!detections || detections.length === 0) {
-          multiFaceCountRef.current = 0
-          noFaceCountRef.current += 1
-          console.warn(`[Proctoring] No face. Count: ${noFaceCountRef.current}/2`)
-          if (noFaceCountRef.current >= 2) {
-            noFaceCountRef.current = 0
-            void postViolation('no_face')
-          }
-        } else if (detections.length > 1) {
-          noFaceCountRef.current = 0
-          multiFaceCountRef.current += 1
-          console.warn(`[Proctoring] Multiple faces detected (${detections.length}). Count: ${multiFaceCountRef.current}/2`)
-          if (multiFaceCountRef.current >= 2) {
+        // ── 2. Check Candidate Face Presence ──────────────────────────
+        if (Array.isArray(detections)) {
+          if (detections.length === 0) {
             multiFaceCountRef.current = 0
-            void postViolation('multiple_faces')
+            noFaceCountRef.current += 1
+            console.warn(`[Proctoring] No face visible. Consecutive ticks: ${noFaceCountRef.current}/2`)
+            // 2 consecutive ticks (approx 3 seconds out of camera range) triggers violation
+            if (noFaceCountRef.current >= 2) {
+              noFaceCountRef.current = 0
+              void postViolation('no_face')
+            }
+          } else if (detections.length > 1) {
+            noFaceCountRef.current = 0
+            multiFaceCountRef.current += 1
+            console.warn(`[Proctoring] Multiple faces visible (${detections.length}). Consecutive ticks: ${multiFaceCountRef.current}/2`)
+            if (multiFaceCountRef.current >= 2) {
+              multiFaceCountRef.current = 0
+              void postViolation('multiple_faces')
+            }
+          } else {
+            // Exactly 1 face present — normal candidate state
+            noFaceCountRef.current = 0
+            multiFaceCountRef.current = 0
           }
-        } else {
-          noFaceCountRef.current = 0
-          multiFaceCountRef.current = 0
         }
       } catch (e) {
-        console.warn('[Proctoring] Detection frame error:', e)
+        console.warn('[Proctoring] Detection loop error:', e)
       } finally {
         isDetectingRef.current = false
       }
@@ -306,45 +385,67 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
 
     // ── Camera + model init ─────────────────────────────────────────────
     const initialize = async () => {
-      await new Promise((r) => setTimeout(r, 1200))
+      await new Promise((r) => setTimeout(r, 600))
       if (!mountedRef.current) return
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'user' },
-            width: { ideal: 640 },
-            height: { ideal: 480 },
-          },
-          audio: true, // Audio enabled for WebRTC listen-in
-        })
-        if (!mountedRef.current) { stream.getTracks().forEach((t) => t.stop()); return }
+        let stream = null
+        try {
+          // Attempt camera + microphone
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'user' },
+              width: { ideal: 640 },
+              height: { ideal: 480 },
+            },
+            audio: true,
+          })
+        } catch {
+          // Fallback to video only if microphone is unavailable/blocked
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'user' },
+              width: { ideal: 640 },
+              height: { ideal: 480 },
+            },
+            audio: false,
+          })
+        }
+
+        if (!mountedRef.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         streamRef.current = stream
 
+        // Dedicated unthrottled hidden video element for AI pipeline
         const video = document.createElement('video')
         video.autoplay = true
         video.muted = true
         video.playsInline = true
+        video.setAttribute('playsinline', 'true')
+        video.setAttribute('webkit-playsinline', 'true')
         video.srcObject = stream
         video.width = 320
         video.height = 240
+        // Positioned behind content with negative z-index so Chrome keeps decoding pipeline active
         Object.assign(video.style, {
-          position: 'fixed', top: '-1px', left: '-1px',
-          width: '320px', height: '240px',
-          opacity: '0.01', pointerEvents: 'none',
+          position: 'fixed',
+          bottom: '0',
+          right: '0',
+          width: '160px',
+          height: '120px',
+          zIndex: '-10',
+          pointerEvents: 'none',
         })
         document.body.appendChild(video)
         videoRef.current = video
 
-        await new Promise((resolve, reject) => {
+        await new Promise((resolve) => {
           video.oncanplay = resolve
-          video.onerror = reject
           if (video.readyState >= 2) resolve()
         })
         await video.play().catch(() => {})
-        if (!mountedRef.current) return
-
-        await new Promise((r) => setTimeout(r, 300))
         if (!mountedRef.current) return
 
         setCameraStatus('active')
@@ -352,13 +453,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
         cameraLiveRef.current = true
 
         // ── 1. INSTANT LIVE STREAMING TO TEACHER (Zero Delay) ─────────────
-        // Send initial frame immediately without waiting for heavy ML models
         void sendLiveHeartbeat()
-
-        // Continuous heartbeat & frame stream every 2.5 seconds
         heartbeatIntervalRef.current = window.setInterval(() => void sendLiveHeartbeat(), 2500)
 
-        // ── Audio / Whisper & Noise Monitoring ───────────────────────
+        // ── 2. AUDIO / NOISE MONITORING ─────────────────────────────────
         let loudNoiseConsecutiveCount = 0
         try {
           const audioTracks = stream.getAudioTracks()
@@ -377,7 +475,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
               const dataArray = new Uint8Array(bufferLength)
 
               audioIntervalRef.current = window.setInterval(() => {
-                if (!mountedRef.current || !readyRef.current) return
+                if (!mountedRef.current) return
                 analyser.getByteFrequencyData(dataArray)
 
                 let sum = 0
@@ -403,25 +501,30 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           console.warn('[Proctoring] Audio analysis init skipped:', audioErr)
         }
 
-        // ── 2. BACKGROUND AI MODELS INITIALIZATION ───────────────────────
-        // Load TensorFlow & TinyFaceDetector asynchronously in background
-        Promise.all([
-          ensureFaceModelLoaded(),
-          ensureObjectDetectorLoaded()
-        ]).then(([faceReady, objReady]) => {
+        // ── 3. INDEPENDENT AI MODELS INITIALIZATION ───────────────────────
+        // Start detection loop immediately
+        intervalRef.current = window.setInterval(() => void runDetection(), 1500)
+
+        // Initialize Face Detector (independent)
+        ensureFaceModelLoaded().then((ready) => {
           if (!mountedRef.current) return
-
-          if (!faceReady && !objReady) {
-            console.warn('[Proctoring] Models failed to load. Camera on, ML checks disabled.')
-            toast.warning('Proctoring models unavailable. Camera is on but AI checks are disabled.', { autoClose: 8000 })
+          faceReadyRef.current = ready
+          if (ready) {
+            console.log('[Proctoring] ✅ Face Presence & Multi-Face Detector Active')
+          } else {
+            console.warn('[Proctoring] ⚠️ Face Detector unavailable')
           }
+        })
 
-          readyRef.current = true
-
-          // AI Detection tick starts only once models are parsed
-          intervalRef.current = window.setInterval(() => void runDetection(), 3000)
-        }).catch((modelErr) => {
-          console.warn('[Proctoring] ML models initialization error:', modelErr)
+        // Initialize Object & Phone Detector (independent)
+        ensureObjectDetectorLoaded().then((detector) => {
+          if (!mountedRef.current) return
+          objectReadyRef.current = Boolean(detector)
+          if (detector) {
+            console.log('[Proctoring] ✅ Mobile Phone & Secondary Device Detector Active')
+          } else {
+            console.warn('[Proctoring] ⚠️ Phone Detector unavailable')
+          }
         })
 
       } catch (err) {
@@ -440,7 +543,8 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
 
     return () => {
       mountedRef.current = false
-      readyRef.current = false
+      faceReadyRef.current = false
+      objectReadyRef.current = false
       cameraLiveRef.current = false
       if (intervalRef.current) { window.clearInterval(intervalRef.current); intervalRef.current = null }
       if (heartbeatIntervalRef.current) { window.clearInterval(heartbeatIntervalRef.current); heartbeatIntervalRef.current = null }
@@ -453,7 +557,10 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
         try { peerConnectionRef.current.close() } catch {}
         peerConnectionRef.current = null
       }
-      if (streamRef.current) { try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch {} streamRef.current = null }
+      if (streamRef.current) {
+        try { streamRef.current.getTracks().forEach((t) => t.stop()) } catch {}
+        streamRef.current = null
+      }
       setPreviewStream(null)
       if (videoRef.current) {
         try {
