@@ -774,11 +774,43 @@ def teacher_terminate_attempt(user, attempt_id, reason="teacher_terminated"):
 def teacher_revoke_violation(user, attempt_id, reason="Revoked by teacher"):
     attempt = _get_attempt_for_staff(user, attempt_id)
 
+    clean_reason = str(reason or "Dismissed by invigilator").strip()[:300]
+    current_log = list(getattr(attempt, "violation_log", []) or [])
+    resumed = False
+
+    # If the exam was auto-submitted (e.g. late review of false detection), un-submit and resume
+    if attempt.is_auto_submitted or (attempt.status == "submitted" and attempt.violation_count >= 2):
+        attempt.status = "in_progress"
+        attempt.is_auto_submitted = False
+        attempt.submitted_at = None
+        attempt.violation_count = max(0, attempt.violation_count - 1)
+        resumed = True
+
+        # Remove premature evaluation result so student can complete questions normally
+        Result.objects.filter(attempt=attempt).delete()
+
+        current_log.append({
+            "reason": f"Pardoned & Exam Re-opened: {clean_reason}",
+            "timestamp": timezone.now().isoformat(),
+            "violation_number": attempt.violation_count,
+            "issued_by": "teacher",
+            "action": "pardoned_and_resumed",
+        })
+        attempt.violation_log = current_log
+        attempt.teacher_warning = (
+            f"Notice: Your auto-submitted exam has been reviewed and pardoned by the invigilator ({clean_reason}). "
+            f"You may resume answering your questions now."
+        )
+        attempt.save(update_fields=["status", "is_auto_submitted", "submitted_at", "violation_count", "violation_log", "teacher_warning"])
+        return {
+            "success": True,
+            "message": f"Candidate pardoned! Exam session re-opened. Strikes reduced to {attempt.violation_count}/2.",
+            "violation_count": attempt.violation_count,
+            "resumed": True,
+        }
+
     if attempt.violation_count > 0:
         attempt.violation_count = max(0, attempt.violation_count - 1)
-        clean_reason = str(reason or "Dismissed by invigilator").strip()[:300]
-
-        current_log = list(getattr(attempt, "violation_log", []) or [])
         current_log.append({
             "reason": f"Strike Revoked: {clean_reason}",
             "timestamp": timezone.now().isoformat(),
@@ -796,12 +828,14 @@ def teacher_revoke_violation(user, attempt_id, reason="Revoked by teacher"):
             "success": True,
             "message": f"Violation strike revoked. Current count: {attempt.violation_count}/2.",
             "violation_count": attempt.violation_count,
+            "resumed": False,
         }
 
     return {
         "success": False,
         "message": "Student has 0 violations to revoke.",
         "violation_count": 0,
+        "resumed": False,
     }
 
 

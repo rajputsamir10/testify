@@ -211,21 +211,20 @@ export default function LiveExamMonitor({ examId }) {
   }
 
   const handleRevokeStrike = async (student) => {
-    if (student.violation_count <= 0) {
-      toast.info(`${student.name} has 0 strikes to revoke.`)
-      return
-    }
-    const reason = prompt(
-      `Revoke 1 violation strike for ${student.name}? (Current: ${student.violation_count}/2)\nEnter brief note / reason:`,
-      'False alarm - reviewed by invigilator'
-    )
+    const isAutoSub = student.is_auto_submitted || (student.status === 'submitted' && student.violation_count >= 2)
+    const promptMessage = isAutoSub
+      ? `Pardon false detection and re-open exam session for ${student.name}?\nTheir auto-submitted status will be cancelled and exam resumed.\nEnter reason / note:`
+      : `Revoke 1 violation strike for ${student.name}? (Current: ${student.violation_count}/2)\nEnter brief note / reason:`
+
+    const reason = prompt(promptMessage, 'False alarm - reviewed by invigilator')
     if (reason === null) return
     try {
-      await examAPI.revokeTeacherViolation(student.attempt_id, reason.trim())
-      toast.success(`Violation strike revoked for ${student.name}`)
+      const res = await examAPI.revokeTeacherViolation(student.attempt_id, reason.trim())
+      const msg = res.data?.message || (isAutoSub ? 'Exam re-opened successfully!' : `Violation strike revoked for ${student.name}`)
+      toast.success(msg)
       void fetchMonitorData(true)
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to revoke strike.'))
+      toast.error(getErrorMessage(err, 'Failed to revoke strike or re-open exam.'))
     }
   }
 
@@ -692,7 +691,16 @@ export default function LiveExamMonitor({ examId }) {
                       </button>
                     </div>
 
-                    {!isTerminated && (
+                    {isAutoSub ? (
+                      <button
+                        onClick={() => void handleRevokeStrike(student)}
+                        className="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-2 text-xs font-bold shadow-md shadow-emerald-600/30 transition-all"
+                        title="Pardon false AI violations and re-open candidate's exam session"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Pardon & Re-Open Exam
+                      </button>
+                    ) : !isTerminated ? (
                       <div className={`grid ${student.violation_count > 0 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5`}>
                         <button
                           onClick={() => setWarningModalStudent(student)}
@@ -729,7 +737,7 @@ export default function LiveExamMonitor({ examId }) {
                           Terminate
                         </button>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -842,7 +850,18 @@ export default function LiveExamMonitor({ examId }) {
             {/* Modal Footer */}
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
               <div>
-                {selectedStudentForEvidence.violation_count > 0 && !selectedStudentForEvidence.is_auto_submitted && (
+                {selectedStudentForEvidence.is_auto_submitted ? (
+                  <button
+                    onClick={async () => {
+                      await handleRevokeStrike(selectedStudentForEvidence)
+                      setSelectedStudentForEvidence(null)
+                    }}
+                    className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500/40 px-4 py-2 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Pardon False AI Detection & Re-Open Exam
+                  </button>
+                ) : selectedStudentForEvidence.violation_count > 0 ? (
                   <button
                     onClick={async () => {
                       await handleRevokeStrike(selectedStudentForEvidence)
@@ -860,7 +879,7 @@ export default function LiveExamMonitor({ examId }) {
                     <RotateCcw className="h-3.5 w-3.5" />
                     Pardon / Revoke 1 Strike (False Alarm)
                   </button>
-                )}
+                ) : null}
               </div>
               <button
                 onClick={() => setSelectedStudentForEvidence(null)}
