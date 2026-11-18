@@ -49,10 +49,11 @@ export default function LiveExamMonitor({ examId }) {
   const [warningMessage, setWarningMessage] = useState('')
   const [sendingAction, setSendingAction] = useState(false)
 
-  // WebRTC Live Stream Modal
+  // WebRTC Live Stream Modal & Stream State
   const [liveStreamStudent, setLiveStreamStudent] = useState(null)
   const [webrtcStatus, setWebrtcStatus] = useState('connecting') // 'connecting' | 'connected' | 'failed'
   const [isAudioMuted, setIsAudioMuted] = useState(false)
+  const [activeStreams, setActiveStreams] = useState({}) // { [attemptId]: MediaStream }
   const liveVideoRef = useRef(null)
   const peerConnectionRef = useRef(null)
 
@@ -240,7 +241,7 @@ export default function LiveExamMonitor({ examId }) {
     }
   }
 
-  // WebRTC Direct Stream Handler
+  // WebRTC Direct Stream Handler (Continuous 30 FPS Live Video)
   const startLiveWebRTC = async (student) => {
     setLiveStreamStudent(student)
     setWebrtcStatus('connecting')
@@ -256,29 +257,51 @@ export default function LiveExamMonitor({ examId }) {
       peerConnectionRef.current = pc
 
       pc.ontrack = (event) => {
-        if (liveVideoRef.current && event.streams[0]) {
-          liveVideoRef.current.srcObject = event.streams[0]
+        if (event.streams && event.streams[0]) {
+          const stream = event.streams[0]
+          setActiveStreams((prev) => ({ ...prev, [student.attempt_id]: stream }))
+          if (liveVideoRef.current) {
+            liveVideoRef.current.srcObject = stream
+          }
           setWebrtcStatus('connected')
         }
       }
 
-      // Add transceivers to receive both audio and video
+      // Add transceivers to receive both video and audio
       pc.addTransceiver('video', { direction: 'recvonly' })
       pc.addTransceiver('audio', { direction: 'recvonly' })
 
       const offer = await pc.createOffer()
       await pc.setLocalDescription(offer)
 
+      // Wait briefly for ICE candidates to gather into SDP
+      await new Promise((resolve) => {
+        if (pc.iceGatheringState === 'complete') {
+          resolve()
+        } else {
+          const timer = setTimeout(resolve, 800)
+          const onGatherChange = () => {
+            if (pc.iceGatheringState === 'complete') {
+              clearTimeout(timer)
+              pc.removeEventListener('icegatheringstatechange', onGatherChange)
+              resolve()
+            }
+          }
+          pc.addEventListener('icegatheringstatechange', onGatherChange)
+        }
+      })
+
       // Send SDP offer via signaling API
       await examAPI.sendTeacherWebRTCSignal(student.attempt_id, {
-        teacher_offer: JSON.stringify(offer),
+        teacher_offer: JSON.stringify(pc.localDescription || offer),
+        role: 'teacher',
       })
 
       // Poll for student answer
       let attempts = 0
       const pollAnswer = setInterval(async () => {
         attempts++
-        if (attempts > 15) {
+        if (attempts > 20) {
           clearInterval(pollAnswer)
           if (webrtcStatus === 'connecting') setWebrtcStatus('failed')
           return
@@ -296,7 +319,7 @@ export default function LiveExamMonitor({ examId }) {
         } catch {
           // ignore
         }
-      }, 1000)
+      }, 750)
 
     } catch (err) {
       console.error('WebRTC error:', err)
@@ -305,6 +328,9 @@ export default function LiveExamMonitor({ examId }) {
   }
 
   const closeLiveWebRTC = () => {
+    if (liveStreamStudent) {
+      void examAPI.sendTeacherWebRTCSignal(liveStreamStudent.attempt_id, { action: 'reset' }).catch(() => {})
+    }
     if (peerConnectionRef.current) {
       peerConnectionRef.current.close()
       peerConnectionRef.current = null
@@ -509,19 +535,46 @@ export default function LiveExamMonitor({ examId }) {
                 }`}
               >
                 {/* ── Student Live Video Feed Window ── */}
-                <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
-                  {student.latest_frame ? (
+                <div
+                  onClick={() => startLiveWebRTC(student)}
+                  className="relative aspect-video bg-black flex items-center justify-center overflow-hidden cursor-pointer group"
+                  title="Click to view full-resolution live video & audio"
+                >
+                  {/* If active live stream exists for this student, show real-time video */}
+                  {activeStreams[student.attempt_id] ? (
+                    <video
+                      ref={(el) => {
+                        if (el && activeStreams[student.attempt_id]) {
+                          if (el.srcObject !== activeStreams[student.attempt_id]) {
+                            el.srcObject = activeStreams[student.attempt_id]
+                          }
+                        }
+                      }}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                  ) : student.latest_frame ? (
                     <img
                       src={student.latest_frame}
                       alt={student.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center text-slate-600 space-y-2 p-4 text-center">
                       <User className="h-10 w-10 text-slate-700" />
-                      <span className="text-[11px] font-semibold text-slate-500">Camera Feed Initializing...</span>
+                      <span className="text-[11px] font-semibold text-slate-500">Live Camera Standby</span>
                     </div>
                   )}
+
+                  {/* Hover Overlay with Live Video Launch */}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 pointer-events-none">
+                    <span className="bg-indigo-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg backdrop-blur-sm">
+                      <Video className="h-3.5 w-3.5" />
+                      Expand Live Video
+                    </span>
+                  </div>
 
                   {/* Top Badges overlay */}
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
@@ -529,11 +582,15 @@ export default function LiveExamMonitor({ examId }) {
                     <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/10">
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          student.is_online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                          activeStreams[student.attempt_id]
+                            ? 'bg-rose-500 animate-ping'
+                            : student.is_online
+                            ? 'bg-emerald-400 animate-pulse'
+                            : 'bg-slate-500'
                         }`}
                       />
                       <span className="text-[9px] font-black uppercase tracking-wider text-white">
-                        {student.is_online ? 'Live' : 'Offline'}
+                        {activeStreams[student.attempt_id] ? 'Streaming 30 FPS' : student.is_online ? 'Live Feed' : 'Offline'}
                       </span>
                     </div>
 
@@ -621,14 +678,14 @@ export default function LiveExamMonitor({ examId }) {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => startLiveWebRTC(student)}
-                        className="flex items-center justify-center gap-1.5 bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/30 hover:border-indigo-600 text-indigo-300 hover:text-white rounded-xl py-1.5 text-xs font-bold transition-all"
+                        className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-2 text-xs font-bold shadow-md shadow-indigo-600/30 transition-all"
                       >
                         <Video className="h-3.5 w-3.5" />
-                        WebRTC Live
+                        Live Video
                       </button>
                       <button
                         onClick={() => setSelectedStudentForEvidence(student)}
-                        className="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl py-1.5 text-xs font-bold transition-all"
+                        className="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl py-2 text-xs font-bold transition-all"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         Evidence Vault
@@ -899,7 +956,7 @@ export default function LiveExamMonitor({ examId }) {
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
                 </span>
                 <h3 className="text-sm font-black text-white">
-                  Live WebRTC Stream • {liveStreamStudent.name} (Roll: {liveStreamStudent.roll_number})
+                  Live Video Feed • {liveStreamStudent.name} (Roll: {liveStreamStudent.roll_number})
                 </h3>
               </div>
               <button
@@ -922,7 +979,7 @@ export default function LiveExamMonitor({ examId }) {
 
               {webrtcStatus === 'connecting' && (
                 <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center space-y-3">
-                  <LoadingSpinner text="Establishing direct peer-to-peer WebRTC video stream..." />
+                  <LoadingSpinner text="Connecting to candidate's continuous live video & audio feed..." />
                 </div>
               )}
 
@@ -930,15 +987,15 @@ export default function LiveExamMonitor({ examId }) {
                 <div className="absolute inset-0 bg-black/90 flex flex-col items-center justify-center space-y-3 p-6 text-center">
                   <AlertTriangle className="h-10 w-10 text-amber-500" />
                   <p className="text-xs text-slate-300 max-w-sm">
-                    Direct P2P WebRTC connection timed out. Falling back to high-frequency stop-motion frame streaming.
+                    Direct P2P live video stream connection could not be established or candidate is currently reconnecting.
                   </p>
-                  {liveStreamStudent.latest_frame && (
-                    <img
-                      src={liveStreamStudent.latest_frame}
-                      alt="Latest Frame"
-                      className="max-h-48 rounded-xl border border-slate-800"
-                    />
-                  )}
+                  <button
+                    onClick={() => startLiveWebRTC(liveStreamStudent)}
+                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-lg"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Retry Live Video Connection
+                  </button>
                 </div>
               )}
 
@@ -964,7 +1021,7 @@ export default function LiveExamMonitor({ examId }) {
             {/* Quick Actions Footer */}
             <div className="p-4 bg-slate-950 flex items-center justify-between border-t border-slate-800">
               <div className="text-xs text-slate-400">
-                Live stream running directly from candidate's webcam and microphone.
+                Continuous 30 FPS live video stream running directly from candidate's webcam and microphone.
               </div>
               <button
                 onClick={closeLiveWebRTC}

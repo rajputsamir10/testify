@@ -829,21 +829,24 @@ def handle_webrtc_signaling(user, attempt_id, payload):
         raise NotFound("Attempt not found or access denied.")
 
     current_sig = dict(getattr(attempt, "webrtc_signaling", {}) or {})
-    # Update signaling payload (e.g. sdp_offer, sdp_answer, ice_candidates)
     if isinstance(payload, dict):
-        for k, v in payload.items():
-            if k == "ice_candidates":
-                cands = list(current_sig.get("ice_candidates", []))
-                if isinstance(v, list):
-                    cands.extend(v[:50])  # limit max candidates
-                else:
-                    cands.append(v)
-                current_sig["ice_candidates"] = cands[:100]
-            elif k in ("sdp_offer", "sdp_answer"):
-                if isinstance(v, dict):
+        action = payload.get("action")
+        if action == "reset":
+            current_sig = {}
+        else:
+            for k, v in payload.items():
+                if k in ("teacher_offer", "student_answer", "sdp_offer", "sdp_answer"):
+                    if isinstance(v, (str, dict)):
+                        current_sig[k] = v
+                elif k in ("teacher_ice", "student_ice", "ice_candidates"):
+                    cands = list(current_sig.get(k, []) if isinstance(current_sig.get(k), list) else [])
+                    if isinstance(v, list):
+                        cands.extend(v[:50])
+                    elif v:
+                        cands.append(v)
+                    current_sig[k] = cands[:100]
+                elif isinstance(v, (str, int, float, bool)):
                     current_sig[k] = v
-            elif k in ("type", "role", "action"):
-                current_sig[k] = str(v)[:50]
         attempt.webrtc_signaling = current_sig
         attempt.save(update_fields=["webrtc_signaling"])
 

@@ -268,8 +268,25 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
             const answer = await pc.createAnswer()
             await pc.setLocalDescription(answer)
 
+            // Wait briefly for ICE gathering to pack candidates into the SDP
+            await new Promise((resolve) => {
+              if (pc.iceGatheringState === 'complete') {
+                resolve()
+              } else {
+                const timer = setTimeout(resolve, 800)
+                const onGatherChange = () => {
+                  if (pc.iceGatheringState === 'complete') {
+                    clearTimeout(timer)
+                    pc.removeEventListener('icegatheringstatechange', onGatherChange)
+                    resolve()
+                  }
+                }
+                pc.addEventListener('icegatheringstatechange', onGatherChange)
+              }
+            })
+
             await studentAPI.sendWebRTCSignal(attemptId, {
-              student_answer: JSON.stringify(answer),
+              student_answer: JSON.stringify(pc.localDescription || answer),
             })
           } catch (webrtcErr) {
             console.warn('[Proctoring] WebRTC answer error:', webrtcErr)
