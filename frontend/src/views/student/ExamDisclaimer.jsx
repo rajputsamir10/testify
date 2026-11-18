@@ -165,7 +165,17 @@ function ExamDisclaimer() {
             onChange={(event) => setAgreed(event.target.checked)}
             className="mt-1"
           />
-          I have read and understood all the rules above. I agree to proceed.
+          <span>
+            I have read and understood all the examination rules above. I agree to the{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-teal-700 font-bold underline">
+              Terms &amp; Conditions
+            </a>{' '}
+            and{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-teal-700 font-bold underline">
+              Privacy Policy
+            </a>
+            , and consent to real-time proctoring telemetry.
+          </span>
         </label>
 
         {isUpcoming && (

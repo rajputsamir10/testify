@@ -657,8 +657,8 @@ export default function Landing() {
 
       {/* ── FOOTER ── */}
       <footer className="border-t border-slate-200 bg-white px-6 py-14 dark:border-slate-800 dark:bg-[#050a12]">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 md:grid-cols-4">
-          <div>
+        <div className="mx-auto grid w-full max-w-7xl gap-10 sm:grid-cols-2 md:grid-cols-5">
+          <div className="sm:col-span-2 md:col-span-1">
             <div className="flex items-center gap-2.5 text-2xl font-black text-slate-900 dark:text-white">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white">
                 <ShieldCheck className="h-5 w-5" />
@@ -666,7 +666,7 @@ export default function Landing() {
               <span>Testify</span>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Enterprise digital examination & proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions.
+              Enterprise digital examination &amp; proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions. Operated by <strong>Sharkgrid</strong>.
             </p>
           </div>
 
@@ -684,14 +684,23 @@ export default function Landing() {
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Portals</h4>
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
               <Link href="/student-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Candidate Testing</Link>
-              <Link href="/teacher-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Faculty & Proctoring</Link>
+              <Link href="/teacher-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Faculty &amp; Proctoring</Link>
               <Link href="/admin-login" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Institution Admin</Link>
               <Link href="/login-selection" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Unified Login Hub</Link>
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Security & Integrity</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Legal &amp; Policy</h4>
+            <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
+              <Link href="/terms" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Terms &amp; Conditions</Link>
+              <Link href="/privacy" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Privacy &amp; Biometrics</Link>
+              <span className="block text-slate-400 dark:text-slate-500">Owner: Sharkgrid</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white">Security &amp; Integrity</h4>
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
               <p className="text-emerald-500 font-semibold flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -710,7 +719,12 @@ export default function Landing() {
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 dark:border-slate-800 md:flex-row">
-          <p>© 2026 Testify Ecosystem. All rights reserved.</p>
+          <p>© 2026 Testify Ecosystem. Operated by Sharkgrid. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms of Service</Link>
+            <span>•</span>
+            <Link href="/privacy" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Privacy Policy</Link>
+          </div>
           <div className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-cyan-400">
             <ShieldCheck className="h-4 w-4" />
             Zero-Compromise Examination Integrity
