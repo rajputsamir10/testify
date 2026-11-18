@@ -170,7 +170,7 @@ export default function TermsAndConditions() {
             </ul>
             <p>
               <strong>100% Proprietary Commercial Software:</strong> The entire Testify Ecosystem—including the Testify OS
-              bare-metal operating system, rolling station authorization key architecture (<code>TK-XXXX-XXXX</code>), on-device
+              bare-metal operating system, rolling station authorization key architecture, on-device
               neural anti-cheating models, Live Exam Monitor, and cloud infrastructure—is <strong>strictly proprietary, closed-source
               commercial intellectual property owned exclusively by Sharkgrid</strong>. No candidate, institution, or third party is
               granted any source code rights, ownership title, or transfer of intellectual property. Standard underlying low-level
@@ -248,7 +248,7 @@ export default function TermsAndConditions() {
             <ul className="list-disc pl-5 space-y-2">
               <li>
                 <strong>Sharkgrid Proprietary Ownership:</strong> The entire Testify Ecosystem—including all software source code,
-                the Testify OS bare-metal operating system, the rolling station authorization key architecture (<code>TK-XXXX-XXXX</code>),
+                the Testify OS bare-metal operating system, the rolling station authorization key architecture,
                 the Live Exam Monitor, AI neural proctoring engines, user interfaces, branding, and cloud architecture—is the
                 <strong> exclusive, closed-source, proprietary intellectual property of Sharkgrid</strong>. No license granted herein
                 transfers any title, copyright, patent, trade secret, or ownership rights to the Institution, Candidate, or any third party.

@@ -126,7 +126,7 @@ export default function PrivacyPolicy() {
                 <p className="font-bold text-slate-900 dark:text-white">Device &amp; Station Signatures</p>
                 <ul className="mt-2 list-disc pl-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
                   <li>Client runtime type (Testify OS Bare-Metal vs. Web Browser)</li>
-                  <li>Daily station key (<code>TK-XXXX-XXXX</code>), IP address</li>
+                  <li>Rolling station authorization keys, IP address</li>
                   <li>Operating system kernel metrics, display dimensions, battery status</li>
                   <li><strong>Purpose:</strong> Enforce kiosk lockdown and detect unauthorized VM environments.</li>
                 </ul>
