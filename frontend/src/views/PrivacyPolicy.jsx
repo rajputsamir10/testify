@@ -83,8 +83,9 @@ export default function PrivacyPolicy() {
               1. Governance &amp; Statutory Roles (DPDP Act, 2023)
             </h2>
             <p>
-              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong> (operating as a registered business entity / sole proprietorship in India, &quot;we&quot;, &quot;us&quot;, &quot;our&quot;),
-              with its administrative office at <strong>City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
+              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid Technologies Private Limited</strong> (operating under the trade name &quot;<strong>Sharkgrid</strong>&quot;),
+              a private limited company incorporated under the laws of India, with its registered and administrative office at
+              <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
               telemetry, and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
             <p>
@@ -380,7 +381,8 @@ export default function PrivacyPolicy() {
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Amanpreet Singh</p>
                   <p className="text-slate-600 dark:text-slate-400 mt-1">Designation: <strong>Head of Regulatory Compliance &amp; Grievance Redressal Officer</strong></p>
-                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Sharkgrid Administrative Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</p>
+                  <p className="text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid Technologies Private Limited</p>
+                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Registered Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</p>
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Response Timelines</p>
@@ -415,7 +417,7 @@ export default function PrivacyPolicy() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid Technologies Private Limited. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:underline">Terms of Service</Link>
             <Link href="/privacy" className="font-semibold text-indigo-600 dark:text-cyan-400">Privacy Policy</Link>

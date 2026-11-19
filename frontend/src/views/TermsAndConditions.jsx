@@ -87,8 +87,9 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Sharkgrid</strong> (operating as a registered business entity / sole proprietorship in India), with its administrative
-              office at City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
+              and <strong>Sharkgrid Technologies Private Limited</strong> (operating under the trade name &quot;<strong>Sharkgrid</strong>&quot;),
+              a private limited company incorporated under the laws of India, with its registered and administrative office at
+              2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
               Sharkgrid develops, owns, licenses, and operates the <strong>Testify Ecosystem</strong> (the &quot;Service&quot;), which includes:
@@ -657,8 +658,9 @@ export default function TermsAndConditions() {
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Designated Grievance Officer</p>
                   <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-1">Amanpreet Singh</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">Head of Regulatory Compliance &amp; Grievance Redressal Officer</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                    Sharkgrid Administrative Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid Technologies Private Limited</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Registered Office: 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India
                   </p>
                 </div>
                 <div>
@@ -704,7 +706,7 @@ export default function TermsAndConditions() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid Technologies Private Limited. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="font-semibold text-indigo-600 dark:text-cyan-400">Terms of Service</Link>
             <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
