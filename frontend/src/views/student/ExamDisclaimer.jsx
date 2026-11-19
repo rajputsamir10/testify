@@ -172,9 +172,9 @@ function ExamDisclaimer() {
             </a>{' '}
             and{' '}
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-teal-700 font-bold underline">
-              Privacy Policy
+              Privacy &amp; Proctoring Data Policy
             </a>
-            , and consent to real-time proctoring telemetry.
+            , and explicitly consent to the activation of the camera and microphone for proctoring monitoring solely for verifying academic integrity during this examination window.
           </span>
         </label>
 
