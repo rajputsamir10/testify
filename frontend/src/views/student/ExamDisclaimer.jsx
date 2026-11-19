@@ -119,7 +119,7 @@ function ExamDisclaimer() {
     try {
       const consentRecord = {
         terms_agreed: true,
-        terms_version: '2.0',
+        terms_version: '2.1',
         agreed_at: new Date().toISOString(),
         exam_id: exam.id,
       }

@@ -12,7 +12,7 @@ export const studentAPI = {
     api.post(`/student/exams/${examId}/start/`, {
       device_fingerprint: getDeviceFingerprint(),
       terms_agreed: true,
-      terms_version: '2.0',
+      terms_version: '2.1',
       agreed_at: new Date().toISOString(),
       ...payload,
     }),

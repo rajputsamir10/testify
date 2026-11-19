@@ -19,6 +19,9 @@ import {
   HelpCircle,
   Video,
   Database,
+  Building,
+  KeyRound,
+  FileCode2,
 } from 'lucide-react'
 import ThemeToggleButton from '../components/ThemeToggleButton'
 
@@ -60,7 +63,7 @@ export default function TermsAndConditions() {
             Terms &amp; Conditions of Service
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span><strong>Version:</strong> 2.0</span>
+            <span><strong>Version:</strong> 2.1</span>
             <span>•</span>
             <span><strong>Effective Date:</strong> November 19, 2026</span>
             <span>•</span>
@@ -107,7 +110,8 @@ export default function TermsAndConditions() {
                 Candidates are not usually parties to the Institution&apos;s master commercial contract with Sharkgrid. Each Candidate
                 must accept these Terms, along with the camera, microphone, and surroundings monitoring consent set forth in Section 4,
                 through a mandatory click-to-agree prompt before each proctored examination. The Institution must ensure this prompt is
-                presented to every Candidate and must not allow a Candidate to begin an examination without accepting it.
+                presented to every Candidate and must not allow a Candidate to begin an examination without accepting it. Sharkgrid
+                records the time, Candidate identifier, and Terms version of each acceptance.
               </p>
             </div>
           </section>
@@ -182,7 +186,7 @@ export default function TermsAndConditions() {
               </li>
             </ul>
             <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-              Note: The Institution&apos;s legal responsibility for securing parental consent is addressed exclusively in Section 11 (Indemnification).
+              The Institution&apos;s legal responsibility for securing parental consent is addressed in Section 11 (Indemnification).
             </p>
           </section>
 
@@ -227,7 +231,7 @@ export default function TermsAndConditions() {
                   </li>
                   <li>
                     <strong>Pardon &amp; Re-Open:</strong> If an examination is auto-submitted due to false-positive detections
-                    (such as lighting fluctuations, sneezing, or adjusting an admit card), authorized invigilators may utilize the
+                    (such as lighting fluctuations, sneezing, or adjusting an admit card), authorized invigilators may use the
                     &quot;Pardon &amp; Re-Open Exam&quot; tool to restore the attempt with all earlier responses preserved.
                   </li>
                   <li>
@@ -260,9 +264,6 @@ export default function TermsAndConditions() {
                   <li>deploy Testify OS images and PXE boot packages on designated examination stations in the Institution&apos;s authorized testing labs; and</li>
                   <li>use the Testify web application, administrative dashboards, and live proctoring monitor.</li>
                 </ul>
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 italic">
-                  Fees, taxes, payment terms, and refunds are as set out in the applicable work order or selected plan.
-                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/50">
@@ -312,6 +313,14 @@ export default function TermsAndConditions() {
                   network traffic, other than permitted research under Section 13, constitutes a material breach of this Agreement.
                 </p>
               </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/30">
+                <p className="font-bold text-slate-900 dark:text-white">F. Beta Features</p>
+                <p className="mt-0.5 text-slate-600 dark:text-slate-400">
+                  Features marked &quot;beta&quot;, &quot;preview&quot;, or &quot;pilot&quot; are provided without any commitment and may change
+                  or be withdrawn at any time.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -330,6 +339,23 @@ export default function TermsAndConditions() {
               <li>Not capture, photograph, record, transcribe, share, leak, or distribute examination questions, prompts, or answer keys;</li>
               <li>Promptly comply with all real-time instructions, room scans of immediate testing surroundings, and verbal or textual warnings issued by authorized invigilators.</li>
             </ul>
+          </section>
+
+          {/* Section 6A: Institution Responsibilities */}
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+              <Building className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
+              6A. Institution Responsibilities
+            </h2>
+            <p>
+              The Institution is responsible for: (a) verifying each Candidate&apos;s identity and eligibility; (b) giving Candidates lawful
+              notice and obtaining all consents required under the DPDP Act and other law before their data is processed through the Service;
+              (c) the safety, power, network, and hardware condition of its examination premises and workstations, and following Sharkgrid&apos;s
+              deployment guidelines for stations and networks; (d) all examination content, schedules, evaluation, results, and disciplinary
+              decisions; and (e) handling Candidate complaints and requests about their own data. The Institution warrants that it has authority
+              to enter this Agreement and holds the rights over its premises and content needed to use the Service. Sharkgrid may decline an
+              instruction that it reasonably believes is unlawful.
+            </p>
           </section>
 
           {/* Section 7: Intellectual Property */}
@@ -352,6 +378,21 @@ export default function TermsAndConditions() {
             </div>
           </section>
 
+          {/* Section 7A: Confidentiality & Feedback */}
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+              <KeyRound className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
+              7A. Confidentiality &amp; Feedback
+            </h2>
+            <p>
+              Each party shall keep the other&apos;s non-public information confidential and use it only to perform this Agreement.
+              Sharkgrid&apos;s confidential information includes non-public software behavior, station key architecture, security configuration,
+              documentation, and pricing. This does not cover information that is public, independently developed, or required to be disclosed
+              by law. Any suggestions or feedback the Institution gives about the Service may be used by Sharkgrid without restriction or
+              payment, but this gives Sharkgrid no rights to the Institution&apos;s content or Candidate personal data.
+            </p>
+          </section>
+
           {/* Section 8: Accounts, Suspension & Termination */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
@@ -360,19 +401,23 @@ export default function TermsAndConditions() {
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
               <li>
-                <strong>Credential Confidentiality:</strong> Users must maintain login credentials, station passkeys, and one-time
+                <strong>Credential Confidentiality:</strong> Users must keep login credentials, station passkeys, and one-time
                 passwords in strict confidence. Sharing administrator, teacher, or invigilator credentials is strictly prohibited.
               </li>
               <li>
                 <strong>Suspension Rights:</strong> Sharkgrid may suspend or revoke an account, station key, or institutional tenant,
                 with notice where reasonably practicable, if we detect distributed denial-of-service (DDoS) traffic, brute-force API attacks,
                 unauthorized vulnerability scanning, a material breach of these Terms, or serious non-payment. Good-faith research
-                conducted in strict compliance with Section 13 is expressly excluded from grounds for suspension.
+                conducted in strict compliance with Section 13 is excluded from grounds for suspension.
               </li>
               <li>
                 <strong>Safeguarding Live Exams:</strong> Where technically and reasonably possible, Sharkgrid will avoid suspending
-                institutional access during an examination session already in active progress, unless necessary to avert severe system-wide harm
+                institutional access during an examination session already in progress, unless necessary to avert severe system-wide harm
                 or security compromise.
+              </li>
+              <li>
+                <strong>Third-Party Services:</strong> The Institution authorizes Sharkgrid to use the sub-processors and hosting providers
+                listed in the Privacy Policy. Sharkgrid remains responsible under this Agreement for their handling of Candidate data.
               </li>
               <li>
                 <strong>Termination &amp; Data Deletion:</strong> When an Institution&apos;s agreement concludes, new test scheduling ceases,
@@ -408,8 +453,9 @@ export default function TermsAndConditions() {
                 <p className="font-bold text-slate-900 dark:text-white">C. Factors Outside Direct Control</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Sharkgrid is not liable for disruptions or test interruptions arising from Candidate internet service provider (ISP) outages,
-                  institutional campus power grid failures, public internet routing latency, damaged student webcams or microphones, or hardware faults
-                  in third-party client workstations.
+                  institutional campus power grid failures, public internet routing latency, failures of third-party cloud, hosting, or telecom
+                  providers, damaged student webcams or microphones, hardware faults in third-party client workstations, or the Institution&apos;s
+                  failure to follow Sharkgrid&apos;s deployment guidelines for stations and networks.
                 </p>
               </div>
               <div>
@@ -439,14 +485,19 @@ export default function TermsAndConditions() {
               <p>
                 <strong>Liability Cap:</strong> To the maximum extent permitted by applicable law, Sharkgrid&apos;s total aggregate liability
                 arising out of or relating to this Agreement, whether sounding in contract, tort (including negligence), statutory duty, or
-                otherwise, shall be strictly limited to the actual fees paid by the Institution to Sharkgrid in the twelve (12) months immediately
-                preceding the event giving rise to liability (or INR 10,000 in the case of unpaid trial or pilot deployments).
+                otherwise, shall be limited to the actual fees paid by the Institution to Sharkgrid in the twelve (12) months immediately
+                preceding the event giving rise to liability (or INR 10,000 in the case of unpaid trial or pilot deployments). This cap
+                applies in aggregate across all claims, not per claim.
               </p>
               <p>
                 <strong>Exclusion of Indirect &amp; Consequential Damages:</strong> In no event shall Sharkgrid be liable for any indirect,
                 incidental, consequential, special, exemplary, or punitive damages, including loss of institutional tuition, damage to reputation,
                 costs of re-conducting examinations, or loss of academic accreditation, to the fullest extent permitted by law.
               </p>
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
+                <strong>Protection of Personnel:</strong> These limits and exclusions also protect Sharkgrid&apos;s proprietor, personnel,
+                and contractors, and any claim arising from the Service lies only against Sharkgrid.
+              </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
                 <strong>Statutory Carve-Out:</strong> Nothing in this Agreement shall limit or exclude either party&apos;s liability for
                 fraud, fraudulent misrepresentation, wilful misconduct, gross negligence, breach of confidentiality obligations, or any other
@@ -468,13 +519,16 @@ export default function TermsAndConditions() {
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
               <li>(i) Infringement of third-party copyright, trade secret, or intellectual property rights by examination content uploaded by the Institution;</li>
               <li>(ii) The Institution&apos;s failure to obtain, record, or verify lawful parental or guardian consent for minor Candidates as required under Section 3;</li>
-              <li>(iii) Disciplinary sanctions, disqualifications, grade adjustments, or academic decisions made by the Institution regarding a Candidate; or</li>
-              <li>(iv) The Institution&apos;s material breach of its obligations under these Terms.</li>
+              <li>(iii) Disciplinary sanctions, disqualifications, grade adjustments, or academic decisions made by the Institution regarding a Candidate;</li>
+              <li>(iv) The Institution&apos;s material breach of its obligations under these Terms;</li>
+              <li>(v) The Institution&apos;s failure to give Candidates lawful notice or obtain valid consent for the processing of their data;</li>
+              <li>(vi) The Institution&apos;s instructions to process data in breach of law; or</li>
+              <li>(vii) Misuse of the Service by the Institution or anyone under its control.</li>
             </ul>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Sharkgrid will promptly notify the Institution of any indemnifiable claim, grant the Institution reasonable control over the defense,
-              and cooperate at the Institution&apos;s expense. The Institution shall not settle any claim that imposes financial or non-financial
-              burdens upon Sharkgrid without Sharkgrid&apos;s prior written consent.
+              The Institution must give prompt written notice of any claim. Sharkgrid will promptly notify the Institution of any indemnifiable claim,
+              grant the Institution reasonable control over the defense, and cooperate at the Institution&apos;s expense. The Institution shall not
+              settle any claim that imposes financial or non-financial burdens upon Sharkgrid without Sharkgrid&apos;s prior written consent.
             </p>
           </section>
 
@@ -491,7 +545,12 @@ export default function TermsAndConditions() {
             <p>
               If Sharkgrid confirms a personal data breach affecting Candidate personal data, Sharkgrid shall notify the affected Institution
               without undue delay and in any event within seventy-two (72) hours of confirming the breach, and shall support the Institution
-              in meeting its notification duties under the DPDP Act and any applicable CERT-In requirements.
+              in meeting its notification duties under the DPDP Act and any applicable CERT-In requirements. Sharkgrid will also report incidents
+              to CERT-In where required by law.
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Sharkgrid may keep security and audit logs, and aggregated operational metrics that do not identify any person, for as long as
+              needed for security, fraud prevention, dispute handling, and legal compliance.
             </p>
           </section>
 
@@ -510,7 +569,7 @@ export default function TermsAndConditions() {
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   If you conduct security research in strict compliance with these rules, Sharkgrid <strong>will not initiate or support legal
                   action</strong> against you, including criminal or civil complaints under Sections 43 and 66 of the Information Technology Act,
-                  2000. This safe-harbour commitment binds Sharkgrid only and does not restrict independent third parties (such as law enforcement or
+                  2000. This commitment binds Sharkgrid only and does not restrict independent third parties (such as law enforcement or
                   institutions).
                 </p>
               </div>
@@ -520,11 +579,11 @@ export default function TermsAndConditions() {
                 <ul className="mt-1 list-disc pl-5 space-y-1 text-xs">
                   <li><strong>Private Disclosure:</strong> Send reports exclusively to <a href="mailto:security@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@sharkgrid.com</a> with complete reproduction steps and proof-of-concept material.</li>
                   <li><strong>No Exam Disruption:</strong> Never disrupt, interrupt, or degrade live academic examination sessions or testing stations.</li>
-                  <li><strong>Candidate Privacy:</strong> Do not access, modify, download, or retain Candidate personal data beyond the absolute minimum necessary to demonstrate proof of vulnerability.</li>
-                  <li><strong>No Denial of Service:</strong> Strictly do not execute volumetric denial-of-service (DoS/DDoS) attacks or automated stress testing against public endpoints.</li>
-                  <li><strong>No Social Engineering or Physical Attacks:</strong> Social engineering (phishing) and physical attacks against personnel, data centers, or campus facilities are strictly prohibited.</li>
+                  <li><strong>Candidate Privacy:</strong> Do not access, modify, download, or retain Candidate personal data beyond the minimum necessary to demonstrate the vulnerability.</li>
+                  <li><strong>No Denial of Service:</strong> Do not execute volumetric denial-of-service (DoS/DDoS) attacks or automated stress testing against public endpoints.</li>
+                  <li><strong>No Social Engineering or Physical Attacks:</strong> Social engineering (phishing) and physical attacks against personnel, data centers, or campus facilities are prohibited.</li>
                   <li><strong>Authorization Boundary:</strong> Test only on your own accounts, designated sandbox stations, or with the explicit written permission of the participating Institution.</li>
-                  <li><strong>Embargo Period:</strong> Maintain strict confidentiality regarding findings until the vulnerability has been remediated or ninety (90) days have elapsed from reporting, whichever occurs first.</li>
+                  <li><strong>Embargo Period:</strong> Keep findings confidential until the vulnerability has been remediated or ninety (90) days have elapsed from reporting, whichever occurs first.</li>
                 </ul>
               </div>
 
@@ -545,25 +604,25 @@ export default function TermsAndConditions() {
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
-                <strong>Governing Law:</strong> This Agreement and any disputes arising hereunder shall be governed by and construed in
+                <strong>Governing Law:</strong> This Agreement and any disputes arising under it are governed by and construed in
                 accordance with the laws of India.
               </li>
               <li>
-                <strong>Good-Faith Negotiation:</strong> Before initiating formal proceedings, the parties agree to make a good-faith effort
-                to resolve any dispute amicably through executive consultations for a minimum of thirty (30) days following written notice of dispute.
+                <strong>Good-Faith Negotiation:</strong> Before initiating formal proceedings, the parties will make a good-faith effort
+                to resolve any dispute amicably through executive consultations for at least thirty (30) days following written notice of the dispute.
               </li>
               <li>
                 <strong>Binding Arbitration:</strong> Any dispute not resolved through negotiation shall be finally settled by binding arbitration
-                under the Arbitration and Conciliation Act, 1996 (as amended). The arbitration shall be conducted by a sole arbitrator mutually
-                appointed, or failing agreement, designated in accordance with the Act.
+                under the Arbitration and Conciliation Act, 1996 (as amended), by a sole arbitrator mutually appointed or, failing agreement,
+                designated in accordance with the Act.
               </li>
               <li>
-                <strong>Seat, Venue &amp; Language:</strong> The seat and legal venue of arbitration shall be <strong>Bathinda, Punjab, India</strong>,
-                and proceedings shall be conducted in English.
+                <strong>Seat, Venue &amp; Language:</strong> The seat and legal venue of arbitration is <strong>Bathinda, Punjab, India</strong>,
+                and proceedings will be conducted in English.
               </li>
               <li>
-                <strong>Exclusive Court Jurisdiction:</strong> Subject to the arbitration agreement above, the competent courts situated at
-                <strong> Bathinda, Punjab, India</strong> shall possess exclusive jurisdiction over interim relief, enforcement of arbitral awards,
+                <strong>Exclusive Court Jurisdiction:</strong> Subject to the arbitration agreement above, the competent courts at
+                <strong> Bathinda, Punjab, India</strong> have exclusive jurisdiction over interim relief, enforcement of arbitral awards,
                 and matters not subject to arbitration.
               </li>
             </ul>
@@ -577,35 +636,46 @@ export default function TermsAndConditions() {
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
-                <strong>Force Majeure:</strong> Neither party shall be liable for failure or delay in performance caused by circumstances beyond
-                reasonable control, including natural catastrophes, telecommunication or power grid failures, pandemics, civil unrest, war,
-                strikes, or government-mandated internet shutdowns. Payment obligations for services rendered prior to the event are not excused.
+                <strong>Fees:</strong> Fees, taxes, payment terms, refunds, and late charges are as stated in the applicable work order or plan.
+                Sharkgrid may suspend the Service for unpaid invoices after fifteen (15) days&apos; written notice.
               </li>
               <li>
-                <strong>Severability:</strong> If any provision of these Terms is determined by a court of competent jurisdiction to be invalid,
-                illegal, or unenforceable, such provision shall be limited or severed to the minimum extent necessary, and all remaining provisions
-                shall remain in full force and effect.
+                <strong>Force Majeure:</strong> Neither party is liable for failure or delay in performance caused by circumstances beyond
+                reasonable control, including natural catastrophes, telecommunication or power grid failures, pandemics, civil unrest, war,
+                strikes, or government-mandated internet shutdowns. Payment obligations for services already rendered are not excused.
+              </li>
+              <li>
+                <strong>Severability:</strong> If any provision of these Terms is held invalid, illegal, or unenforceable by a court of
+                competent jurisdiction, it will be limited or severed to the minimum extent necessary, and all remaining provisions remain in
+                full force and effect.
               </li>
               <li>
                 <strong>Entire Agreement:</strong> These Terms, together with the Privacy &amp; Proctoring Data Policy and any executed institutional
                 work order or SLA, constitute the complete agreement between the parties regarding the Service. In the event of direct conflict,
-                the terms of an executed commercial work order shall govern.
+                the terms of an executed commercial work order prevail.
               </li>
               <li>
                 <strong>Assignment:</strong> The Institution may not assign or transfer its rights or obligations without Sharkgrid&apos;s prior written
                 consent. Sharkgrid may assign this Agreement, without the Institution&apos;s consent, to any company, LLP, or other entity incorporated
-                or controlled by its proprietor to carry on the business of the Service, or in connection with a merger, acquisition, reorganization,
-                or sale of assets, with notice to the Institution.
+                or controlled by its proprietor to carry on the Service, or in connection with a merger, acquisition, reorganization, or sale of assets,
+                with notice to the Institution.
+              </li>
+              <li>
+                <strong>No Third-Party Beneficiaries:</strong> Except as stated for Sharkgrid&apos;s personnel in Section 10, this Agreement creates
+                no rights for anyone who is not a party, and does not limit any statutory right a Candidate has under law.
+              </li>
+              <li>
+                <strong>Survival:</strong> Provisions on intellectual property, confidentiality, liability, indemnity, governing law, and dispute
+                resolution continue after termination.
               </li>
               <li>
                 <strong>Amendments &amp; Notice:</strong> Sharkgrid may update these Terms to reflect legal or technological developments. We will
-                provide at least fifteen (15) days&apos; advance notice of material revisions via the administrative portal or official website.
-                Continued use of the Service following the effective date constitutes acceptance. If an amendment is materially adverse, the
-                Institution may terminate its subscription prior to the effective date.
+                give at least fifteen (15) days&apos; advance notice of material revisions via the administrative portal or official website.
+                Continued use of the Service after the effective date constitutes acceptance. If an amendment is materially adverse, the
+                Institution may terminate its subscription before the effective date.
               </li>
               <li>
-                <strong>Notices:</strong> Formal legal notices to Sharkgrid must be transmitted in writing to the official contact address and email
-                detailed in Section 16.
+                <strong>Notices:</strong> Formal legal notices to Sharkgrid must be sent in writing to the contact address and email in Section 16.
               </li>
             </ul>
           </section>
@@ -618,7 +688,7 @@ export default function TermsAndConditions() {
             </h2>
             <p>
               In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains
-              a designated Grievance Redressal Officer:
+              a designated Grievance Redressal Officer.
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900/50">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -661,9 +731,9 @@ export default function TermsAndConditions() {
               </div>
 
               <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                * Note on Candidate Data Requests: Because Candidate data is processed on behalf of the educational institution as Data Fiduciary,
-                requests regarding candidate access, correction, or erasure must be routed directly through the Institution. Sharkgrid will
-                assist the Institution in executing verified requests.
+                Candidate data requests: Because Candidate data is processed on behalf of the educational institution as Data Fiduciary,
+                requests regarding Candidate access, correction, or erasure must be routed through the Institution. Sharkgrid will assist
+                the Institution in executing verified requests.
               </p>
             </div>
           </section>
