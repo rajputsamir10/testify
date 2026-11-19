@@ -373,7 +373,7 @@ export default function TermsAndConditions() {
               <p>
                 <strong>Institution Intellectual Property:</strong> All questions, answer options, syllabi, rubrics, exam configurations,
                 and other academic content created or uploaded by the Institution remain the Institution&apos;s exclusive property. Sharkgrid
-                claims zero ownership over such institutional content and will process it solely to deliver the Service.
+                claims no ownership over such institutional content and will process it solely to deliver the Service.
               </p>
             </div>
           </section>
@@ -407,8 +407,8 @@ export default function TermsAndConditions() {
               <li>
                 <strong>Suspension Rights:</strong> Sharkgrid may suspend or revoke an account, station key, or institutional tenant,
                 with notice where reasonably practicable, if we detect distributed denial-of-service (DDoS) traffic, brute-force API attacks,
-                unauthorized vulnerability scanning, a material breach of these Terms, or serious non-payment. Good-faith research
-                conducted in strict compliance with Section 13 is excluded from grounds for suspension.
+                unauthorized vulnerability scanning, a material breach of these Terms, or serious non-payment (subject to Section 15 for non-payment).
+                Good-faith research conducted in strict compliance with Section 13 is excluded from grounds for suspension.
               </li>
               <li>
                 <strong>Safeguarding Live Exams:</strong> Where technically and reasonably possible, Sharkgrid will avoid suspending
@@ -495,8 +495,8 @@ export default function TermsAndConditions() {
                 costs of re-conducting examinations, or loss of academic accreditation, to the fullest extent permitted by law.
               </p>
               <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
-                <strong>Protection of Personnel:</strong> These limits and exclusions also protect Sharkgrid&apos;s proprietor, personnel,
-                and contractors, and any claim arising from the Service lies only against Sharkgrid.
+                <strong>Protection of Personnel:</strong> These liability limits and damage exclusions apply equally to Sharkgrid&apos;s
+                proprietor, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor corporate entity.
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
                 <strong>Statutory Carve-Out:</strong> Nothing in this Agreement shall limit or exclude either party&apos;s liability for
