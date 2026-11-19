@@ -85,7 +85,7 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Sharkgrid</strong>, a sole proprietorship of Opinder Singh, with its administrative office at 2nd Floor,
+              and <strong>Sharkgrid</strong>, a partnership firm of Opinder Singh and Samir Singh, with its administrative office at 2nd Floor,
               City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
@@ -497,7 +497,7 @@ export default function TermsAndConditions() {
               </p>
               <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
                 <strong>Protection of Personnel:</strong> These liability limits and damage exclusions apply equally to Sharkgrid&apos;s
-                proprietor, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor corporate entity.
+                partners, proprietors, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor corporate entity.
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
                 <strong>Statutory Carve-Out:</strong> Nothing in this Agreement shall limit or exclude either party&apos;s liability for
@@ -658,7 +658,7 @@ export default function TermsAndConditions() {
               <li>
                 <strong>Assignment:</strong> The Institution may not assign or transfer its rights or obligations without Sharkgrid&apos;s prior written
                 consent. Sharkgrid may assign this Agreement, without the Institution&apos;s consent, to any company, LLP, or other entity incorporated
-                or controlled by its proprietor to carry on the Service, or in connection with a merger, acquisition, reorganization, or sale of assets,
+                or controlled by its partners or proprietors to carry on the Service, or in connection with a merger, acquisition, reorganization, or sale of assets,
                 with notice to the Institution.
               </li>
               <li>

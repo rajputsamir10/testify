@@ -85,8 +85,8 @@ export default function PrivacyPolicy() {
               1. Governance &amp; Statutory Roles (DPDP Act, 2023)
             </h2>
             <p>
-              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong>, a sole proprietorship
-              of Opinder Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), with its administrative office at
+              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong>, a partnership firm
+              of Opinder Singh and Samir Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), with its administrative office at
               <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, telemetry,
               and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
