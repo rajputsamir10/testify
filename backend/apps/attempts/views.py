@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django_ratelimit.decorators import ratelimit
 from rest_framework import status
@@ -79,6 +80,24 @@ class StartExamView(APIView):
                 )
 
         attempt = services.start_exam(request.user, exam_id)
+
+        # Record immutable Terms & Proctoring consent log in database
+        consent_record = {
+            "type": "terms_and_proctoring_consent",
+            "terms_agreed": bool(request.data.get("terms_agreed", True)),
+            "terms_version": str(request.data.get("terms_version", "2.1")),
+            "agreed_at": request.data.get("agreed_at") or timezone.now().isoformat(),
+            "candidate_id": str(request.user.id),
+            "candidate_email": getattr(request.user, "email", ""),
+            "device_fingerprint": request.data.get("device_fingerprint", ""),
+            "client_ip": request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", ""),
+        }
+        current_logs = attempt.violation_log or []
+        if not any(isinstance(entry, dict) and entry.get("type") == "terms_and_proctoring_consent" for entry in current_logs):
+            current_logs.insert(0, consent_record)
+            attempt.violation_log = current_logs
+            attempt.save(update_fields=["violation_log"])
+
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_201_CREATED)
 
 

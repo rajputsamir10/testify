@@ -225,8 +225,9 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
                 <strong>On-Device Neural Inference:</strong> Computer vision models (facial presence, multiple individuals, mobile phone
-                detection) execute <em>locally within the candidate&apos;s device RAM/WASM/WebGL</em>. Raw facial landmark bounding boxes are
-                processed in volatile memory and are not transmitted to or stored on our servers.
+                detection) execute <em>locally within the candidate&apos;s device RAM/WASM/WebGL</em>. Face detection results (such as
+                bounding boxes and presence flags) are evaluated in volatile memory and are not transmitted to or stored on our servers.
+                No identifying facial recognition templates, biometric embeddings, or facial identification records are generated or stored on our servers.
               </li>
               <li>
                 <strong>Peer-to-Peer Live Monitoring:</strong> Real-time video and audio inspection between invigilators and candidate
@@ -281,16 +282,16 @@ export default function PrivacyPolicy() {
               <div className="flex items-start justify-between text-xs">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Application API &amp; Server Infrastructure</p>
-                  <p className="text-slate-500">Microsoft Azure Cloud Infrastructure (Regional Cloud Data Centers)</p>
+                  <p className="text-slate-500">Microsoft Azure App Services — East Asia Region (Hong Kong SAR)</p>
                 </div>
-                <span className="font-mono text-indigo-600 font-bold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded">Azure Cloud</span>
+                <span className="font-mono text-indigo-600 font-bold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded">Azure East Asia</span>
               </div>
               <div className="flex items-start justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Database &amp; File Storage</p>
-                  <p className="text-slate-500">Supabase Managed PostgreSQL &amp; Encrypted Storage</p>
+                  <p className="text-slate-500">Supabase Managed PostgreSQL &amp; Storage — Hosted on Amazon Web Services (AWS Asia Pacific / Singapore)</p>
                 </div>
-                <span className="font-mono text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">Supabase Cloud</span>
+                <span className="font-mono text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">AWS / Supabase</span>
               </div>
               <div className="flex items-start justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div>
@@ -301,8 +302,9 @@ export default function PrivacyPolicy() {
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Except for the ephemeral STUN connection lookups described above, Candidate data is stored and processed on designated enterprise
-              cloud infrastructure protected by industry-standard encryption in transit and at rest.
+              Because primary application and database infrastructure is hosted in enterprise cloud data centers in the East Asia and Asia-Pacific regions,
+              Candidate digital personal data may be stored and processed outside India in jurisdictions not restricted under Section 16 of the DPDP Act, 2023.
+              Except for the ephemeral STUN connection lookups described above, all data is protected by industry-standard encryption in transit and at rest.
             </p>
           </section>
 
