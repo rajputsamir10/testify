@@ -174,7 +174,7 @@ function ExamDisclaimer() {
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-teal-700 font-bold underline">
               Privacy &amp; Proctoring Data Policy
             </a>
-            , and explicitly consent to the activation of the camera and microphone for proctoring monitoring solely for verifying academic integrity during this examination window.
+            , and explicitly consent to the activation of the camera and microphone, including scans of immediate testing surroundings where requested by an invigilator, for proctoring monitoring solely for verifying academic integrity during this examination window.
           </span>
         </label>
 

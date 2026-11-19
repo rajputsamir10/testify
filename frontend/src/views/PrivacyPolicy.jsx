@@ -83,8 +83,8 @@ export default function PrivacyPolicy() {
               1. Governance &amp; Statutory Roles (DPDP Act, 2023)
             </h2>
             <p>
-              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong> (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;),
-              with its administrative office at <strong>Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
+              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong> (operating as a registered business entity / sole proprietorship in India, &quot;we&quot;, &quot;us&quot;, &quot;our&quot;),
+              with its administrative office at <strong>City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
               telemetry, and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
             <p>
@@ -178,9 +178,9 @@ export default function PrivacyPolicy() {
               <p className="text-xs text-indigo-900/80 dark:text-indigo-300">
                 Before commencing any proctored examination, each Candidate is presented with a mandatory click-to-agree prompt on the
                 Exam Disclaimer screen. By ticking the agreement and launching the assessment, the Candidate (or their lawful guardian)
-                explicitly consents to the activation of the station camera and microphone, and the transmission of proctoring telemetry
-                solely for the active duration of the test. Consent may be withdrawn at any time; however, withdrawing consent prevents
-                the completion of the proctored assessment.
+                explicitly consents to the activation of the station camera and microphone, room scans of immediate testing surroundings
+                where requested by an authorized invigilator, and the transmission of proctoring telemetry solely for the active duration
+                of the test. Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
               </p>
             </div>
           </section>
@@ -329,15 +329,15 @@ export default function PrivacyPolicy() {
               9. Security Safeguards &amp; Data Breach Notification Protocol
             </h2>
             <p>
-              Sharkgrid maintains technical and organizational safeguards including multi-factor authentication, cryptographic key rotation,
-              AES-256 encryption at rest, and TLS 1.3 encryption in transit.
+              Sharkgrid implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity
+              of processed data, including role-based access controls and industry-standard encryption in transit and at rest.
             </p>
             <p>
               <strong>Breach Notification Protocol:</strong> In the event of a confirmed personal data breach impacting Candidate data, Sharkgrid shall:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
-              <li>Notify the affected Data Fiduciary (Institution) without undue delay and within seventy-two (72) hours of verification;</li>
-              <li>Provide all necessary technical details and audit logs to assist the Data Fiduciary in fulfilling its statutory notification obligations to the <strong>Data Protection Board of India</strong> and affected Data Principals under the DPDP Act.</li>
+              <li>Notify the affected Data Fiduciary (Institution) without undue delay and in any event within seventy-two (72) hours of confirming the breach;</li>
+              <li>Provide all necessary technical details, incident metrics, and cooperation to support the Institution in meeting its notification duties under the DPDP Act and any applicable CERT-In reporting directives.</li>
             </ul>
           </section>
 
@@ -372,19 +372,20 @@ export default function PrivacyPolicy() {
               11. Designated Grievance Redressal Officer
             </h2>
             <p>
-              In compliance with the Information Technology Act, 2000 and the DPDP Act, 2023, the designated Grievance Officer can be contacted at:
+              In compliance with the Information Technology Act, 2000 (and the Intermediary Guidelines and Digital Media Ethics Code Rules, 2021)
+              and the Digital Personal Data Protection Act, 2023, the designated Grievance Officer can be contacted at:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/60 text-xs sm:text-sm space-y-2">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white">Sharkgrid Data Protection &amp; Grievance Cell</p>
-                  <p className="text-slate-600 dark:text-slate-400 mt-1">Designation: <strong>Data Protection &amp; Grievance Redressal Officer</strong></p>
-                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Sharkgrid Administrative Office, Bathinda, Punjab 151001, India</p>
+                  <p className="font-bold text-slate-900 dark:text-white">Amanpreet Singh</p>
+                  <p className="text-slate-600 dark:text-slate-400 mt-1">Designation: <strong>Head of Regulatory Compliance &amp; Grievance Redressal Officer</strong></p>
+                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Sharkgrid Administrative Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</p>
                 </div>
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white">Statutory Response Windows</p>
-                  <p className="text-slate-600 dark:text-slate-400 mt-1 font-semibold">• Grievance Acknowledged: Within 48 hours</p>
-                  <p className="text-slate-600 dark:text-slate-400 font-semibold">• Dispute Resolution: Within 30 calendar days</p>
+                  <p className="font-bold text-slate-900 dark:text-white">Response Timelines</p>
+                  <p className="text-slate-600 dark:text-slate-400 mt-1 font-semibold">• Grievance Acknowledged: Within forty-eight (48) hours</p>
+                  <p className="text-slate-600 dark:text-slate-400 font-semibold">• Grievance Resolution: Within thirty (30) days</p>
                 </div>
               </div>
 

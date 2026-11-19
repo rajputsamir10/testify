@@ -87,8 +87,8 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Sharkgrid</strong>, with its administrative office at Bathinda, Punjab 151001, India
-              (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
+              and <strong>Sharkgrid</strong> (operating as a registered business entity / sole proprietorship in India), with its administrative
+              office at City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
               Sharkgrid develops, owns, licenses, and operates the <strong>Testify Ecosystem</strong> (the &quot;Service&quot;), which includes:
@@ -205,7 +205,8 @@ export default function TermsAndConditions() {
                 <p className="mt-1 text-xs text-emerald-900/80 dark:text-emerald-300">
                   By clicking &quot;I Agree&quot; and beginning a proctored examination, the Candidate (or, for a minor, the parent
                   or guardian through the Institution) consents to the activation of the device camera and microphone and to the
-                  capture, transmission, and storage of video, audio, photographs, and related telemetry during the examination, for the
+                  capture, transmission, and storage of video, audio, photographs, including a scan of the Candidate&apos;s immediate
+                  testing surroundings where requested by an authorized invigilator, and related telemetry during the examination, for the
                   sole purpose of verifying academic integrity. This consent applies only to the active examination window. The Candidate
                   may withdraw consent at any time, but doing so may prevent the Candidate from taking or completing the proctored
                   examination, and the Institution will determine appropriate academic consequences.
@@ -329,7 +330,7 @@ export default function TermsAndConditions() {
               <li>Not possess, view, or use secondary electronic devices (such as smartphones, smartwatches, tablets, earpieces, or smart glasses), unless expressly approved by the Institution as an accommodation;</li>
               <li>Not communicate with any third party through verbal, written, or electronic means during the examination;</li>
               <li>Not capture, photograph, record, transcribe, share, leak, or distribute examination questions, prompts, or answer keys;</li>
-              <li>Promptly comply with all real-time instructions, room scans, and verbal or textual warnings issued by authorized invigilators.</li>
+              <li>Promptly comply with all real-time instructions, room scans of immediate testing surroundings, and verbal or textual warnings issued by authorized invigilators.</li>
             </ul>
           </section>
 
@@ -446,9 +447,8 @@ export default function TermsAndConditions() {
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">D. Answer Preservation &amp; Session Resume</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Testify is engineered with local answer caching to preserve submitted responses and allow Candidates to safely resume
-                  examinations following technical interruptions. While this is an active resilience design feature, it does not constitute
-                  an absolute guarantee against extreme data loss caused by catastrophically corrupt local hardware.
+                  Testify saves responses to its servers during the attempt and allows a Candidate to resume after a technical interruption.
+                  This is a resilience feature and not a guarantee against all data loss.
                 </p>
               </div>
               <div>
@@ -517,14 +517,13 @@ export default function TermsAndConditions() {
               13. Data Security &amp; Breach Notification
             </h2>
             <p>
-              Sharkgrid implements and maintains reasonable technical and organizational security safeguards appropriate to the sensitivity of
-              processed data, including multi-factor authentication, cryptographic access controls, and encryption of proctoring evidence both
-              in transit (TLS 1.3) and at rest (AES-256).
+              Sharkgrid implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity of
+              processed data, including role-based access controls and industry-standard encryption in transit and at rest.
             </p>
             <p>
               If Sharkgrid confirms a personal data breach affecting Candidate personal data, Sharkgrid shall notify the affected Institution
-              without undue delay, and shall provide reasonable cooperation to assist the Institution in satisfying its mandatory notification duties
-              to the Data Protection Board of India and affected Data Principals in accordance with the DPDP Act.
+              without undue delay and in any event within seventy-two (72) hours of confirming the breach, and shall support the Institution
+              in meeting its notification duties under the DPDP Act and any applicable CERT-In requirements.
             </p>
           </section>
 
@@ -649,26 +648,26 @@ export default function TermsAndConditions() {
               17. Contact &amp; Grievance Redressal
             </h2>
             <p>
-              In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains
-              a dedicated Grievance Redressal mechanism:
+              In compliance with the Information Technology Act, 2000 (and the Intermediary Guidelines and Digital Media Ethics Code Rules, 2021)
+              and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains a designated Grievance Redressal Officer:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900/50">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Designated Grievance Officer</p>
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-1">Grievance Redressal Officer</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">Legal &amp; Regulatory Compliance Cell, Sharkgrid</p>
+                  <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-1">Amanpreet Singh</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">Head of Regulatory Compliance &amp; Grievance Redressal Officer</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                    Administrative Seat: Bathinda, Punjab 151001, India
+                    Sharkgrid Administrative Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Statutory Timelines</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Response Timelines</p>
                   <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 font-semibold">
-                    • Grievance Acknowledgement: Within 48 hours
+                    • Grievance Acknowledgement: Within forty-eight (48) hours
                   </p>
                   <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 font-semibold">
-                    • Dispute Resolution: Within 30 calendar days
+                    • Grievance Resolution: Within thirty (30) days
                   </p>
                 </div>
               </div>
