@@ -260,6 +260,9 @@ export default function TermsAndConditions() {
                   <li>deploy Testify OS images and PXE boot packages on designated examination stations in the Institution&apos;s authorized testing labs; and</li>
                   <li>use the Testify web application, administrative dashboards, and live proctoring monitor.</li>
                 </ul>
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 italic">
+                  Fees, taxes, payment terms, and refunds are as set out in the applicable work order or selected plan.
+                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/50">
@@ -277,7 +280,7 @@ export default function TermsAndConditions() {
                   <p className="font-bold text-slate-900 dark:text-white">C. Third-Party Open-Source Components</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                     Testify OS is built on Alpine Linux and incorporates third-party open-source components (including the Linux kernel,
-                    Chromium embedders, BusyBox, and musl libc). These components remain under their own respective licenses (such as GNU GPL,
+                    the Chromium browser engine, BusyBox, and musl libc). These components remain under their own respective licenses (such as GNU GPL,
                     Apache 2.0, and BSD/MIT) and belong to their respective authors. Nothing in these Terms limits any right you have under
                     those licenses. License texts and, where required by applicable copyleft licenses, the corresponding source code (including
                     any modifications to GPL-licensed components) are available on request by contacting{' '}
@@ -590,8 +593,9 @@ export default function TermsAndConditions() {
               </li>
               <li>
                 <strong>Assignment:</strong> The Institution may not assign or transfer its rights or obligations without Sharkgrid&apos;s prior written
-                consent. Sharkgrid may assign this Agreement in connection with a merger, acquisition, corporate reorganization, or sale of assets,
-                with notice to the Institution.
+                consent. Sharkgrid may assign this Agreement, without the Institution&apos;s consent, to any company, LLP, or other entity incorporated
+                or controlled by its proprietor to carry on the business of the Service, or in connection with a merger, acquisition, reorganization,
+                or sale of assets, with notice to the Institution.
               </li>
               <li>
                 <strong>Amendments &amp; Notice:</strong> Sharkgrid may update these Terms to reflect legal or technological developments. We will
