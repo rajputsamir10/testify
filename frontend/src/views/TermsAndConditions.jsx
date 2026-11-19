@@ -227,7 +227,8 @@ export default function TermsAndConditions() {
                   </li>
                   <li>
                     <strong>Mandatory Human Review:</strong> Any disciplinary action requires a human invigilator or the Institution&apos;s
-                    examination committee to independently review the timestamped footage and photos in the Evidence Vault.
+                    examination committee to independently review the timestamped photographs and incident logs in the Evidence Vault (along with
+                    any session recordings the Institution has specifically enabled).
                   </li>
                   <li>
                     <strong>Pardon &amp; Re-Open:</strong> If an examination is auto-submitted due to false-positive detections
@@ -720,7 +721,11 @@ export default function TermsAndConditions() {
                     <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>
                   </div>
                   <div>
-                    <span className="text-slate-500">Grievances &amp; Privacy: </span>
+                    <span className="text-slate-500">Privacy Inquiries: </span>
+                    <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Grievances: </span>
                     <a href="mailto:grievance@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@sharkgrid.com</a>
                   </div>
                   <div>

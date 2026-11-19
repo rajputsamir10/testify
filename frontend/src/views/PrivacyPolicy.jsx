@@ -22,6 +22,8 @@ import {
   Video,
   Clock,
   Scale,
+  Cookie,
+  UserPlus,
 } from 'lucide-react'
 import ThemeToggleButton from '../components/ThemeToggleButton'
 
@@ -85,8 +87,8 @@ export default function PrivacyPolicy() {
             <p>
               This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong>, a sole proprietorship
               of Opinder Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), with its administrative office at
-              <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
-              telemetry, and examination records across the <strong>Testify Ecosystem</strong>.
+              <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, telemetry,
+              and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
             <p>
               In accordance with the Digital Personal Data Protection Act, 2023 (&quot;DPDP Act&quot;) and applicable Indian laws:
@@ -144,22 +146,22 @@ export default function PrivacyPolicy() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="font-bold text-slate-900 dark:text-white">Device &amp; Station Signatures</p>
+                <p className="font-bold text-slate-900 dark:text-white">Station &amp; Device Signatures</p>
                 <ul className="mt-2 list-disc pl-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
                   <li>Client runtime type (Testify OS Bare-Metal vs. Web Browser)</li>
                   <li>Rolling station authorization keys, client IP address</li>
-                  <li>Operating system kernel metrics, screen resolution, battery state</li>
+                  <li>Display resolution, browser user-agent, station battery state (where supported)</li>
                   <li><strong>Purpose:</strong> Enforce kiosk lockdown and detect unauthorized VM environments.</li>
                 </ul>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="font-bold text-slate-900 dark:text-white">Audio/Video &amp; Biometric Telemetry</p>
+                <p className="font-bold text-slate-900 dark:text-white">Audio/Video &amp; Proctoring Telemetry</p>
                 <ul className="mt-2 list-disc pl-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
                   <li>Webcam video frames and live WebRTC audio/video feeds</li>
                   <li>Microphone ambient acoustic decibel levels</li>
-                  <li>Facial landmark geometry mesh (computed locally in device RAM)</li>
-                  <li>Surroundings scans requested by invigilators and photographic violation snapshots</li>
+                  <li>Face presence and object detection bounding boxes (evaluated locally in client volatile memory)</li>
+                  <li>Surroundings scans requested by invigilators and 640x480 photographic violation snapshots</li>
                   <li><strong>Purpose:</strong> Verify test-taker presence and detect cheating infractions.</li>
                 </ul>
               </div>
@@ -202,9 +204,9 @@ export default function PrivacyPolicy() {
                 consent from the parent or lawful guardian of any Candidate under the age of 18 before permitting them to take proctored examinations.
               </li>
               <li>
-                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Sharkgrid strictly does not engage in tracking,
-                behavioral profiling, targeted advertising, or psychological evaluation of children. Proctoring operations are confined
-                exclusively to verifying academic integrity during scheduled exam windows.
+                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Sharkgrid does not engage in tracking, behavioral profiling,
+                targeted advertising, or psychological evaluation of children. Proctoring operations are confined exclusively to verifying
+                academic integrity during scheduled exam windows.
               </li>
               <li>
                 <strong>Compliance with DPDP Rules:</strong> Sharkgrid and the Institution adhere to the statutory guidelines issued under
@@ -223,8 +225,8 @@ export default function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
                 <strong>On-Device Neural Inference:</strong> Computer vision models (facial presence, multiple individuals, mobile phone
-                detection) execute <em>locally within the candidate&apos;s device RAM/WASM/WebGL</em>. Raw facial geometry landmarks are
-                processed in volatile memory and never transmitted to cloud storage.
+                detection) execute <em>locally within the candidate&apos;s device RAM/WASM/WebGL</em>. Raw facial landmark bounding boxes are
+                processed in volatile memory and are not transmitted to or stored on our servers.
               </li>
               <li>
                 <strong>Peer-to-Peer Live Monitoring:</strong> Real-time video and audio inspection between invigilators and candidate
@@ -233,11 +235,11 @@ export default function PrivacyPolicy() {
               </li>
               <li>
                 <strong>Selective Violation Snapshots:</strong> Still photographic frames (640x480 resolution) are captured and saved to
-                the encrypted Evidence Vault <strong>only upon confirmed algorithmic infraction triggers</strong> (such as candidate departure,
+                the encrypted Evidence Vault <strong>only when triggered by an automated detection</strong> (such as candidate departure,
                 phone detected, or multiple people in view).
               </li>
               <li>
-                <strong>Absolute Ban on AI Model Training:</strong> Sharkgrid does <strong>not</strong> use candidate photographs, video frames,
+                <strong>No Model Training Commitment:</strong> Sharkgrid does <strong>not</strong> use candidate photographs, video frames,
                 audio samples, or examination responses to train, tune, or improve artificial intelligence or machine learning models.
               </li>
             </ul>
@@ -256,44 +258,51 @@ export default function PrivacyPolicy() {
                 exam controllers assigned to that specific examination section can inspect violation snapshots and incident logs.
               </li>
               <li>
-                <strong>Strict Tenant Isolation:</strong> Multi-tenant isolation at the database level ensures that no external institution
-                or unauthorized user can ever view candidate evidence belonging to another organization.
+                <strong>Strict Tenant Isolation:</strong> Multi-tenant isolation at the database level ensures that external institutions
+                or unauthorized users cannot view candidate evidence belonging to another organization.
               </li>
               <li>
-                <strong>Immutable Audit Logging:</strong> Every action taken by an invigilator—including viewing snapshots, issuing strikes,
-                or executing a &quot;Pardon &amp; Re-Open&quot;—is permanently recorded in a tamper-evident audit log.
+                <strong>Audit Logging:</strong> Actions taken by an invigilator—including viewing snapshots, issuing warnings, or executing
+                a &quot;Pardon &amp; Re-Open&quot;—are recorded in an institutional audit log.
               </li>
             </ul>
           </section>
 
-          {/* Section 7: Sub-processors & Data Localization */}
+          {/* Section 7: Sub-processors & Cloud Infrastructure */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Server className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              7. Sub-Processors &amp; Data Hosting Location (India)
+              7. Sub-Processors &amp; Cloud Infrastructure
             </h2>
             <p>
-              In accordance with Indian data localization principles, Testify stores and processes all core institutional and student
-              data within data centers located inside the Republic of <strong>India</strong>:
+              Testify utilizes enterprise cloud hosting, database, and infrastructure providers to store and process data:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 dark:border-slate-800 dark:bg-slate-900/50">
               <div className="flex items-start justify-between text-xs">
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white">Primary Cloud Hosting &amp; Database</p>
-                  <p className="text-slate-500">Tier-IV MeitY-Empanelled Cloud Data Centers (AWS Asia Pacific - Mumbai / GCP India Central)</p>
+                  <p className="font-bold text-slate-900 dark:text-white">Application API &amp; Server Infrastructure</p>
+                  <p className="text-slate-500">Microsoft Azure Cloud Infrastructure (Regional Cloud Data Centers)</p>
                 </div>
-                <span className="font-mono text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">India (Mumbai)</span>
+                <span className="font-mono text-indigo-600 font-bold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded">Azure Cloud</span>
+              </div>
+              <div className="flex items-start justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-white">Database &amp; File Storage</p>
+                  <p className="text-slate-500">Supabase Managed PostgreSQL &amp; Encrypted Storage</p>
+                </div>
+                <span className="font-mono text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">Supabase Cloud</span>
               </div>
               <div className="flex items-start justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">WebRTC NAT Traversal (STUN)</p>
-                  <p className="text-slate-500">Google Public STUN Infrastructure (Ephemeral P2P network address discovery, zero payload storage)</p>
+                  <p className="text-slate-500">Google Public STUN Infrastructure (Ephemeral peer-to-peer address negotiation; sees transient IP addresses without storing video payloads)</p>
                 </div>
-                <span className="font-mono text-indigo-600 font-bold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded">Global P2P</span>
+                <span className="font-mono text-cyan-600 font-bold bg-cyan-50 dark:bg-cyan-950 px-2 py-0.5 rounded">Global P2P</span>
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Sharkgrid does not conduct unauthorized cross-border transfers of candidate personal data.
+              Except for the ephemeral STUN connection lookups described above, Candidate data is stored and processed on designated enterprise
+              cloud infrastructure protected by industry-standard encryption in transit and at rest.
             </p>
           </section>
 
@@ -301,7 +310,7 @@ export default function PrivacyPolicy() {
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Trash2 className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              8. Data Retention Period &amp; Automated Deletion
+              8. Data Retention Period &amp; Deletion
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
               <li>
@@ -310,16 +319,17 @@ export default function PrivacyPolicy() {
               </li>
               <li>
                 <strong>Evidence Vault Retention Window:</strong> Violation snapshots and proctoring audit logs are retained for an institutional
-                retention window defined by the Data Fiduciary (typically <strong>30 to 90 days following final result publication</strong>)
-                to facilitate formal grade appeals and academic investigations.
+                retention window defined by the Data Fiduciary (typically 30 to 90 days following final result publication) to facilitate formal
+                grade appeals and academic investigations. If the Institution specifies no retention period, evidence is securely deleted
+                ninety (90) days after exam result publication.
               </li>
               <li>
-                <strong>Automated Cryptographic Purging:</strong> Once the retention period expires, violation photos and telemetry records
-                are permanently and irrevocably shredded via automated database purging routines.
+                <strong>Automated Deletion:</strong> Once the retention period expires, violation photos and telemetry records are securely
+                deleted via automated database purging routines.
               </li>
               <li>
-                <strong>Account Termination:</strong> Upon conclusion or termination of an Institution&apos;s contract, all associated
-                Candidate records are returned, archived, or permanently expunged in accordance with the institutional work order.
+                <strong>Account Termination:</strong> Upon conclusion or termination of an Institution&apos;s agreement, all associated
+                Candidate records are returned, archived, or securely deleted in accordance with the institutional work order.
               </li>
             </ul>
           </section>
@@ -347,9 +357,9 @@ export default function PrivacyPolicy() {
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <FileCheck2 className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              10. How Candidates Can Access, Correct, or Erase Their Data
+              10. Candidate Rights (DPDP Act, 2023)
             </h2>
-            <p>Under Chapter III of the DPDP Act, 2023, Candidates have statutory rights regarding their personal data:</p>
+            <p>Under Chapter III of the DPDP Act, 2023, Candidates have statutory rights regarding their digital personal data:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
               <li>
                 <strong>Right to Information &amp; Summary:</strong> Candidates may request a summary of personal data processed, including
@@ -360,6 +370,14 @@ export default function PrivacyPolicy() {
                 of data no longer required for academic records or certification.
               </li>
               <li>
+                <strong>Right of Grievance Redressal:</strong> Candidates have the right to register grievances with the Data Fiduciary regarding
+                the processing of their data, and if unsatisfied, to make a complaint to the Data Protection Board of India.
+              </li>
+              <li>
+                <strong>Right to Nominate:</strong> Candidates have the right to nominate another individual to exercise their data protection
+                rights in the event of death or incapacity, in accordance with applicable rules.
+              </li>
+              <li>
                 <strong>Exercise of Statutory Rights:</strong> Because Sharkgrid processes data strictly on behalf of the Institution as
                 Data Fiduciary, Candidates must submit data requests directly to their <strong>Institutional Examination Authority</strong>.
                 Sharkgrid provides technical mechanisms to assist the Institution in executing verified requests within statutory timeframes.
@@ -367,11 +385,38 @@ export default function PrivacyPolicy() {
             </ul>
           </section>
 
-          {/* Section 11: Grievance Redressal Officer */}
+          {/* Section 11: Cookies & Local Storage */}
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+              <Cookie className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
+              11. Cookies, Local Storage &amp; Client Persistence
+            </h2>
+            <p>
+              Testify uses essential browser session cookies and local storage (<code>localStorage</code>) strictly to manage authenticated
+              sessions, store candidate consent timestamps, maintain examination state across technical interruptions, and verify device
+              continuity. Testify does not deploy third-party advertising, behavioural tracking, or cross-site profiling cookies.
+            </p>
+          </section>
+
+          {/* Section 12: Changes to this Policy */}
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+              <Clock className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
+              12. Changes to this Policy
+            </h2>
+            <p>
+              Sharkgrid may update this Privacy Policy from time to time to reflect technological, operational, or legal developments.
+              We will provide at least fifteen (15) days&apos; advance notice of material revisions via our website or institutional
+              administrative dashboards. Continued participation in examinations or use of the Service following the effective date
+              constitutes acceptance of the revised Policy.
+            </p>
+          </section>
+
+          {/* Section 13: Grievance Redressal Officer */}
           <section className="space-y-3 border-t border-slate-200 pt-6 dark:border-slate-800">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Mail className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              11. Designated Grievance Redressal Officer
+              13. Designated Grievance Redressal Officer
             </h2>
             <p>
               In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, the designated
@@ -396,16 +441,20 @@ export default function PrivacyPolicy() {
                 <p className="text-xs font-bold text-slate-900 dark:text-white mb-2">Direct Contact Channels:</p>
                 <div className="flex flex-wrap gap-4 text-xs">
                   <div>
-                    <span className="text-slate-500">Grievances: </span>
-                    <a href="mailto:grievance@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@sharkgrid.com</a>
+                    <span className="text-slate-500">Legal &amp; Contracts: </span>
+                    <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Privacy Inquiries: </span>
                     <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>
                   </div>
                   <div>
-                    <span className="text-slate-500">Legal &amp; Contracts: </span>
-                    <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>
+                    <span className="text-slate-500">Grievances: </span>
+                    <a href="mailto:grievance@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@sharkgrid.com</a>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Security Disclosures: </span>
+                    <a href="mailto:security@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@sharkgrid.com</a>
                   </div>
                 </div>
               </div>
