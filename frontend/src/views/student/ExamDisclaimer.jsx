@@ -117,7 +117,18 @@ function ExamDisclaimer() {
     startingRef.current = true
     setStarting(true)
     try {
-      const { data } = await studentAPI.startExam(exam.id)
+      const consentRecord = {
+        terms_agreed: true,
+        terms_version: '2.0',
+        agreed_at: new Date().toISOString(),
+        exam_id: exam.id,
+      }
+      try {
+        localStorage.setItem(`testify_consent_${exam.id}`, JSON.stringify(consentRecord))
+      } catch {
+        // LocalStorage fallback
+      }
+      const { data } = await studentAPI.startExam(exam.id, consentRecord)
       const attemptId = data?.id
       if (!attemptId) {
         throw new Error('Missing attempt id')

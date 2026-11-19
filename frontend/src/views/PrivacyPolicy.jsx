@@ -83,8 +83,8 @@ export default function PrivacyPolicy() {
               1. Governance &amp; Statutory Roles (DPDP Act, 2023)
             </h2>
             <p>
-              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid Technologies Private Limited</strong> (operating under the trade name &quot;<strong>Sharkgrid</strong>&quot;),
-              a private limited company incorporated under the laws of India, with its registered and administrative office at
+              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong>, a sole proprietorship
+              of Opinder Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), with its administrative office at
               <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, biometric
               telemetry, and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
@@ -139,7 +139,7 @@ export default function PrivacyPolicy() {
                   <li>Objective MCQ selections and subjective answers</li>
                   <li>Source code and execution logs for programming sandboxes</li>
                   <li>Question navigation timestamps and answer submission logs</li>
-                  <li><strong>Purpose:</strong> Real-time answer preservation, scoring, and automated evaluation.</li>
+                  <li><strong>Purpose:</strong> Real-time answer preservation on servers, scoring, and evaluation.</li>
                 </ul>
               </div>
 
@@ -159,7 +159,7 @@ export default function PrivacyPolicy() {
                   <li>Webcam video frames and live WebRTC audio/video feeds</li>
                   <li>Microphone ambient acoustic decibel levels</li>
                   <li>Facial landmark geometry mesh (computed locally in device RAM)</li>
-                  <li>High-resolution photographic violation snapshots for audit verification</li>
+                  <li>Surroundings scans requested by invigilators and photographic violation snapshots</li>
                   <li><strong>Purpose:</strong> Verify test-taker presence and detect cheating infractions.</li>
                 </ul>
               </div>
@@ -179,9 +179,10 @@ export default function PrivacyPolicy() {
               <p className="text-xs text-indigo-900/80 dark:text-indigo-300">
                 Before commencing any proctored examination, each Candidate is presented with a mandatory click-to-agree prompt on the
                 Exam Disclaimer screen. By ticking the agreement and launching the assessment, the Candidate (or their lawful guardian)
-                explicitly consents to the activation of the station camera and microphone, room scans of immediate testing surroundings
-                where requested by an authorized invigilator, and the transmission of proctoring telemetry solely for the active duration
-                of the test. Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
+                consents to the activation of the device camera and microphone and to the capture, transmission, and storage of video,
+                audio, photographs, and related telemetry during the examination, including a scan of the Candidate&apos;s immediate
+                testing surroundings where requested by an authorized invigilator, for the sole purpose of verifying academic integrity.
+                Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
               </p>
             </div>
           </section>
@@ -207,7 +208,7 @@ export default function PrivacyPolicy() {
               </li>
               <li>
                 <strong>Compliance with DPDP Rules:</strong> Sharkgrid and the Institution adhere to the statutory guidelines issued under
-                the DPDP Act, including applicable provisions for recognized educational institutions.
+                the DPDP Act, including any applicable exemptions under the DPDP Rules.
               </li>
             </ul>
           </section>
@@ -373,16 +374,16 @@ export default function PrivacyPolicy() {
               11. Designated Grievance Redressal Officer
             </h2>
             <p>
-              In compliance with the Information Technology Act, 2000 (and the Intermediary Guidelines and Digital Media Ethics Code Rules, 2021)
-              and the Digital Personal Data Protection Act, 2023, the designated Grievance Officer can be contacted at:
+              In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, the designated
+              Grievance Officer can be contacted at:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/60 text-xs sm:text-sm space-y-2">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Amanpreet Singh</p>
                   <p className="text-slate-600 dark:text-slate-400 mt-1">Designation: <strong>Head of Regulatory Compliance &amp; Grievance Redressal Officer</strong></p>
-                  <p className="text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid Technologies Private Limited</p>
-                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Registered Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</p>
+                  <p className="text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid</p>
+                  <p className="text-slate-600 dark:text-slate-400">Postal Address: Administrative Office, 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</p>
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Response Timelines</p>
@@ -417,7 +418,7 @@ export default function PrivacyPolicy() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Sharkgrid Technologies Private Limited. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:underline">Terms of Service</Link>
             <Link href="/privacy" className="font-semibold text-indigo-600 dark:text-cyan-400">Privacy Policy</Link>

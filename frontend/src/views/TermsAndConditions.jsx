@@ -14,16 +14,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   Terminal,
-  CreditCard,
   UserX,
   Bug,
   HelpCircle,
   Video,
-  Key,
   Database,
-  Clock,
-  RefreshCw,
-  Award,
 } from 'lucide-react'
 import ThemeToggleButton from '../components/ThemeToggleButton'
 
@@ -87,9 +82,8 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Sharkgrid Technologies Private Limited</strong> (operating under the trade name &quot;<strong>Sharkgrid</strong>&quot;),
-              a private limited company incorporated under the laws of India, with its registered and administrative office at
-              2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
+              and <strong>Sharkgrid</strong>, a sole proprietorship of Opinder Singh, with its administrative office at 2nd Floor,
+              City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
               Sharkgrid develops, owns, licenses, and operates the <strong>Testify Ecosystem</strong> (the &quot;Service&quot;), which includes:
@@ -111,8 +105,8 @@ export default function TermsAndConditions() {
               </p>
               <p className="mt-1 text-xs text-indigo-900/80 dark:text-indigo-300">
                 Candidates are not usually parties to the Institution&apos;s master commercial contract with Sharkgrid. Each Candidate
-                must accept these Terms, along with the camera and microphone capture consent set forth in Section 4, through a
-                mandatory click-to-agree prompt before each proctored examination. The Institution must ensure this prompt is
+                must accept these Terms, along with the camera, microphone, and surroundings monitoring consent set forth in Section 4,
+                through a mandatory click-to-agree prompt before each proctored examination. The Institution must ensure this prompt is
                 presented to every Candidate and must not allow a Candidate to begin an examination without accepting it.
               </p>
             </div>
@@ -184,11 +178,11 @@ export default function TermsAndConditions() {
               </li>
               <li>
                 <strong>Compliance with DPDP Rules:</strong> Both parties will adhere to the DPDP Rules as they apply to children&apos;s data,
-                including any statutory exemptions available for recognized educational institutions.
+                including any applicable exemptions under the DPDP Rules.
               </li>
             </ul>
             <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-              Note: The Institution&apos;s legal responsibility for securing parental consent is addressed exclusively in Section 12 (Indemnification).
+              Note: The Institution&apos;s legal responsibility for securing parental consent is addressed exclusively in Section 11 (Indemnification).
             </p>
           </section>
 
@@ -201,16 +195,16 @@ export default function TermsAndConditions() {
             <div className="space-y-3">
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
                 <p className="font-bold text-emerald-950 dark:text-emerald-200">
-                  A. Consent to Camera and Microphone Capture
+                  A. Consent to Camera, Microphone &amp; Surroundings Capture
                 </p>
                 <p className="mt-1 text-xs text-emerald-900/80 dark:text-emerald-300">
                   By clicking &quot;I Agree&quot; and beginning a proctored examination, the Candidate (or, for a minor, the parent
                   or guardian through the Institution) consents to the activation of the device camera and microphone and to the
-                  capture, transmission, and storage of video, audio, photographs, including a scan of the Candidate&apos;s immediate
-                  testing surroundings where requested by an authorized invigilator, and related telemetry during the examination, for the
-                  sole purpose of verifying academic integrity. This consent applies only to the active examination window. The Candidate
-                  may withdraw consent at any time, but doing so may prevent the Candidate from taking or completing the proctored
-                  examination, and the Institution will determine appropriate academic consequences.
+                  capture, transmission, and storage of video, audio, photographs, and related telemetry during the examination,
+                  including a scan of the Candidate&apos;s immediate testing surroundings where requested by an authorized invigilator,
+                  for the sole purpose of verifying academic integrity. This consent applies only to the active examination window.
+                  The Candidate may withdraw consent at any time, but doing so may prevent the Candidate from taking or completing the
+                  proctored examination, and the Institution will determine appropriate academic consequences.
                 </p>
               </div>
 
@@ -283,10 +277,10 @@ export default function TermsAndConditions() {
                   <p className="font-bold text-slate-900 dark:text-white">C. Third-Party Open-Source Components</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                     Testify OS is built on Alpine Linux and incorporates third-party open-source components (including the Linux kernel,
-                    BusyBox, and musl libc). These components remain under their own respective licenses (such as GNU GPL, Apache 2.0,
-                    and MIT) and belong to their respective authors. Nothing in these Terms limits any right you have under those licenses.
-                    License texts and, where required by applicable copyleft licenses, the corresponding source code (including any
-                    modifications to GPL-licensed components) are available on request by contacting{' '}
+                    Chromium embedders, BusyBox, and musl libc). These components remain under their own respective licenses (such as GNU GPL,
+                    Apache 2.0, and BSD/MIT) and belong to their respective authors. Nothing in these Terms limits any right you have under
+                    those licenses. License texts and, where required by applicable copyleft licenses, the corresponding source code (including
+                    any modifications to GPL-licensed components) are available on request by contacting{' '}
                     <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>.
                     &quot;Alpine Linux&quot; is a trademark of its owner; Testify is not endorsed by or affiliated with the Alpine Linux project.
                   </p>
@@ -301,7 +295,7 @@ export default function TermsAndConditions() {
                 </p>
                 <ul className="mt-1 list-disc pl-5 space-y-1 text-xs">
                   <li>decompile, disassemble, reverse engineer, or decrypt the Proprietary Components, including the station key generation algorithm, detection models, and kiosk launcher;</li>
-                  <li>bypass or disable hardware port locks, USB storage filters, virtual machine detection, or screen-capture blocking, other than good-faith security research under Section 14;</li>
+                  <li>bypass or disable hardware port locks, USB storage filters, virtual machine detection, or screen-capture blocking, other than good-faith security research under Section 13;</li>
                   <li>redistribute, sublicense, rent, or lease Testify OS images or Proprietary Components to any third party, including unauthorized commercial testing centers, without Sharkgrid&apos;s prior written authorization.</li>
                 </ul>
               </div>
@@ -312,7 +306,7 @@ export default function TermsAndConditions() {
                   While Testify OS or the browser lockdown runtime is active, it restricts background processes, window switching, secondary displays,
                   external storage devices, virtual machines, developer tools, and unauthorized network routing. Station access in exam centers
                   requires rolling station keys issued by the Institution&apos;s authorized administrators. Tampering with the kiosk runtime or its
-                  network traffic, other than permitted research under Section 14, constitutes a material breach of this Agreement.
+                  network traffic, other than permitted research under Section 13, constitutes a material breach of this Agreement.
                 </p>
               </div>
             </div>
@@ -370,7 +364,7 @@ export default function TermsAndConditions() {
                 <strong>Suspension Rights:</strong> Sharkgrid may suspend or revoke an account, station key, or institutional tenant,
                 with notice where reasonably practicable, if we detect distributed denial-of-service (DDoS) traffic, brute-force API attacks,
                 unauthorized vulnerability scanning, a material breach of these Terms, or serious non-payment. Good-faith research
-                conducted in strict compliance with Section 14 is expressly excluded from grounds for suspension.
+                conducted in strict compliance with Section 13 is expressly excluded from grounds for suspension.
               </li>
               <li>
                 <strong>Safeguarding Live Exams:</strong> Where technically and reasonably possible, Sharkgrid will avoid suspending
@@ -385,41 +379,11 @@ export default function TermsAndConditions() {
             </ul>
           </section>
 
-          {/* Section 9: Fees, Taxes & Payment */}
-          <section className="space-y-3">
-            <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
-              <CreditCard className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              9. Fees, Taxes &amp; Payment
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-              [Note: This section applies upon entering commercial work orders. Invoicing Goods and Services Tax requires statutory GST registration.]
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
-              <li>
-                <strong>Commercial Fees:</strong> Institutions agree to pay the subscription, per-attempt, or station-seat fees specified
-                in their applicable work order or selected plan tier.
-              </li>
-              <li>
-                <strong>Goods &amp; Services Tax (GST):</strong> All fees are stated in Indian Rupees (INR) and exclude applicable GST and
-                other statutory levies, which shall be charged additionally at prevailing statutory rates once applicable.
-              </li>
-              <li>
-                <strong>Payment Terms:</strong> Invoices are payable within thirty (30) days of issuance unless otherwise agreed in writing.
-                Late payments accrue interest at the lower of 1.5% per month or the maximum rate permissible by law.
-              </li>
-              <li>
-                <strong>Refund Policy:</strong> Because compute capacity and rolling station keys are reserved upon session scheduling,
-                fees are non-refundable once scheduled examination windows commence, except where Sharkgrid is unable to provide the Service
-                due to failures within its direct control.
-              </li>
-            </ul>
-          </section>
-
-          {/* Section 10: Disclaimers & Service Availability */}
+          {/* Section 9: Disclaimers & Service Availability */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <AlertTriangle className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              10. Disclaimers &amp; Service Availability
+              9. Disclaimers &amp; Service Availability
             </h2>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/50">
               <div>
@@ -462,11 +426,11 @@ export default function TermsAndConditions() {
             </div>
           </section>
 
-          {/* Section 11: Limitation of Liability */}
+          {/* Section 10: Limitation of Liability */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Scale className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              11. Limitation of Liability
+              10. Limitation of Liability
             </h2>
             <div className="space-y-3">
               <p>
@@ -488,11 +452,11 @@ export default function TermsAndConditions() {
             </div>
           </section>
 
-          {/* Section 12: Indemnification */}
+          {/* Section 11: Indemnification */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              12. Indemnification
+              11. Indemnification
             </h2>
             <p>
               The Institution agrees to defend, indemnify, and hold harmless Sharkgrid, its affiliates, and personnel from and against any
@@ -511,11 +475,11 @@ export default function TermsAndConditions() {
             </p>
           </section>
 
-          {/* Section 13: Data Security & Breach Notification */}
+          {/* Section 12: Data Security & Breach Notification */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Database className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              13. Data Security &amp; Breach Notification
+              12. Data Security &amp; Breach Notification
             </h2>
             <p>
               Sharkgrid implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity of
@@ -528,11 +492,11 @@ export default function TermsAndConditions() {
             </p>
           </section>
 
-          {/* Section 14: Responsible Vulnerability Disclosure & Safe Harbour */}
+          {/* Section 13: Responsible Vulnerability Disclosure & Safe Harbour */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Bug className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              14. Responsible Vulnerability Disclosure &amp; Safe Harbour
+              13. Responsible Vulnerability Disclosure &amp; Safe Harbour
             </h2>
             <p>
               Sharkgrid values constructive, ethical security research aimed at hardening Testify OS, our WebRTC signaling protocols, and API gateways:
@@ -570,11 +534,11 @@ export default function TermsAndConditions() {
             </div>
           </section>
 
-          {/* Section 15: Governing Law & Dispute Resolution */}
+          {/* Section 14: Governing Law & Dispute Resolution */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Scale className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              15. Governing Law &amp; Dispute Resolution
+              14. Governing Law &amp; Dispute Resolution
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
@@ -602,11 +566,11 @@ export default function TermsAndConditions() {
             </ul>
           </section>
 
-          {/* Section 16: General Provisions */}
+          {/* Section 15: General Provisions */}
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <FileText className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              16. General Provisions
+              15. General Provisions
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
@@ -637,20 +601,20 @@ export default function TermsAndConditions() {
               </li>
               <li>
                 <strong>Notices:</strong> Formal legal notices to Sharkgrid must be transmitted in writing to the official contact address and email
-                detailed in Section 17.
+                detailed in Section 16.
               </li>
             </ul>
           </section>
 
-          {/* Section 17: Contact & Grievance Redressal */}
+          {/* Section 16: Contact & Grievance Redressal */}
           <section className="space-y-4">
             <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
               <Mail className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
-              17. Contact &amp; Grievance Redressal
+              16. Contact &amp; Grievance Redressal
             </h2>
             <p>
-              In compliance with the Information Technology Act, 2000 (and the Intermediary Guidelines and Digital Media Ethics Code Rules, 2021)
-              and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains a designated Grievance Redressal Officer:
+              In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains
+              a designated Grievance Redressal Officer:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900/50">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -658,9 +622,9 @@ export default function TermsAndConditions() {
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Designated Grievance Officer</p>
                   <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-1">Amanpreet Singh</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">Head of Regulatory Compliance &amp; Grievance Redressal Officer</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid Technologies Private Limited</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-semibold mt-1">Sharkgrid</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Registered Office: 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India
+                    Administrative Office: 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India
                   </p>
                 </div>
                 <div>
@@ -706,7 +670,7 @@ export default function TermsAndConditions() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Sharkgrid Technologies Private Limited. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="font-semibold text-indigo-600 dark:text-cyan-400">Terms of Service</Link>
             <Link href="/privacy" className="hover:underline">Privacy Policy</Link>

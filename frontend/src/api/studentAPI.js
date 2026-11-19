@@ -8,7 +8,14 @@ export const studentAPI = {
   getPlaygroundSession: (sessionId) => api.get(`/student/playground/sessions/${sessionId}/`),
   submitPlaygroundSession: (sessionId, payload) => api.post(`/student/playground/sessions/${sessionId}/submit/`, payload),
   getPlaygroundSummary: () => api.get('/student/playground/summary/'),
-  startExam: (examId) => api.post(`/student/exams/${examId}/start/`, { device_fingerprint: getDeviceFingerprint() }),
+  startExam: (examId, payload = {}) =>
+    api.post(`/student/exams/${examId}/start/`, {
+      device_fingerprint: getDeviceFingerprint(),
+      terms_agreed: true,
+      terms_version: '2.0',
+      agreed_at: new Date().toISOString(),
+      ...payload,
+    }),
   getRemainingTime: (attemptId) => api.get(`/student/attempts/${attemptId}/remaining-time/`),
   getAttemptAnswers: (attemptId) => api.get(`/student/attempts/${attemptId}/answers/`),
   getQuestionOptions: (questionId) => api.get(`/student/questions/${questionId}/options/`),

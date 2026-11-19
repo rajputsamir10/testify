@@ -153,7 +153,7 @@ function LoginSelection() {
       {/* Modern Footer */}
       <footer className="mt-auto w-full border-t border-slate-200 bg-white py-8 text-xs text-slate-500 dark:border-slate-800 dark:bg-[#050a12] dark:text-slate-400">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-6 md:flex-row lg:px-8">
-          <p>© 2026 Sharkgrid Technologies Private Limited. All rights reserved.</p>
+          <p>© 2026 Sharkgrid. All rights reserved.</p>
           <div className="flex items-center gap-4 text-xs">
             <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms &amp; Conditions</Link>
             <span>•</span>
