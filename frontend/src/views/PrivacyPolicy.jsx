@@ -71,7 +71,7 @@ export default function PrivacyPolicy() {
             <span>•</span>
             <span><strong>Administrative Seat:</strong> Bathinda, Punjab 151001, India</span>
             <span>•</span>
-            <span><strong>Operated by:</strong> Sharkgrid</span>
+            <span><strong>Operated by:</strong> Sharkgrid (a partnership firm)</span>
           </div>
         </div>
 
@@ -86,7 +86,7 @@ export default function PrivacyPolicy() {
             </h2>
             <p>
               This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong>, a partnership firm
-              of Opinder Singh and Samir Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), with its administrative office at
+              of Opinder Singh and Samir Singh (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), having its administrative office at
               <strong> 2nd Floor, City Centre, Near Civil Lines, Bathinda, Punjab 151001, India</strong>, handles digital personal data, telemetry,
               and examination records across the <strong>Testify Ecosystem</strong>.
             </p>

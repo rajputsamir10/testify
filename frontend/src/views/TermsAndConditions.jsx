@@ -69,7 +69,7 @@ export default function TermsAndConditions() {
             <span>•</span>
             <span><strong>Governing Venue:</strong> Bathinda, Punjab, India</span>
             <span>•</span>
-            <span><strong>Operated by:</strong> Sharkgrid</span>
+            <span><strong>Operated by:</strong> Sharkgrid (a partnership firm)</span>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Sharkgrid</strong>, a partnership firm of Opinder Singh and Samir Singh, with its administrative office at 2nd Floor,
+              and <strong>Sharkgrid</strong>, a partnership firm of Opinder Singh and Samir Singh, having its administrative office at 2nd Floor,
               City Centre, Near Civil Lines, Bathinda, Punjab 151001, India (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
