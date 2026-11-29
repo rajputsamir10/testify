@@ -228,7 +228,7 @@ export default function TermsAndConditions() {
                   </li>
                   <li>
                     <strong>Mandatory Human Review:</strong> Any disciplinary action requires a human invigilator or the Institution&apos;s
-                    examination committee to independently review the timestamped photographs and incident logs, and any recordings the
+                    examination committee to independently review the timestamped photographs, incident logs, and any recordings the
                     Institution has enabled, in the Evidence Vault.
                   </li>
                   <li>
