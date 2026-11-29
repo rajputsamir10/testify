@@ -184,7 +184,8 @@ export default function PrivacyPolicy() {
                 consents to the activation of the device camera and microphone and to the capture, transmission, and storage of video,
                 audio, photographs, and related telemetry during the examination, including a scan of the Candidate&apos;s immediate
                 testing surroundings where requested by an authorized invigilator, for the sole purpose of verifying academic integrity.
-                Sharkgrid permanently records the timestamp, Candidate identifier, client IP address, and Terms version of each consent in its secure server database.
+                Sharkgrid records the timestamp, Candidate identifier, client IP address, and Terms version of each consent in its secure server database,
+                and retains this record for as long as needed to evidence consent.
                 Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
               </p>
             </div>
@@ -401,9 +402,9 @@ export default function PrivacyPolicy() {
             <p>
               Testify uses essential browser session cookies and local storage (<code>localStorage</code>) strictly to manage authenticated
               sessions, maintain examination state across technical interruptions, and verify device continuity. Candidate consent is not
-              relied upon from browser storage alone: upon exam commencement, Testify permanently records the acceptance timestamp, Candidate ID,
-              client IP address, and Terms version in our secure server database, as required under Terms Section 1. Testify does not deploy
-              third-party advertising, behavioural tracking, or cross-site profiling cookies.
+              relied upon from browser storage alone: upon exam commencement, Testify records the acceptance timestamp, Candidate ID,
+              client IP address, and Terms version in our secure server database, and retains this record for as long as needed to evidence consent,
+              as required under Terms Section 1. Testify does not deploy third-party advertising, behavioural tracking, or cross-site profiling cookies.
             </p>
           </section>
 
