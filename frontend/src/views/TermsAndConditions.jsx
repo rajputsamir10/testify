@@ -65,7 +65,7 @@ export default function TermsAndConditions() {
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
             <span><strong>Version:</strong> 2.1</span>
             <span>•</span>
-            <span><strong>Effective Date:</strong> November 19, 2026</span>
+            <span><strong>Effective Date:</strong> November 29, 2026</span>
             <span>•</span>
             <span><strong>Governing Venue:</strong> Bathinda, Punjab, India</span>
             <span>•</span>
@@ -498,7 +498,7 @@ export default function TermsAndConditions() {
               </p>
               <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
                 <strong>Protection of Personnel:</strong> These liability limits and damage exclusions apply equally to Sharkgrid&apos;s
-                partners, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor corporate entity.
+                partners, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor entity.
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
                 <strong>Statutory Carve-Out:</strong> Nothing in this Agreement shall limit or exclude either party&apos;s liability for

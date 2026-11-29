@@ -67,7 +67,7 @@ export default function PrivacyPolicy() {
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
             <span><strong>Version:</strong> 2.1</span>
             <span>•</span>
-            <span><strong>Effective Date:</strong> November 19, 2026</span>
+            <span><strong>Effective Date:</strong> November 29, 2026</span>
             <span>•</span>
             <span><strong>Administrative Seat:</strong> Bathinda, Punjab 151001, India</span>
             <span>•</span>
