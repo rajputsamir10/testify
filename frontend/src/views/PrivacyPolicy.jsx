@@ -123,14 +123,14 @@ export default function PrivacyPolicy() {
               <Eye className="h-5 w-5 text-indigo-600 dark:text-cyan-400" />
               2. Categories of Information Collected &amp; Purpose
             </h2>
-            <p>Testify collects and processes only the minimum data strictly necessary to authenticate candidates and ensure academic integrity:</p>
+            <p>We limit collection to data needed for authentication and academic integrity across the Testify Ecosystem:</p>
             <div className="grid gap-4 sm:grid-cols-2 pt-2">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/50">
                 <p className="font-bold text-slate-900 dark:text-white">Identity &amp; Enrollment Credentials</p>
                 <ul className="mt-2 list-disc pl-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
                   <li>Candidate legal name, institutional email address</li>
                   <li>Roll number, registration ID, department</li>
-                  <li>Profile verification photograph for candidate identity verification</li>
+                  <li>Profile verification photograph for visual candidate identity verification by human invigilators (visual comparison only; no automated biometric matching or facial recognition comparison is performed on our servers)</li>
                   <li><strong>Purpose:</strong> Authenticate authorized test-takers and prevent impersonation.</li>
                 </ul>
               </div>
@@ -184,6 +184,7 @@ export default function PrivacyPolicy() {
                 consents to the activation of the device camera and microphone and to the capture, transmission, and storage of video,
                 audio, photographs, and related telemetry during the examination, including a scan of the Candidate&apos;s immediate
                 testing surroundings where requested by an authorized invigilator, for the sole purpose of verifying academic integrity.
+                Sharkgrid permanently records the timestamp, Candidate identifier, client IP address, and Terms version of each consent in its secure server database.
                 Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
               </p>
             </div>
@@ -302,9 +303,9 @@ export default function PrivacyPolicy() {
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Because primary application and database infrastructure is hosted in enterprise cloud data centers in the East Asia and Asia-Pacific regions,
-              Candidate digital personal data may be stored and processed outside India in jurisdictions not restricted under Section 16 of the DPDP Act, 2023.
-              Except for the ephemeral STUN connection lookups described above, all data is protected by industry-standard encryption in transit and at rest.
+              Because application and database infrastructure is hosted in the East Asia and Asia-Pacific regions, Candidate digital personal data
+              may be stored and processed outside India, in countries not restricted by the Central Government under Section 16 of the DPDP Act, 2023.
+              Candidate data is protected by industry-standard encryption in transit and at rest. STUN lookups transmit only transient IP addresses.
             </p>
           </section>
 
@@ -315,6 +316,10 @@ export default function PrivacyPolicy() {
               8. Data Retention Period &amp; Deletion
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+              <li>
+                <strong>Answers &amp; Examination Records:</strong> Answers, scores, and examination results are retained for the period set by
+                the Institution, and deleted or returned at the end of the contract.
+              </li>
               <li>
                 <strong>Ephemeral Telemetry:</strong> Compressed live heartbeat metrics and telemetry frames are overwritten continuously
                 in volatile memory during the test session.
@@ -395,8 +400,10 @@ export default function PrivacyPolicy() {
             </h2>
             <p>
               Testify uses essential browser session cookies and local storage (<code>localStorage</code>) strictly to manage authenticated
-              sessions, store candidate consent timestamps, maintain examination state across technical interruptions, and verify device
-              continuity. Testify does not deploy third-party advertising, behavioural tracking, or cross-site profiling cookies.
+              sessions, maintain examination state across technical interruptions, and verify device continuity. Candidate consent is not
+              relied upon from browser storage alone: upon exam commencement, Testify permanently records the acceptance timestamp, Candidate ID,
+              client IP address, and Terms version in our secure server database, as required under Terms Section 1. Testify does not deploy
+              third-party advertising, behavioural tracking, or cross-site profiling cookies.
             </p>
           </section>
 

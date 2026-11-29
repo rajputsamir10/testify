@@ -111,7 +111,7 @@ export default function TermsAndConditions() {
                 must accept these Terms, along with the camera, microphone, and surroundings monitoring consent set forth in Section 4,
                 through a mandatory click-to-agree prompt before each proctored examination. The Institution must ensure this prompt is
                 presented to every Candidate and must not allow a Candidate to begin an examination without accepting it. Sharkgrid
-                records the time, Candidate identifier, and Terms version of each acceptance.
+                permanently records the timestamp, Candidate identifier, client IP address, and Terms version of each acceptance in its secure server database.
               </p>
             </div>
           </section>
@@ -688,6 +688,7 @@ export default function TermsAndConditions() {
               16. Contact &amp; Grievance Redressal
             </h2>
             <p>
+              For privacy and personal data inquiries, contact <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>.
               In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains
               a designated Grievance Redressal Officer.
             </p>
