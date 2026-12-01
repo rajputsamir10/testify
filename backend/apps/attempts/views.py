@@ -19,7 +19,7 @@ from apps.attempts.serializers import (
     StudentProfileSerializer,
     StudentResultSerializer,
 )
-from apps.questions.serializers import MCQOptionSerializer
+from apps.questions.serializers import StudentMCQOptionSerializer
 from utils.permissions import IsStudent, SameOrganization, IsAdminOrTeacher
 from utils.pagination import StandardResultsSetPagination
 import re
@@ -122,7 +122,7 @@ class StudentQuestionOptionsView(APIView):
 
     def get(self, request, question_id):
         options = services.list_question_options_for_student(request.user, question_id)
-        return Response(MCQOptionSerializer(options, many=True).data, status=status.HTTP_200_OK)
+        return Response(StudentMCQOptionSerializer(options, many=True).data, status=status.HTTP_200_OK)
 
 
 class UpdateAnswerView(APIView):

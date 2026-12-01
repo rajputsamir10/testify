@@ -85,6 +85,9 @@ def list_question_options_for_student(user, question_id):
     if not question:
         raise NotFound("Question not found.")
 
+    if not Attempt.objects.filter(student=user, exam_id=question.exam_id).exists():
+        raise NotFound("Question not found.")
+
     options = list(question.options.all().order_by("order"))
     # Deterministic shuffle seeded by user.id and question_id:
     # Different option order for each student to prevent screen sharing / cheating,

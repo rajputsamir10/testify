@@ -1,14 +1,14 @@
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.questions import services
 from apps.questions.serializers import MCQOptionSerializer, QuestionSerializer
+from utils.permissions import IsAdminOrTeacher
 
 
 class QuestionDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTeacher]
 
     def get(self, request, question_id):
         question = services.get_question(request.user, question_id)
@@ -16,7 +16,7 @@ class QuestionDetailView(APIView):
 
 
 class QuestionOptionsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrTeacher]
 
     def get(self, request, question_id):
         options = services.list_question_options(request.user, question_id)

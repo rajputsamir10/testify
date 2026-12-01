@@ -10,6 +10,15 @@ class MCQOptionSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
 
+class StudentMCQOptionSerializer(serializers.ModelSerializer):
+    """Student-facing option serializer that never exposes is_correct."""
+
+    class Meta:
+        model = MCQOption
+        fields = ["id", "option_text", "order"]
+        read_only_fields = ["id"]
+
+
 class QuestionSerializer(serializers.ModelSerializer):
     options = MCQOptionSerializer(many=True, required=False)
     SUPPORTED_CODING_LANGUAGES = ["python", "javascript", "java", "c", "cpp", "html"]

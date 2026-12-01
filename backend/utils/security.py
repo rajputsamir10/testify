@@ -15,9 +15,9 @@ def verify_testify_os_signature(signature: str) -> bool:
     if not signature or not isinstance(signature, str):
         return False
 
-    secret_key = getattr(
-        settings, "TESTIFY_OS_SHARED_SECRET", "testify_secure_os_hw_key_2026"
-    )
+    secret_key = getattr(settings, "TESTIFY_OS_SHARED_SECRET", "")
+    if not secret_key:
+        return False
     now = timezone.now()
     clean_sig = signature.strip().lower()
 
@@ -57,7 +57,19 @@ def validate_client_integrity(request) -> tuple[bool, str]:
 
     # 2. Strict Kiosk Policy: If system requires secure client, reject plain web browsers
     if getattr(settings, "EXAM_REQUIRE_SECURE_CLIENT", False):
-        if client not in ("android-app-v1", "os-kiosk-v1"):
-            return False, "SECURE_CLIENT_REQUIRED"
+        if client == "os-kiosk-v1":
+            return True, ""
+        if client == "android-app-v1":
+            origin = request.META.get("HTTP_ORIGIN", "")
+            is_capacitor_origin = origin in (
+                "https://localhost",
+                "http://localhost",
+                "capacitor://localhost",
+                "ionic://localhost",
+            )
+            is_android_ua = "Android" in ua
+            if is_capacitor_origin and is_android_ua:
+                return True, ""
+        return False, "SECURE_CLIENT_REQUIRED"
 
     return True, ""
