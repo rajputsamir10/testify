@@ -217,13 +217,13 @@ def get_testify_os_download_url(user):
     from django.conf import settings
 
     github_token = getattr(settings, "GITHUB_TOKEN", None) or os.environ.get("GITHUB_TOKEN", "")
-    repo = getattr(settings, "GITHUB_REPOSITORY", None) or os.environ.get("GITHUB_REPOSITORY", "sharkgrid/testify")
+    repo = getattr(settings, "GITHUB_REPOSITORY", None) or os.environ.get("GITHUB_REPOSITORY", "opinder23/testify")
 
     headers = {"Accept": "application/vnd.github.v3+json"}
     if github_token:
         headers["Authorization"] = f"token {github_token}"
 
-    release_url = f"https://api.github.com/repos/{repo}/releases/tags/v1.0-iso"
+    release_url = f"https://api.github.com/repos/{repo}/releases/latest"
     try:
         res = requests.get(release_url, headers=headers, timeout=10)
     except Exception as err:

@@ -104,8 +104,8 @@ jobs:
       - name: Publish Testify OS ISO to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "v1.0-iso"
-          name: "Testify OS v1.0 Bootable ISO"
+          tag_name: "v1.0.${{ github.run_number }}-iso"
+          name: "Testify OS v1.0.${{ github.run_number }} Bootable ISO"
           body: |
             ## Testify OS - Live Bootable ISO
             - **Target**: Secure Bare-Metal Computer Based Testing (CBT)
@@ -115,6 +115,7 @@ jobs:
           files: |
             deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
+          fail_on_unmatched_files: true
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
