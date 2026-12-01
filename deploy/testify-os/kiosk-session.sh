@@ -52,7 +52,7 @@ fi
 
 # Launch Chromium in hardened kiosk mode pointing directly to Testify
 # User-Agent identifies client as TestifyOS with daily cryptographic hardware signature
-OS_SECRET="testify_secure_os_hw_key_2026"
+OS_SECRET="088bb792eb6edb19a63d08b45844fc8cd124acf3d7b96378b22bc1955f42196e"
 OS_DATE=$(date -u +%Y-%m-%d)
 OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
 
