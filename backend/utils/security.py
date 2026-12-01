@@ -1,7 +1,11 @@
 import hashlib
 import hmac
 import re
+import time
 from datetime import timedelta
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from django.conf import settings
 from django.utils import timezone
 
@@ -31,15 +35,70 @@ def verify_testify_os_signature(signature: str) -> bool:
     return False
 
 
+def verify_station_ed25519_signature(request) -> tuple[bool, str]:
+    """
+    Verifies per-machine Ed25519 station attestation (Option C Hybrid:
+    pre-enrolled lab PCs and invigilator-approved ephemeral BYOD sessions).
+    """
+    station_id = request.META.get("HTTP_X_STATION_ID", "").strip()
+    timestamp_str = request.META.get("HTTP_X_STATION_TIMESTAMP", "").strip()
+    signature_hex = request.META.get("HTTP_X_STATION_SIGNATURE", "").strip()
+
+    if not station_id or not timestamp_str or not signature_hex:
+        return False, ""
+
+    try:
+        ts = int(timestamp_str)
+    except ValueError:
+        return False, "INVALID_OS_SIGNATURE"
+
+    # Prevent replay attacks (±120 seconds clock skew window)
+    if abs(int(time.time()) - ts) > 120:
+        return False, "INVALID_OS_SIGNATURE"
+
+    from apps.organizations.models import StationDevice
+
+    device = StationDevice.objects.filter(id=station_id, status="approved").first()
+    if not device:
+        return False, "INVALID_OS_SIGNATURE"
+
+    now = timezone.now()
+    if device.expires_at and device.expires_at <= now:
+        return False, "INVALID_OS_SIGNATURE"
+
+    user = getattr(request, "user", None)
+    if user and getattr(user, "is_authenticated", False) and getattr(user, "role", None) != "god":
+        if getattr(user, "organization_id", None) and device.organization_id != user.organization_id:
+            return False, "INVALID_OS_SIGNATURE"
+
+    try:
+        pub_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(device.public_key))
+        sig_bytes = bytes.fromhex(signature_hex)
+        message = f"{station_id}:{ts}".encode("utf-8")
+        pub_key.verify(sig_bytes, message)
+    except (ValueError, InvalidSignature):
+        return False, "INVALID_OS_SIGNATURE"
+
+    StationDevice.objects.filter(id=device.id).update(last_seen_at=now)
+    return True, ""
+
+
 def validate_client_integrity(request) -> tuple[bool, str]:
     """
     Validates client claims against cryptographic hardware attestation.
-    - If a client claims to be Testify OS (via X-Testify-Client or User-Agent),
-      its cryptographic signature MUST be valid. Any forged/unauthenticated
-      attempt to claim Testify OS is blocked immediately.
-    - If EXAM_REQUIRE_SECURE_CLIENT is enabled, plain web browsers are rejected.
+    Supports:
+    1. Per-machine Ed25519 station attestation (X-Station-Id / Timestamp / Signature)
+    2. Legacy env-configured TESTIFY_OS_SHARED_SECRET (if set)
+    3. Android Capacitor app origin + UA validation
     Returns (is_valid, error_code).
     """
+    # 0. Option C Hybrid: Per-machine Ed25519 signature check
+    if request.META.get("HTTP_X_STATION_ID"):
+        ed_ok, ed_err = verify_station_ed25519_signature(request)
+        if not ed_ok:
+            return False, ed_err or "INVALID_OS_SIGNATURE"
+        return True, ""
+
     client = request.META.get("HTTP_X_TESTIFY_CLIENT", "")
     ua = request.META.get("HTTP_USER_AGENT", "")
     is_claiming_os = (client == "os-kiosk-v1") or ("TestifyOS" in ua)

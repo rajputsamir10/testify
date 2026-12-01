@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.organizations import services
-from apps.organizations.serializers import OrganizationSerializer
+from apps.organizations.serializers import OrganizationSerializer, StationDeviceSerializer
+from utils.permissions import IsAdminOrGod, IsAdminOrTeacher
 
 
 class AdminOrganizationView(APIView):
@@ -78,3 +79,67 @@ class VerifyStationKeyView(APIView):
         result = services.verify_station_key(station_key)
         status_code = status.HTTP_200_OK if result.get("valid") else status.HTTP_400_BAD_REQUEST
         return Response(result, status=status_code)
+
+
+class RegisterEphemeralStationView(APIView):
+    """Method 1 (BYOD Live ISO): registers an ephemeral in-RAM Ed25519 keypair as pending approval."""
+
+    permission_classes = []
+
+    @method_decorator(ratelimit(key="ip", rate="10/m", method="POST", block=True))
+    def post(self, request):
+        device = services.register_ephemeral_station(
+            station_key=request.data.get("station_key"),
+            public_key=request.data.get("public_key"),
+            label=request.data.get("label", "BYOD Live ISO"),
+        )
+        return Response(StationDeviceSerializer(device).data, status=status.HTTP_201_CREATED)
+
+
+class StationStatusView(APIView):
+    """Public polling endpoint for BYOD Live ISO awaiting invigilator approval."""
+
+    permission_classes = []
+
+    @method_decorator(ratelimit(key="ip", rate="30/m", method="GET", block=True))
+    def get(self, request, station_id):
+        data = services.get_station_status(station_id)
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class StationListView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def get(self, request):
+        devices = services.list_org_stations(request.user)
+        return Response(StationDeviceSerializer(devices, many=True).data, status=status.HTTP_200_OK)
+
+
+class EnrollLabStationView(APIView):
+    """Method 2 (Fixed Lab PCs / College USBs): Admin pre-enrolls a permanent Ed25519 public key."""
+
+    permission_classes = [IsAdminOrGod]
+
+    def post(self, request):
+        device = services.enroll_lab_station(
+            request.user,
+            label=request.data.get("label", "Lab Station"),
+            public_key=request.data.get("public_key"),
+        )
+        return Response(StationDeviceSerializer(device).data, status=status.HTTP_201_CREATED)
+
+
+class ApproveStationView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, station_id):
+        device = services.approve_station(request.user, station_id)
+        return Response(StationDeviceSerializer(device).data, status=status.HTTP_200_OK)
+
+
+class RevokeStationView(APIView):
+    permission_classes = [IsAdminOrTeacher]
+
+    def post(self, request, station_id):
+        device = services.revoke_station(request.user, station_id)
+        return Response(StationDeviceSerializer(device).data, status=status.HTTP_200_OK)

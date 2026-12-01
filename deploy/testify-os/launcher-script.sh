@@ -12,10 +12,16 @@ else
 fi
 TARGET_URL="${3:-file:///home/student/splash.html}"
 
-# Dynamic Daily Hardware Signature
-OS_SECRET="088bb792eb6edb19a63d08b45844fc8cd124acf3d7b96378b22bc1955f42196e"
+# Dynamic Daily Hardware Signature (read from /etc/testify/os_secret if provisioned; never hardcoded in Git)
+OS_SECRET=""
+if [ -f /etc/testify/os_secret ]; then
+    OS_SECRET=$(cat /etc/testify/os_secret | tr -d '\r\n')
+fi
 OS_DATE=$(date -u +%Y-%m-%d)
-OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+OS_SIG=""
+if [ -n "$OS_SECRET" ]; then
+    OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+fi
 
 while true; do
     chromium-browser \

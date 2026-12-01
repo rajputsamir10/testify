@@ -4,7 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 
 from django.http import JsonResponse
-from apps.organizations.views import VerifyStationKeyView
+from apps.organizations.views import (
+    RegisterEphemeralStationView,
+    StationStatusView,
+    VerifyStationKeyView,
+)
 
 urlpatterns = [
     path('api/health/', lambda r: JsonResponse({'status': 'healthy'})),
@@ -19,6 +23,8 @@ urlpatterns = [
     path("api/questions/", include("apps.questions.urls")),
     path("api/notifications/", include("apps.notifications.urls")),
     path("api/station/verify-key/", VerifyStationKeyView.as_view()),
+    path("api/station/register-ephemeral/", RegisterEphemeralStationView.as_view()),
+    path("api/station/status/<uuid:station_id>/", StationStatusView.as_view()),
 ]
 
 if settings.DEBUG:

@@ -1,9 +1,14 @@
+from datetime import timedelta
+import secrets
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from django.db.models import Count
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from django.utils import timezone
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.attempts.models import Attempt
 from apps.exams.models import Exam
-from apps.organizations.models import Organization
+from apps.organizations.models import Organization, StationDevice
 from apps.results.models import Result
 from apps.accounts.models import CustomUser
 
@@ -255,3 +260,116 @@ def get_testify_os_download_url(user):
         "filename": "testify-os-x86_64.iso",
         "size_bytes": iso_asset.get("size", 0),
     }
+
+
+def _validate_ed25519_public_key(public_key_hex: str) -> str:
+    cleaned = str(public_key_hex or "").strip().lower()
+    if len(cleaned) != 64:
+        raise ValidationError({"public_key": "Invalid Ed25519 public key (expected 64 hex chars)."})
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(cleaned))
+    except Exception:
+        raise ValidationError({"public_key": "Malformed Ed25519 public key."})
+    return cleaned
+
+
+def enroll_lab_station(user, label: str, public_key: str) -> StationDevice:
+    if getattr(user, "role", None) not in ("admin", "god"):
+        raise PermissionDenied("Only admin or god can pre-enroll lab stations.")
+    if not getattr(user, "organization_id", None):
+        raise ValidationError({"organization": "Admin user is not linked to an organization."})
+
+    cleaned_key = _validate_ed25519_public_key(public_key)
+    station_label = str(label or "Lab Station").strip()[:120] or "Lab Station"
+
+    return StationDevice.objects.create(
+        organization=user.organization,
+        label=station_label,
+        public_key=cleaned_key,
+        mode="enrolled",
+        status="approved",
+        approved_by=user,
+        expires_at=None,
+    )
+
+
+def register_ephemeral_station(station_key: str, public_key: str, label: str = "") -> StationDevice:
+    verification = verify_station_key(station_key)
+    if not verification.get("valid"):
+        raise ValidationError({"station_key": verification.get("message", "Invalid Station Key.")})
+
+    org = Organization.objects.get(id=verification["organization_id"])
+    cleaned_key = _validate_ed25519_public_key(public_key)
+    station_label = str(label or "BYOD Live ISO").strip()[:120] or "BYOD Live ISO"
+    pairing_code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
+
+    return StationDevice.objects.create(
+        organization=org,
+        label=station_label,
+        public_key=cleaned_key,
+        pairing_code=pairing_code,
+        mode="ephemeral",
+        status="pending",
+        expires_at=timezone.now() + timedelta(hours=12),
+    )
+
+
+def get_station_status(station_id) -> dict:
+    device = StationDevice.objects.filter(id=station_id).first()
+    if not device:
+        raise NotFound("Station not found.")
+
+    if device.expires_at and device.expires_at <= timezone.now() and device.status == "approved":
+        device.status = "revoked"
+        device.save(update_fields=["status"])
+
+    return {
+        "station_id": str(device.id),
+        "status": device.status,
+        "mode": device.mode,
+        "label": device.label,
+        "pairing_code": device.pairing_code,
+        "expires_at": device.expires_at.isoformat() if device.expires_at else None,
+    }
+
+
+def list_org_stations(user):
+    if getattr(user, "role", None) not in ("admin", "teacher", "god"):
+        raise PermissionDenied("Unauthorized.")
+    qs = StationDevice.objects.select_related("approved_by")
+    if user.role != "god":
+        qs = qs.filter(organization_id=user.organization_id)
+    return qs.order_by("-created_at")[:200]
+
+
+def approve_station(user, station_id) -> StationDevice:
+    if getattr(user, "role", None) not in ("admin", "teacher", "god"):
+        raise PermissionDenied("Only staff can approve stations.")
+    qs = StationDevice.objects.all()
+    if user.role != "god":
+        qs = qs.filter(organization_id=user.organization_id)
+    device = qs.filter(id=station_id).first()
+    if not device:
+        raise NotFound("Station not found.")
+
+    device.status = "approved"
+    device.approved_by = user
+    if device.mode == "ephemeral" and (not device.expires_at or device.expires_at <= timezone.now()):
+        device.expires_at = timezone.now() + timedelta(hours=12)
+    device.save(update_fields=["status", "approved_by", "expires_at"])
+    return device
+
+
+def revoke_station(user, station_id) -> StationDevice:
+    if getattr(user, "role", None) not in ("admin", "teacher", "god"):
+        raise PermissionDenied("Only staff can revoke stations.")
+    qs = StationDevice.objects.all()
+    if user.role != "god":
+        qs = qs.filter(organization_id=user.organization_id)
+    device = qs.filter(id=station_id).first()
+    if not device:
+        raise NotFound("Station not found.")
+
+    device.status = "revoked"
+    device.save(update_fields=["status"])
+    return device

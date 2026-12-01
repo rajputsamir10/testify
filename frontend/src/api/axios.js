@@ -63,6 +63,19 @@ api.interceptors.request.use(
     }
 
     if (typeof window !== 'undefined') {
+      if (typeof window.__TESTIFY_STATION_SIGN__ === 'function') {
+        try {
+          const signed = window.__TESTIFY_STATION_SIGN__()
+          if (signed?.station_id && signed?.timestamp && signed?.signature) {
+            config.headers['X-Station-Id'] = signed.station_id
+            config.headers['X-Station-Timestamp'] = String(signed.timestamp)
+            config.headers['X-Station-Signature'] = signed.signature
+          }
+        } catch {
+          // Ignore signer errors and fall back to standard headers
+        }
+      }
+
       const ua = String(navigator.userAgent || '')
       if (window.__TESTIFY_OS__ || ua.includes('TestifyOS')) {
         config.headers['X-Testify-Client'] = 'os-kiosk-v1'

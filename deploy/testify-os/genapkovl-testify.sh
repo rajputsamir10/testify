@@ -480,9 +480,16 @@ fi
 
 # Fallback Watchdog Loop
 while true; do
-    OS_SECRET="088bb792eb6edb19a63d08b45844fc8cd124acf3d7b96378b22bc1955f42196e"
+    # Optional build-time secret from /etc/testify/os_secret (never hardcoded in Git)
+    OS_SECRET=""
+    if [ -f /etc/testify/os_secret ]; then
+        OS_SECRET=$(cat /etc/testify/os_secret | tr -d '\r\n')
+    fi
     OS_DATE=$(date -u +%Y-%m-%d)
-    OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+    OS_SIG=""
+    if [ -n "$OS_SECRET" ]; then
+        OS_SIG=$(echo -n "${OS_SECRET}:${OS_DATE}" | sha256sum | awk '{print $1}')
+    fi
 
     chromium-browser \
         --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
