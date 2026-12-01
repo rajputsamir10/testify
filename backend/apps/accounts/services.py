@@ -122,7 +122,13 @@ def _authenticate_user(user: CustomUser, password: str, device_fingerprint: str 
             }
 
     if user.two_factor_enabled:
-        return {"requires_2fa": True, "user_id": str(user.id)}
+        pre_auth_token = secrets.token_urlsafe(32)
+        cache.set(f"2fa_pre_auth:{pre_auth_token}", str(user.id), timeout=300)
+        return {
+            "requires_2fa": True,
+            "user_id": str(user.id),
+            "pre_auth_token": pre_auth_token,
+        }
 
     # Update fingerprint for student/teacher if no 2FA
     if user.role in ["student", "teacher"] and device_fingerprint:
@@ -145,8 +151,20 @@ def _authenticate_user(user: CustomUser, password: str, device_fingerprint: str 
     return _generate_tokens(user)
 
 
-def verify_login_2fa(user_id: str, token: str, device_fingerprint: str = None) -> dict:
+def verify_login_2fa(
+    user_id: str,
+    token: str,
+    device_fingerprint: str = None,
+    pre_auth_token: str = None,
+) -> dict:
     from apps.accounts.two_factor import verify_totp_token
+
+    if not pre_auth_token:
+        raise ValidationError({"detail": "2FA session expired. Please log in again."})
+
+    cached_user_id = cache.get(f"2fa_pre_auth:{pre_auth_token}")
+    if not cached_user_id or str(cached_user_id) != str(user_id):
+        raise ValidationError({"detail": "Invalid or expired 2FA session. Please log in again."})
 
     try:
         user = CustomUser.objects.get(id=user_id)
@@ -158,6 +176,8 @@ def verify_login_2fa(user_id: str, token: str, device_fingerprint: str = None) -
 
     if not verify_totp_token(user.two_factor_secret, token):
         raise ValidationError({"detail": "Invalid 2FA code."})
+
+    cache.delete(f"2fa_pre_auth:{pre_auth_token}")
 
     # Update fingerprint after successful 2FA
     if user.role in ["student", "teacher"] and device_fingerprint:
@@ -463,9 +483,7 @@ def forgot_password(identifier: str, role: str = None):
         expires_at=expires_at,
     )
 
-    logger.info("==========================================")
-    logger.info("🔑 PASSWORD RESET OTP for %s (%s): %s", email, user.role, raw_code)
-    logger.info("==========================================")
+    logger.info("Password reset OTP issued for %s (%s)", email, user.role)
 
     try:
         send_mail(
@@ -562,6 +580,8 @@ def get_user_me(user: CustomUser) -> CustomUser:
 
 
 def list_admin_users(current_user: CustomUser):
+    if current_user.role not in ["admin", "god"]:
+        raise PermissionDenied("Only admin or god can list organization users.")
     god_emails = CustomUser.objects.filter(role="god").values_list("email", flat=True)
     queryset = CustomUser.objects.exclude(role="god").exclude(email__in=god_emails).select_related(
         "organization", "department", "course"
@@ -625,6 +645,8 @@ def create_org_user(current_user: CustomUser, payload: dict) -> CustomUser:
 
 
 def delete_org_user(current_user: CustomUser, user_id):
+    if current_user.role not in ["admin", "god"]:
+        raise PermissionDenied("Only admin or god can delete users.")
     qs = CustomUser.objects.exclude(role="god")
     if current_user.role != "god":
         qs = qs.filter(organization_id=current_user.organization_id)
@@ -648,6 +670,8 @@ def delete_org_user(current_user: CustomUser, user_id):
 
 
 def reset_user_password(current_user: CustomUser, user_id, new_password: str):
+    if current_user.role not in ["admin", "god"]:
+        raise PermissionDenied("Only admin or god can reset user passwords.")
     qs = CustomUser.objects.exclude(role="god")
     if current_user.role != "god":
         qs = qs.filter(organization_id=current_user.organization_id)

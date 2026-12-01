@@ -268,7 +268,8 @@ function AdminAuth() {
     try {
       const { data } = await authAPI.loginVerify2FA({
         user_id: tempUserData.user_id,
-        token: twoFactorToken
+        token: twoFactorToken,
+        pre_auth_token: tempUserData.pre_auth_token,
       })
       
       if (data.access || data.refresh) { setAuthTokens(data.access, data.refresh); }

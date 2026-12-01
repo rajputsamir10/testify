@@ -153,6 +153,7 @@ function StudentLogin({ initialKiosk = false }) {
       const { data } = await authAPI.verify2FALogin({
         user_id: tempUserData.user_id,
         token: twoFactorToken,
+        pre_auth_token: tempUserData.pre_auth_token,
       })
 
       if (data.access || data.refresh) {

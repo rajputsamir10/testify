@@ -669,14 +669,12 @@ class CashfreeWebhookView(APIView):
         if not is_valid:
             return Response({
                 "error": "Invalid webhook signature.",
-                "debug": debug_info
             }, status=status.HTTP_400_BAD_REQUEST)
 
         # If it was a test ping or browser visit, we stop here and return 200
         if "info" in debug_info:
             return Response({
                 "status": "success",
-                "message": debug_info["info"]
             }, status=status.HTTP_200_OK)
 
         payload = request.data

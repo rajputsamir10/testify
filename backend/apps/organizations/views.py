@@ -1,3 +1,5 @@
+from django.utils.decorators import method_decorator
+from django_ratelimit.decorators import ratelimit
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -70,6 +72,7 @@ class AdminDownloadTestifyOSView(APIView):
 class VerifyStationKeyView(APIView):
     permission_classes = []  # Publicly callable by Testify OS Kiosk hardware
 
+    @method_decorator(ratelimit(key="ip", rate="10/m", method="POST", block=True))
     def post(self, request):
         station_key = request.data.get("station_key")
         result = services.verify_station_key(station_key)

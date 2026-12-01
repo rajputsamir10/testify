@@ -12,6 +12,7 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts import services
+from utils.permissions import IsAdminOrGod
 from apps.accounts.models import CustomUser
 from apps.accounts.serializers import (
     AdminLoginSerializer,
@@ -352,14 +353,21 @@ class Disable2FAView(APIView):
 class Verify2FALoginView(APIView):
     permission_classes = [AllowAny]
 
+    @method_decorator(ratelimit(key="ip", rate="5/m", method="POST", block=True))
     def post(self, request):
         user_id = request.data.get("user_id")
         token = request.data.get("token")
+        pre_auth_token = request.data.get("pre_auth_token")
         if not user_id or not token:
             return Response({"detail": "user_id and token are required."}, status=status.HTTP_400_BAD_REQUEST)
         
         device_fingerprint = request.data.get("device_fingerprint")
-        result = services.verify_login_2fa(user_id, token, device_fingerprint=device_fingerprint)
+        result = services.verify_login_2fa(
+            user_id,
+            token,
+            device_fingerprint=device_fingerprint,
+            pre_auth_token=pre_auth_token,
+        )
         response = Response(
             {
                 "access": result["access"],
@@ -379,7 +387,7 @@ class MeView(APIView):
 
 
 class AdminUserListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrGod]
 
     def get(self, request):
         users = services.list_admin_users(request.user)
@@ -393,7 +401,7 @@ class AdminUserListCreateView(APIView):
 
 
 class AdminUserDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrGod]
 
     def delete(self, request, user_id):
         services.delete_org_user(request.user, user_id)
@@ -401,7 +409,7 @@ class AdminUserDeleteView(APIView):
 
 
 class AdminUserResetPasswordView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrGod]
 
     def post(self, request, user_id):
         new_password = request.data.get("new_password")
@@ -445,6 +453,7 @@ class CustomTokenRefreshView(TokenRefreshView):
 class CheckEmailView(APIView):
     permission_classes = [AllowAny]
 
+    @method_decorator(ratelimit(key="ip", rate="10/m", method="POST", block=True))
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
         if not email:

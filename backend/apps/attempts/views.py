@@ -86,7 +86,7 @@ class StartExamView(APIView):
             "type": "terms_and_proctoring_consent",
             "terms_agreed": bool(request.data.get("terms_agreed", True)),
             "terms_version": str(request.data.get("terms_version", "2.1")),
-            "agreed_at": request.data.get("agreed_at") or timezone.now().isoformat(),
+            "agreed_at": timezone.now().isoformat(),
             "candidate_id": str(request.user.id),
             "candidate_email": getattr(request.user, "email", ""),
             "device_fingerprint": request.data.get("device_fingerprint", ""),
