@@ -724,6 +724,15 @@ export default function Landing() {
             <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms of Service</Link>
             <span>•</span>
             <Link href="/privacy" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Privacy Policy</Link>
+            <span>•</span>
+            <a
+              href={process.env.NEXT_PUBLIC_SOURCE_URL || 'https://www.gnu.org/licenses/agpl-3.0.txt'}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors"
+            >
+              Source Code (AGPLv3)
+            </a>
           </div>
           <div className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-cyan-400">
             <ShieldCheck className="h-4 w-4" />
