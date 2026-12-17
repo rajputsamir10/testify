@@ -281,6 +281,7 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
 # Client verification gatekeeper (enforce Testify OS / Testify Android App for exams)
 EXAM_REQUIRE_SECURE_CLIENT = env.bool("EXAM_REQUIRE_SECURE_CLIENT", default=False)
 TESTIFY_OS_SHARED_SECRET = env("TESTIFY_OS_SHARED_SECRET", default="")
+TESTIFY_OS_DOWNLOAD_URL = env("TESTIFY_OS_DOWNLOAD_URL", default="")
 
 # Keep local web clients working in development even if .env origins are stale.
 if DEBUG:

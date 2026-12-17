@@ -10,11 +10,11 @@ on:
       wifi_ssid:
         description: 'Wi-Fi SSID (leave empty if using Ethernet)'
         required: false
-        default: 'jugni'
+        default: ''
       wifi_password:
         description: 'Wi-Fi Password'
         required: false
-        default: 'gur@12345'
+        default: ''
   push:
     paths:
       - 'deploy/testify-os/**'
@@ -24,8 +24,6 @@ jobs:
   build-iso:
     name: Build Free Alpine Live Testify OS
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
       - name: Checkout repository
@@ -34,8 +32,8 @@ jobs:
       - name: Build Pure Open-Source Testify OS ISO inside Alpine Container
         env:
           TARGET_URL: ${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}
-          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || 'jugni' }}
-          WIFI_PASS: ${{ github.event.inputs.wifi_password || 'gur@12345' }}
+          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || '' }}
+          WIFI_PASS: ${{ github.event.inputs.wifi_password || '' }}
         run: |
           docker run --rm --privileged \
             -v "$GITHUB_WORKSPACE:/workspace" \
@@ -101,21 +99,22 @@ jobs:
               fi
             '
 
-      - name: Publish Testify OS ISO to GitHub Releases
-        uses: softprops/action-gh-release@v2
+      - name: Upload Testify OS ISO to Cloudflare R2 (if configured)
+        if: ${{ env.R2_ENDPOINT != '' }}
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          aws s3 cp deploy/testify-os/out/testify-os-x86_64.iso "s3://${R2_BUCKET}/testify-os-x86_64.iso" --endpoint-url "${R2_ENDPOINT}"
+          aws s3 cp deploy/testify-os/out/SHA256SUMS.txt "s3://${R2_BUCKET}/SHA256SUMS.txt" --endpoint-url "${R2_ENDPOINT}"
+
+      - name: Upload Testify OS ISO Build Artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: "v1.0.${{ github.run_number }}-iso"
-          name: "Testify OS v1.0.${{ github.run_number }} Bootable ISO"
-          body: |
-            ## Testify OS - Live Bootable ISO
-            - **Target**: Secure Bare-Metal Computer Based Testing (CBT)
-            - **Kernel**: Alpine Linux 3.20 LTS (Hardened Kiosk)
-            - **Boot Modes**: UEFI (x86_64) + Legacy BIOS (Syslinux)
-            - **Checksums**: See attached `SHA256SUMS.txt`
-          files: |
+          name: testify-os-x86_64
+          path: |
             deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
-          fail_on_unmatched_files: true
-          make_latest: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          retention-days: 14
