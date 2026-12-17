@@ -719,7 +719,7 @@ export default function Landing() {
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 dark:border-slate-800 md:flex-row">
-          <p>© 2026 Testify Ecosystem. Licensed under AGPLv3.</p>
+          <p>© 2026 Testify Ecosystem. Licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.txt" target="_blank" rel="noreferrer" className="underline hover:text-indigo-600 dark:hover:text-cyan-400">AGPLv3</a>.</p>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms of Service</Link>
             <span>•</span>

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from django.conf import settings
 from django.utils import timezone
 from django.utils.decorators import method_decorator
