@@ -1,0 +1,292 @@
+"use client"
+import { useCallback, useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'react-toastify'
+import { authAPI } from '../../api/authAPI'
+import LoadingSpinner from '../../components/LoadingSpinner'
+import { Pencil, Save, X } from 'lucide-react'
+import {
+  AccountDetailsCard,
+  AppearanceCard,
+  ProfileDetailField,
+  ProfileDetailsGrid,
+  ProfilePageHeader,
+  ProfileRoleBadge,
+  ProfileTwoColumnLayout,
+  SecurityCard,
+} from '../../components/profile/ProfileCards'
+import { getErrorMessage } from '../../utils/errors'
+import Modal from '../../components/Modal'
+
+function Profile() {
+  const [loading, setLoading] = useState(true)
+  const [profile, setProfile] = useState(null)
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  
+  // 2FA States
+  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false)
+  const [qrCode, setQrCode] = useState(null)
+  const [verificationToken, setVerificationToken] = useState('')
+  const [isVerifying, setIsVerifying] = useState(false)
+
+  const [isDisableModalOpen, setIsDisableModalOpen] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [isDisabling, setIsDisabling] = useState(false)
+
+  const profileForm = useForm({
+    defaultValues: {
+      full_name: '',
+    }
+  })
+
+  const passwordForm = useForm({
+    defaultValues: {
+      old_password: '',
+      new_password: '',
+    },
+  })
+
+  // ... (rest of password strength logic remains same)
+  const newPasswordValue = passwordForm.watch('new_password') || ''
+  const strengthScore = [
+    newPasswordValue.length >= 8,
+    /[A-Z]/.test(newPasswordValue) && /[a-z]/.test(newPasswordValue),
+    /\d/.test(newPasswordValue) || /[^A-Za-z0-9]/.test(newPasswordValue),
+  ].filter(Boolean).length
+  const strengthLabel = ['Weak', 'Medium', 'Strong'][Math.max(0, strengthScore - 1)] || 'Weak'
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const { data } = await authAPI.me()
+      setProfile(data)
+      profileForm.reset({
+        full_name: data.full_name || '',
+      })
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Unable to load profile'))
+    } finally {
+      setLoading(false)
+    }
+  }, [profileForm])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  const onSubmitProfile = async (values) => {
+    try {
+      await authAPI.updateProfile(values)
+      toast.success('Profile updated successfully')
+      setIsEditingProfile(false)
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to update profile'))
+    }
+  }
+
+  const onTwoFactorToggle = async () => {
+    if (profile?.two_factor_enabled) {
+      setConfirmPassword('')
+      setIsDisableModalOpen(true)
+    } else {
+      // Setup flow
+      try {
+        const { data } = await authAPI.setup2FA()
+        setQrCode(data.qr_code)
+        setIs2FAModalOpen(true)
+      } catch (error) {
+        toast.error(getErrorMessage(error, 'Failed to initiate 2FA setup'))
+      }
+    }
+  }
+
+  const onConfirmDisable2FA = async () => {
+    if (!confirmPassword) return
+    setIsDisabling(true)
+    try {
+      await authAPI.disable2FA({ password: confirmPassword })
+      toast.success('2FA disabled successfully')
+      setIsDisableModalOpen(false)
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to disable 2FA'))
+    } finally {
+      setIsDisabling(false)
+    }
+  }
+
+  const onVerify2FA = async () => {
+    if (!verificationToken) return
+    setIsVerifying(true)
+    try {
+      await authAPI.verify2FA({ token: verificationToken })
+      toast.success('2FA activated successfully!')
+      setIs2FAModalOpen(false)
+      setVerificationToken('')
+      loadData()
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Invalid verification code'))
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
+  const onChangePassword = async (values) => {
+    try {
+      await authAPI.changePassword(values)
+      toast.success('Password changed successfully')
+      passwordForm.reset({ old_password: '', new_password: '' })
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Password change failed'))
+    }
+  }
+
+  if (loading) {
+    return <LoadingSpinner text="Loading profile" />
+  }
+
+  const roleLabel = (profile?.role || '-')
+    .replaceAll('_', ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+
+  return (
+    <div className="space-y-6">
+      <ProfilePageHeader
+        description="Manage your personal information and account security settings."
+      />
+
+      <ProfileTwoColumnLayout>
+        <AccountDetailsCard
+          headerAction={
+            <button 
+              type="button" 
+              onClick={() => setIsEditingProfile(!isEditingProfile)}
+              className="flex items-center gap-1.5 text-sm font-bold text-[#170C79] transition-colors hover:text-[#11085c]"
+            >
+              {isEditingProfile ? <><X className="h-4 w-4"/> Cancel</> : <><Pencil className="h-3.5 w-3.5"/> Edit Profile</>}
+            </button>
+          }
+        >
+          <form onSubmit={profileForm.handleSubmit(onSubmitProfile)}>
+            <ProfileDetailsGrid>
+              <ProfileDetailField 
+                label="Full Name" 
+                value={isEditingProfile ? (
+                  <input 
+                    className="mt-1.5 w-full rounded-xl border border-transparent bg-[#8ACBD0] px-3 py-2 text-sm font-bold text-[#0F172A] outline-none focus:bg-white focus:ring-2 focus:ring-[#170C79]/20"
+                    {...profileForm.register('full_name', { required: true })}
+                  />
+                ) : (profile?.full_name || '-')} 
+                prominent 
+              />
+              <ProfileDetailField label="Email Address" value={profile?.email || '-'} valueClassName="leading-tight" />
+              <ProfileDetailField label="Role" value={<ProfileRoleBadge label={roleLabel} />} />
+              <ProfileDetailField label="Department" value={profile?.department_name || '-'} />
+              <ProfileDetailField label="Major / Course" value={profile?.course_name || '-'} />
+              <ProfileDetailField label="Roll Number" value={profile?.roll_number || '-'} valueClassName="leading-tight" />
+              <ProfileDetailField label="Batch Year" value={profile?.batch_year || '-'} valueClassName="leading-tight" />
+            </ProfileDetailsGrid>
+
+            {isEditingProfile && (
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 rounded-xl bg-[#170C79] px-4 py-2 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#11085c]"
+                >
+                  <Save className="h-4 w-4"/> Update Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfile(false)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </form>
+        </AccountDetailsCard>
+
+        <SecurityCard
+          form={passwordForm}
+          onSubmit={onChangePassword}
+          strengthScore={strengthScore}
+          strengthLabel={strengthLabel}
+          twoFactorEnabled={profile?.two_factor_enabled}
+          onTwoFactorToggle={onTwoFactorToggle}
+        />
+        <AppearanceCard />
+      </ProfileTwoColumnLayout>
+
+      <Modal 
+        isOpen={is2FAModalOpen} 
+        onClose={() => setIs2FAModalOpen(false)}
+        title="Setup Two-Factor Auth"
+      >
+        <div className="flex flex-col items-center gap-6">
+          <p className="text-center text-sm font-medium text-slate-600">
+            Scan this QR code with Google Authenticator or Microsoft Authenticator
+          </p>
+          
+          <div className="overflow-hidden rounded-2xl border-4 border-slate-100 bg-white p-2">
+            {qrCode && <img src={`data:image/png;base64,${qrCode}`} alt="2FA QR Code" className="h-48 w-48" />}
+          </div>
+
+          <div className="w-full space-y-2">
+            <label className="text-xs font-bold text-[#475569]">Verification Code</label>
+            <input
+              type="text"
+              placeholder="Enter 6-digit code"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-center text-lg font-bold tracking-[0.2em] text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
+              value={verificationToken}
+              onChange={(e) => setVerificationToken(e.target.value)}
+              maxLength={6}
+            />
+          </div>
+
+          <button
+            onClick={onVerify2FA}
+            disabled={isVerifying || verificationToken.length < 6}
+            className="w-full rounded-xl bg-[#170C79] py-3.5 text-sm font-bold text-white transition-all hover:bg-[#11085c] disabled:opacity-50"
+          >
+            {isVerifying ? 'Verifying...' : 'Activate 2FA'}
+          </button>
+        </div>
+      </Modal>
+      
+      <Modal
+        isOpen={isDisableModalOpen}
+        onClose={() => setIsDisableModalOpen(false)}
+        title="Disable 2FA"
+      >
+        <div className="flex flex-col gap-6">
+          <div className="rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-700">
+            Disabling Two-Factor Authentication will make your account less secure. Please confirm your password to proceed.
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-[#475569]">CONFIRM PASSWORD</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              className="w-full rounded-xl border border-transparent bg-[#8ACBD0] px-4 py-3 text-sm text-[#0F172A] outline-none transition-all focus:bg-white focus:ring-4 focus:ring-[#170C79]/10"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </div>
+
+          <button
+            onClick={onConfirmDisable2FA}
+            disabled={isDisabling || !confirmPassword}
+            className="w-full rounded-xl bg-rose-600 py-3.5 text-sm font-bold text-white transition-all hover:bg-rose-700 disabled:opacity-50"
+          >
+            {isDisabling ? 'Disabling...' : 'Confirm Disable 2FA'}
+          </button>
+        </div>
+      </Modal>
+    </div>
+  )
+}
+
+export default Profile

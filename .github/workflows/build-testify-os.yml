@@ -1,0 +1,121 @@
+name: Build Pre-Baked Testify OS ISO (Alpine Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Exam Homepage URL'
+        required: true
+        default: 'https://testify.software/student-login'
+      wifi_ssid:
+        description: 'Wi-Fi SSID (leave empty if using Ethernet)'
+        required: false
+        default: 'jugni'
+      wifi_password:
+        description: 'Wi-Fi Password'
+        required: false
+        default: 'gur@12345'
+  push:
+    paths:
+      - 'deploy/testify-os/**'
+      - '.github/workflows/build-testify-os.yml'
+
+jobs:
+  build-iso:
+    name: Build Free Alpine Live Testify OS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Pure Open-Source Testify OS ISO inside Alpine Container
+        env:
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://testify.software/student-login' }}
+          WIFI_SSID: ${{ github.event.inputs.wifi_ssid || 'jugni' }}
+          WIFI_PASS: ${{ github.event.inputs.wifi_password || 'gur@12345' }}
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            -e TARGET_URL="$TARGET_URL" \
+            -e WIFI_SSID="$WIFI_SSID" \
+            -e WIFI_PASS="$WIFI_PASS" \
+            alpine:3.20 sh -c '
+              set -e
+              echo "==> [1/5] Installing ISO creation dependencies inside Alpine..."
+              apk update
+              apk add --no-cache \
+                alpine-sdk \
+                alpine-conf \
+                syslinux \
+                xorriso \
+                squashfs-tools \
+                grub \
+                grub-efi \
+                mtools \
+                dosfstools \
+                git \
+                bash \
+                doas \
+                tzdata
+
+              echo "==> [2/5] Initializing build keys..."
+              mkdir -p /root/.abuild /etc/apk/keys
+              abuild-keygen -a -n -q
+              cp /root/.abuild/*.rsa.pub /etc/apk/keys/ 2>/dev/null || true
+
+              echo "==> [3/5] Fetching official Alpine aports repository..."
+              git clone --depth=1 -b 3.20-stable https://gitlab.alpinelinux.org/alpine/aports.git /tmp/aports || \
+              git clone --depth=1 -b 3.20-stable https://github.com/alpinelinux/aports.git /tmp/aports
+
+              echo "==> [4/5] Injecting Testify Kiosk profile & lockdown apkovl..."
+              cp deploy/testify-os/mkimg.testify.sh /tmp/aports/scripts/
+              cp deploy/testify-os/genapkovl-testify.sh /tmp/aports/scripts/
+              chmod +x /tmp/aports/scripts/genapkovl-testify.sh
+              chmod +x /tmp/aports/scripts/mkimg.testify.sh
+
+              mkdir -p deploy/testify-os/out
+              OUT_DIR="/workspace/deploy/testify-os/out"
+
+              echo "==> [5/5] Building hybrid UEFI+BIOS bootable Testify OS ISO..."
+              cd /tmp/aports/scripts
+              sh mkimage.sh \
+                --tag testify-1.0 \
+                --outdir "$OUT_DIR" \
+                --arch x86_64 \
+                --repository https://dl-cdn.alpinelinux.org/alpine/v3.20/main \
+                --repository https://dl-cdn.alpinelinux.org/alpine/v3.20/community \
+                --profile testify
+
+              echo "==> Normalizing artifact filenames..."
+              cd "$OUT_DIR"
+              ISO_FILE=$(ls alpine-testify-*.iso 2>/dev/null || ls *.iso | head -n 1)
+              if [ -n "$ISO_FILE" ]; then
+                cp "$ISO_FILE" testify-os-x86_64.iso
+                sha256sum testify-os-x86_64.iso > SHA256SUMS.txt
+                echo "SUCCESS: Created $OUT_DIR/testify-os-x86_64.iso"
+                ls -lh "$OUT_DIR"
+              fi
+            '
+
+      - name: Publish Testify OS ISO to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v1.0.${{ github.run_number }}-iso"
+          name: "Testify OS v1.0.${{ github.run_number }} Bootable ISO"
+          body: |
+            ## Testify OS - Live Bootable ISO
+            - **Target**: Secure Bare-Metal Computer Based Testing (CBT)
+            - **Kernel**: Alpine Linux 3.20 LTS (Hardened Kiosk)
+            - **Boot Modes**: UEFI (x86_64) + Legacy BIOS (Syslinux)
+            - **Checksums**: See attached `SHA256SUMS.txt`
+          files: |
+            deploy/testify-os/out/testify-os-x86_64.iso
+            deploy/testify-os/out/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

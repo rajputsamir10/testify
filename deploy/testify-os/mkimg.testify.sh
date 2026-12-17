@@ -1,0 +1,52 @@
+profile_testify() {
+    profile_standard
+    title="TESTIFY OS"
+    desc="TESTIFY OS - Secure Examination System"
+    image_ext="iso"
+    arch="x86_64"
+    output_format="iso"
+    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage quiet loglevel=0 fbcon=nodefer vt.global_cursor_default=0 modloop_verify=no net.ifnames=0 biosdevname=0 sysrq_always_enabled=0 intel_iommu=on amd_iommu=on iommu=force"
+    kernel_addons=""
+    apkovl="genapkovl-testify.sh"
+    apks="$apks
+        alpine-base
+        linux-lts
+        linux-firmware-intel
+        linux-firmware-rtw88
+        linux-firmware-rtw89
+        linux-firmware-rtlwifi
+        linux-firmware-ath10k
+        linux-firmware-ath11k
+        linux-firmware-mediatek
+        linux-firmware-brcm
+        wireless-regdb
+        wireless-tools
+        util-linux-misc
+        iw
+        eudev
+        dbus
+        alsa-utils
+        pulseaudio
+        xorg-server
+        xf86-video-intel
+        xf86-video-amdgpu
+        xf86-video-nouveau
+        xf86-video-vesa
+        xf86-input-libinput
+        xinit
+        xrandr
+        xmodmap
+        xset
+        unclutter-xfixes
+        chromium
+        font-dejavu
+        font-noto
+        wpa_supplicant
+        bash
+        curl
+        tzdata
+        chrony
+        acpid
+        iptables
+    "
+}

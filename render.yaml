@@ -1,0 +1,55 @@
+services:
+  # Backend Web Service (Django)
+  - type: web
+    name: testify-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh startup.sh
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ENV
+        value: production
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: testify-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://testify-frontend.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://testify-frontend.onrender.com
+      # Email Settings
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      # External APIs
+      - key: ONLINECOMPILER_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.10.0
+
+  # Frontend Web Service (Next.js)
+  - type: web
+    name: testify-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        fromService:
+          type: web
+          name: testify-backend
+          property: host
+      - key: NODE_VERSION
+        value: 20.0.0
