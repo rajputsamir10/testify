@@ -76,7 +76,7 @@ class IsGodModeAuthorized(BasePermission):
         # For God-role users, require the secret cookie for session verification
         # This provides defense-in-depth even if a God-user session is hijacked.
         client_key = request.COOKIES.get(settings.GOD_ACCESS_COOKIE_NAME)
-        return client_key == settings.GOD_ACCESS_KEY
+        return bool(settings.GOD_ACCESS_KEY) and client_key == settings.GOD_ACCESS_KEY
 
 
 class IsGodModeFullAccess(BasePermission):

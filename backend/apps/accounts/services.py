@@ -390,7 +390,7 @@ def student_login(roll_number: str, password: str, device_fingerprint: str = Non
 
 
 def god_login(email: str, password: str, access_key: str = None) -> dict:
-    if access_key != settings.GOD_ACCESS_KEY:
+    if not settings.GOD_ACCESS_KEY or access_key != settings.GOD_ACCESS_KEY:
         logger.warning("Invalid god access key attempt for %s", email)
         raise ValidationError({"detail": "Invalid access key."})
 

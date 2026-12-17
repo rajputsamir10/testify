@@ -89,11 +89,12 @@ auto lo
 iface lo inet loopback
 EOF
 
-# 4. Wi-Fi Configuration (Guaranteed Credentials)
+# 4. Wi-Fi Configuration (Optional; supplied via build env)
 mkdir -p "$tmp"/etc/wpa_supplicant
-SSID_TO_USE="${WIFI_SSID:-jugni}"
-PASS_TO_USE="${WIFI_PASS:-gur@12345}"
+SSID_TO_USE="${WIFI_SSID:-}"
+PASS_TO_USE="${WIFI_PASS:-}"
 
+if [ -n "$SSID_TO_USE" ] && [ -n "$PASS_TO_USE" ]; then
 cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << EOF
 ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
 update_config=1
@@ -104,6 +105,12 @@ network={
     key_mgmt=WPA-PSK WPA-EAP
 }
 EOF
+else
+cat > "$tmp"/etc/wpa_supplicant/wpa_supplicant.conf << EOF
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=wheel
+update_config=1
+EOF
+fi
 
 mkdir -p "$tmp"/etc/conf.d
 cat > "$tmp"/etc/conf.d/rc << 'EOF'
