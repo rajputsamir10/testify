@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import Script from 'next/script'
 import '../index.css'
 import 'react-toastify/dist/ReactToastify.css'
@@ -7,12 +8,16 @@ import MobilePopup from '../components/MobilePopup'
 
 export const metadata = {
   title: 'Testify',
+  applicationName: 'Testify',
   description: 'Role-based online examination platform',
+  other: {
+    license: 'AGPL-3.0-or-later',
+  },
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-platform="testify" data-license="AGPL-3.0-or-later" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

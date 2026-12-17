@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -11,7 +12,11 @@ from apps.organizations.views import (
 )
 
 urlpatterns = [
-    path('api/health/', lambda r: JsonResponse({'status': 'healthy'})),
+    path('api/health/', lambda r: JsonResponse({
+        'status': 'healthy',
+        'platform': 'testify',
+        'license': 'AGPL-3.0-or-later',
+    })),
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/god/", include("apps.god.urls")),
