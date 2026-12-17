@@ -353,7 +353,7 @@ Deploy the frontend statically using your preferred modern hosting provider and 
 
 ## 19. License
 
-This project, including the Testify core platform, Testify OS bare-metal ISO, and backend APIs, is open-source software licensed under the **MIT License**. See the [LICENSE](LICENSE) file for complete details.
+This project, including the Testify core platform, Testify OS bare-metal ISO, and backend APIs, is open-source software licensed under the **GNU Affero General Public License v3.0 (AGPLv3)**. See the [LICENSE](LICENSE) file for complete details.
 
 ---
 
