@@ -1,0 +1,13 @@
+Testify Ecosystem
+Copyright (C) 2026 Testify Contributors
+
+This software (including the Testify CBT platform, backend APIs, web interfaces,
+and Testify OS bare-metal kiosk scripts) is licensed under the GNU Affero General
+Public License v3.0 (AGPL-3.0-or-later). See the LICENSE file for the full terms.
+
+Required Attribution & Network Interaction Notice (AGPLv3 Sections 7 & 13):
+1. All copyright, license, and attribution notices in this NOTICE file and in
+   source files must be preserved in any copy or derivative work.
+2. Any modified version made available to users over a computer network must
+   prominently offer all users access to the complete Corresponding Source of
+   the modified version under AGPLv3 at no charge.
