@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sharkgrid. All rights reserved.
 import axios from 'axios'
 import { getDeviceFingerprint } from '../utils/security'
 import { Capacitor } from '@capacitor/core'

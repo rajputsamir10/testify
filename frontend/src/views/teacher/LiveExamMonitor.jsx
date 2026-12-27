@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sharkgrid. All rights reserved.
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'

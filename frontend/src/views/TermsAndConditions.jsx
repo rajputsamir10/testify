@@ -69,7 +69,7 @@ export default function TermsAndConditions() {
             <span>•</span>
             <span><strong>Governing Venue:</strong> [Governing Venue]</span>
             <span>•</span>
-            <span><strong>Operated by:</strong> Testify</span>
+            <span><strong>Operated by:</strong> Sharkgrid</span>
           </div>
         </div>
 
@@ -85,11 +85,11 @@ export default function TermsAndConditions() {
             <p>
               These Terms &amp; Conditions of Service (&quot;Terms&quot;, &quot;Agreement&quot;) form a legally binding contract
               between you (an &quot;Institution&quot;, &quot;Invigilator&quot;, &quot;Candidate&quot;, or other &quot;User&quot;)
-              and <strong>Testify</strong>, the operating entity, having its administrative office at 2nd Floor,
-              City Centre, Near Civil Lines, [City, State, Country] (&quot;Testify&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
+              and <strong>Sharkgrid</strong>, having its administrative office at 2nd Floor,
+              City Centre, Near Civil Lines, [City, State, Country] (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
             </p>
             <p>
-              Testify develops, owns, licenses, and operates the <strong>Testify Ecosystem</strong> (the &quot;Service&quot;), which includes:
+              Sharkgrid develops, owns, licenses, and operates the <strong>Testify Ecosystem</strong> (the &quot;Service&quot;), which includes:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
               <li>The Testify Computer-Based Testing (CBT) cloud platform and institutional administration portals;</li>
@@ -107,7 +107,7 @@ export default function TermsAndConditions() {
                 How Candidates accept these Terms:
               </p>
               <p className="mt-1 text-xs text-indigo-900/80 dark:text-indigo-300">
-                Candidates are not usually parties to the Institution&apos;s master commercial contract with Testify. Each Candidate
+                Candidates are not usually parties to the Institution&apos;s master commercial contract with Sharkgrid. Each Candidate
                 must accept these Terms, along with the camera, microphone, and surroundings monitoring consent set forth in Section 4,
                 through a mandatory click-to-agree prompt before each proctored examination. The Institution must ensure this prompt is
                 presented to every Candidate and must not allow a Candidate to begin an examination without accepting it. Testify
@@ -140,11 +140,11 @@ export default function TermsAndConditions() {
               </div>
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">
-                  B. Testify as Data Processor
+                  B. Sharkgrid as Data Processor
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Testify processes Candidate telemetry, device signatures, answer submissions, and proctoring media only on
-                  behalf of, and under the documented instructions of, the Institution. Testify does not sell Candidate personal data,
+                  Sharkgrid processes Candidate telemetry, device signatures, answer submissions, and proctoring media only on
+                  behalf of, and under the documented instructions of, the Institution. Sharkgrid does not sell Candidate personal data,
                   use it for advertising, or use it to train artificial intelligence models.
                 </p>
               </div>
@@ -177,7 +177,7 @@ export default function TermsAndConditions() {
                 by applicable law, and must maintain an auditable record of such consent.
               </li>
               <li>
-                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Testify does not use Testify to track or profile
+                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Sharkgrid does not use Testify to track or profile
                 children&apos;s behavior, display targeted advertising, or conduct psychological evaluation. Proctoring data is
                 collected strictly to verify academic integrity during active examination windows.
               </li>
@@ -259,7 +259,7 @@ export default function TermsAndConditions() {
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">A. License Grant</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Subject to these Terms and payment of applicable fees, Testify grants the Institution a limited, non-exclusive,
+                  Subject to these Terms and payment of applicable fees, Sharkgrid grants the Institution a limited, non-exclusive,
                   non-transferable, non-sublicensable, revocable license, for the term of the Institution&apos;s subscription or work order, to:
                 </p>
                 <ul className="mt-1 list-disc pl-5 space-y-0.5 text-xs">
@@ -287,7 +287,7 @@ export default function TermsAndConditions() {
                     Apache 2.0, and BSD/MIT) and belong to their respective authors. Nothing in these Terms limits any right you have under
                     those licenses. License texts and, where required by applicable copyleft licenses, the corresponding source code (including
                     any modifications to GPL-licensed components) are available on request by contacting{' '}
-                    <a href="mailto:legal@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@testify.software</a>.
+                    <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>.
                     &quot;Alpine Linux&quot; is a trademark of its owner; Testify is not endorsed by or affiliated with the Alpine Linux project.
                   </p>
                 </div>
@@ -302,7 +302,7 @@ export default function TermsAndConditions() {
                 <ul className="mt-1 list-disc pl-5 space-y-1 text-xs">
                   <li>decompile, disassemble, reverse engineer, or decrypt the Proprietary Components, including the station key generation algorithm, detection models, and kiosk launcher;</li>
                   <li>bypass or disable hardware port locks, USB storage filters, virtual machine detection, or screen-capture blocking, other than good-faith security research under Section 13;</li>
-                  <li>redistribute, sublicense, rent, or lease Testify OS images or Proprietary Components to any third party, including unauthorized commercial testing centers, without Testify&apos;s prior written authorization.</li>
+                  <li>redistribute, sublicense, rent, or lease Testify OS images or Proprietary Components to any third party, including unauthorized commercial testing centers, without Sharkgrid&apos;s prior written authorization.</li>
                 </ul>
               </div>
 
@@ -352,10 +352,10 @@ export default function TermsAndConditions() {
             <p>
               The Institution is responsible for: (a) verifying each Candidate&apos;s identity and eligibility; (b) giving Candidates lawful
               notice and obtaining all consents required under the DPDP Act and other law before their data is processed through the Service;
-              (c) the safety, power, network, and hardware condition of its examination premises and workstations, and following Testify&apos;s
+              (c) the safety, power, network, and hardware condition of its examination premises and workstations, and following Sharkgrid&apos;s
               deployment guidelines for stations and networks; (d) all examination content, schedules, evaluation, results, and disciplinary
               decisions; and (e) handling Candidate complaints and requests about their own data. The Institution warrants that it has authority
-              to enter this Agreement and holds the rights over its premises and content needed to use the Service. Testify may decline an
+              to enter this Agreement and holds the rights over its premises and content needed to use the Service. Sharkgrid may decline an
               instruction that it reasonably believes is unlawful.
             </p>
           </section>
@@ -368,7 +368,7 @@ export default function TermsAndConditions() {
             </h2>
             <div className="space-y-3">
               <p>
-                <strong>Testify Intellectual Property:</strong> Testify owns all right, title, and interest in and to the Proprietary
+                <strong>Testify Intellectual Property:</strong> Sharkgrid owns all right, title, and interest in and to the Proprietary
                 Components and all related intellectual property, subject to Section 5C (Third-Party Open-Source Components). No license
                 under this Agreement transfers title, copyright, patent, trade secret, or other ownership rights to any User.
               </p>
@@ -388,10 +388,10 @@ export default function TermsAndConditions() {
             </h2>
             <p>
               Each party shall keep the other&apos;s non-public information confidential and use it only to perform this Agreement.
-              Testify&apos;s confidential information includes non-public software behavior, station key architecture, security configuration,
+              Sharkgrid&apos;s confidential information includes non-public software behavior, station key architecture, security configuration,
               documentation, and pricing. This does not cover information that is public, independently developed, or required to be disclosed
               by law. Any suggestions or feedback the Institution gives about the Service may be used by Testify without restriction or
-              payment, but this gives Testify no rights to the Institution&apos;s content or Candidate personal data.
+              payment, but this gives Sharkgrid no rights to the Institution&apos;s content or Candidate personal data.
             </p>
           </section>
 
@@ -407,18 +407,18 @@ export default function TermsAndConditions() {
                 passwords in strict confidence. Sharing administrator, teacher, or invigilator credentials is strictly prohibited.
               </li>
               <li>
-                <strong>Suspension Rights:</strong> Testify may suspend or revoke an account, station key, or institutional tenant,
+                <strong>Suspension Rights:</strong> Sharkgrid may suspend or revoke an account, station key, or institutional tenant,
                 with notice where reasonably practicable, if we detect distributed denial-of-service (DDoS) traffic, brute-force API attacks,
                 unauthorized vulnerability scanning, a material breach of these Terms, or serious non-payment (subject to Section 15 for non-payment).
                 Good-faith research conducted in strict compliance with Section 13 is excluded from grounds for suspension.
               </li>
               <li>
-                <strong>Safeguarding Live Exams:</strong> Where technically and reasonably possible, Testify will avoid suspending
+                <strong>Safeguarding Live Exams:</strong> Where technically and reasonably possible, Sharkgrid will avoid suspending
                 institutional access during an examination session already in progress, unless necessary to avert severe system-wide harm
                 or security compromise.
               </li>
               <li>
-                <strong>Third-Party Services:</strong> The Institution authorizes Testify to use the sub-processors and hosting providers
+                <strong>Third-Party Services:</strong> The Institution authorizes Sharkgrid to use the sub-processors and hosting providers
                 listed in the Privacy Policy. Testify remains responsible under this Agreement for their handling of Candidate data.
               </li>
               <li>
@@ -457,7 +457,7 @@ export default function TermsAndConditions() {
                   Testify is not liable for disruptions or test interruptions arising from Candidate internet service provider (ISP) outages,
                   institutional campus power grid failures, public internet routing latency, failures of third-party cloud, hosting, or telecom
                   providers, damaged student webcams or microphones, hardware faults in third-party client workstations, or the Institution&apos;s
-                  failure to follow Testify&apos;s deployment guidelines for stations and networks.
+                  failure to follow Sharkgrid&apos;s deployment guidelines for stations and networks.
                 </p>
               </div>
               <div>
@@ -485,9 +485,9 @@ export default function TermsAndConditions() {
             </h2>
             <div className="space-y-3">
               <p>
-                <strong>Liability Cap:</strong> To the maximum extent permitted by applicable law, Testify&apos;s total aggregate liability
+                <strong>Liability Cap:</strong> To the maximum extent permitted by applicable law, Sharkgrid&apos;s total aggregate liability
                 arising out of or relating to this Agreement, whether sounding in contract, tort (including negligence), statutory duty, or
-                otherwise, shall be limited to the actual fees paid by the Institution to Testify in the twelve (12) months immediately
+                otherwise, shall be limited to the actual fees paid by the Institution to Sharkgrid in the twelve (12) months immediately
                 preceding the event giving rise to liability (or INR 10,000 in the case of unpaid trial or pilot deployments). This cap
                 applies in aggregate across all claims, not per claim.
               </p>
@@ -497,7 +497,7 @@ export default function TermsAndConditions() {
                 costs of re-conducting examinations, or loss of academic accreditation, to the fullest extent permitted by law.
               </p>
               <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
-                <strong>Protection of Personnel:</strong> These liability limits and damage exclusions apply equally to Testify&apos;s
+                <strong>Protection of Personnel:</strong> These liability limits and damage exclusions apply equally to Sharkgrid&apos;s
                 partners, personnel, employees, and contractors, and upon any assignment under Section 15, to its successor entity.
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
@@ -528,9 +528,9 @@ export default function TermsAndConditions() {
               <li>(vii) Misuse of the Service by the Institution or anyone under its control.</li>
             </ul>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              The Institution must give prompt written notice of any claim. Testify will promptly notify the Institution of any indemnifiable claim,
+              The Institution must give prompt written notice of any claim. Sharkgrid will promptly notify the Institution of any indemnifiable claim,
               grant the Institution reasonable control over the defense, and cooperate at the Institution&apos;s expense. The Institution shall not
-              settle any claim that imposes financial or non-financial burdens upon Testify without Testify&apos;s prior written consent.
+              settle any claim that imposes financial or non-financial burdens upon Sharkgrid without Sharkgrid&apos;s prior written consent.
             </p>
           </section>
 
@@ -541,17 +541,17 @@ export default function TermsAndConditions() {
               12. Data Security &amp; Breach Notification
             </h2>
             <p>
-              Testify implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity of
+              Sharkgrid implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity of
               processed data, including role-based access controls and industry-standard encryption in transit and at rest.
             </p>
             <p>
-              If Testify confirms a personal data breach affecting Candidate personal data, Testify shall notify the affected Institution
+              If Testify confirms a personal data breach affecting Candidate personal data, Sharkgrid shall notify the affected Institution
               without undue delay and in any event within seventy-two (72) hours of confirming the breach, and shall support the Institution
-              in meeting its notification duties under the DPDP Act and any applicable CERT-In requirements. Testify will also report incidents
+              in meeting its notification duties under the DPDP Act and any applicable CERT-In requirements. Sharkgrid will also report incidents
               to CERT-In where required by law.
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Testify may keep security and audit logs, and aggregated operational metrics that do not identify any person, for as long as
+              Sharkgrid may keep security and audit logs, and aggregated operational metrics that do not identify any person, for as long as
               needed for security, fraud prevention, dispute handling, and legal compliance.
             </p>
           </section>
@@ -563,15 +563,15 @@ export default function TermsAndConditions() {
               13. Responsible Vulnerability Disclosure &amp; Safe Harbour
             </h2>
             <p>
-              Testify values constructive, ethical security research aimed at hardening Testify OS, our WebRTC signaling protocols, and API gateways:
+              Sharkgrid values constructive, ethical security research aimed at hardening Testify OS, our WebRTC signaling protocols, and API gateways:
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/50">
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">A. Safe Harbour Commitment</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  If you conduct security research in strict compliance with these rules, Testify <strong>will not initiate or support legal
+                  If you conduct security research in strict compliance with these rules, Sharkgrid <strong>will not initiate or support legal
                   action</strong> against you, including criminal or civil complaints under Sections 43 and 66 of the Information Technology Act,
-                  2000. This commitment binds Testify only and does not restrict independent third parties (such as law enforcement or
+                  2000. This commitment binds Sharkgrid only and does not restrict independent third parties (such as law enforcement or
                   institutions).
                 </p>
               </div>
@@ -579,7 +579,7 @@ export default function TermsAndConditions() {
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">B. Mandatory Research Rules</p>
                 <ul className="mt-1 list-disc pl-5 space-y-1 text-xs">
-                  <li><strong>Private Disclosure:</strong> Send reports exclusively to <a href="mailto:security@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@testify.software</a> with complete reproduction steps and proof-of-concept material.</li>
+                  <li><strong>Private Disclosure:</strong> Send reports exclusively to <a href="mailto:security@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@sharkgrid.com</a> with complete reproduction steps and proof-of-concept material.</li>
                   <li><strong>No Exam Disruption:</strong> Never disrupt, interrupt, or degrade live academic examination sessions or testing stations.</li>
                   <li><strong>Candidate Privacy:</strong> Do not access, modify, download, or retain Candidate personal data beyond the minimum necessary to demonstrate the vulnerability.</li>
                   <li><strong>No Denial of Service:</strong> Do not execute volumetric denial-of-service (DoS/DDoS) attacks or automated stress testing against public endpoints.</li>
@@ -592,7 +592,7 @@ export default function TermsAndConditions() {
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">C. Acknowledgment</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Testify will acknowledge receipt of legitimate vulnerability reports within five (5) business days and provide reasonable status updates during remediation.
+                  Sharkgrid will acknowledge receipt of legitimate vulnerability reports within five (5) business days and provide reasonable status updates during remediation.
                 </p>
               </div>
             </div>
@@ -639,7 +639,7 @@ export default function TermsAndConditions() {
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm">
               <li>
                 <strong>Fees:</strong> Fees, taxes, payment terms, refunds, and late charges are as stated in the applicable work order or plan.
-                Testify may suspend the Service for unpaid invoices after fifteen (15) days&apos; written notice.
+                Sharkgrid may suspend the Service for unpaid invoices after fifteen (15) days&apos; written notice.
               </li>
               <li>
                 <strong>Force Majeure:</strong> Neither party is liable for failure or delay in performance caused by circumstances beyond
@@ -657,13 +657,13 @@ export default function TermsAndConditions() {
                 the terms of an executed commercial work order prevail.
               </li>
               <li>
-                <strong>Assignment:</strong> The Institution may not assign or transfer its rights or obligations without Testify&apos;s prior written
-                consent. Testify may assign this Agreement, without the Institution&apos;s consent, to any company, LLP, or other entity incorporated
+                <strong>Assignment:</strong> The Institution may not assign or transfer its rights or obligations without Sharkgrid&apos;s prior written
+                consent. Sharkgrid may assign this Agreement, without the Institution&apos;s consent, to any company, LLP, or other entity incorporated
                 or controlled by its partners to carry on the Service, or in connection with a merger, acquisition, reorganization, or sale of assets,
                 with notice to the Institution.
               </li>
               <li>
-                <strong>No Third-Party Beneficiaries:</strong> Except as stated for Testify&apos;s personnel in Section 10, this Agreement creates
+                <strong>No Third-Party Beneficiaries:</strong> Except as stated for Sharkgrid&apos;s personnel in Section 10, this Agreement creates
                 no rights for anyone who is not a party, and does not limit any statutory right a Candidate has under law.
               </li>
               <li>
@@ -671,13 +671,13 @@ export default function TermsAndConditions() {
                 resolution continue after termination.
               </li>
               <li>
-                <strong>Amendments &amp; Notice:</strong> Testify may update these Terms to reflect legal or technological developments. We will
+                <strong>Amendments &amp; Notice:</strong> Sharkgrid may update these Terms to reflect legal or technological developments. We will
                 give at least fifteen (15) days&apos; advance notice of material revisions via the administrative portal or official website.
                 Continued use of the Service after the effective date constitutes acceptance. If an amendment is materially adverse, the
                 Institution may terminate its subscription before the effective date.
               </li>
               <li>
-                <strong>Notices:</strong> Formal legal notices to Testify must be sent in writing to the contact address and email in Section 16.
+                <strong>Notices:</strong> Formal legal notices to Sharkgrid must be sent in writing to the contact address and email in Section 16.
               </li>
             </ul>
           </section>
@@ -689,8 +689,8 @@ export default function TermsAndConditions() {
               16. Contact &amp; Grievance Redressal
             </h2>
             <p>
-              For privacy and personal data inquiries, contact <a href="mailto:privacy@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@testify.software</a>.
-              In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Testify maintains
+              For privacy and personal data inquiries, contact <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>.
+              In compliance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, Sharkgrid maintains
               a designated Grievance Redressal Officer.
             </p>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900/50">
@@ -720,26 +720,26 @@ export default function TermsAndConditions() {
                 <div className="flex flex-wrap gap-4 text-xs">
                   <div>
                     <span className="text-slate-500">Legal &amp; Contracts: </span>
-                    <a href="mailto:legal@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@testify.software</a>
+                    <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Privacy Inquiries: </span>
-                    <a href="mailto:privacy@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@testify.software</a>
+                    <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Grievances: </span>
-                    <a href="mailto:grievance@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@testify.software</a>
+                    <a href="mailto:grievance@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Security Disclosures: </span>
-                    <a href="mailto:security@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@testify.software</a>
+                    <a href="mailto:security@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@sharkgrid.com</a>
                   </div>
                 </div>
               </div>
 
               <p className="text-xs text-slate-500 dark:text-slate-400 italic">
                 Candidate data requests: Because Candidate data is processed on behalf of the educational institution as Data Fiduciary,
-                requests regarding Candidate access, correction, or erasure must be routed through the Institution. Testify will assist
+                requests regarding Candidate access, correction, or erasure must be routed through the Institution. Sharkgrid will assist
                 the Institution in executing verified requests.
               </p>
             </div>
@@ -751,7 +751,7 @@ export default function TermsAndConditions() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Testify. All rights reserved. Testify is a registered trademark of Testify.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="font-semibold text-indigo-600 dark:text-cyan-400">Terms of Service</Link>
             <Link href="/privacy" className="hover:underline">Privacy Policy</Link>

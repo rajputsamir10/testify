@@ -71,7 +71,7 @@ export default function PrivacyPolicy() {
             <span>•</span>
             <span><strong>Administrative Seat:</strong> [City, State, Country]</span>
             <span>•</span>
-            <span><strong>Operated by:</strong> Testify</span>
+            <span><strong>Operated by:</strong> Sharkgrid</span>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function PrivacyPolicy() {
               1. Governance &amp; Statutory Roles (DPDP Act, 2023)
             </h2>
             <p>
-              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Testify</strong>, the operating entity (&quot;Testify&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), having its administrative office at
+              This Privacy &amp; Proctoring Data Policy (the &quot;Privacy Policy&quot;) explains how <strong>Sharkgrid</strong> (&quot;Sharkgrid&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), having its administrative office at
               <strong> [Administrative Office Address]</strong>, handles digital personal data, telemetry,
               and examination records across the <strong>Testify Ecosystem</strong>.
             </p>
@@ -105,11 +105,11 @@ export default function PrivacyPolicy() {
               </div>
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">
-                  B. Data Processor (Testify)
+                  B. Data Processor (Sharkgrid)
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Testify acts strictly as a Data Processor on behalf of the Data Fiduciary under a formal agreement. Testify processes
-                  data strictly pursuant to the documented instructions of the Institution. Testify does not monetize, sell, or rent
+                  Sharkgrid acts strictly as a Data Processor on behalf of the Data Fiduciary under a formal agreement. Sharkgrid processes
+                  data strictly pursuant to the documented instructions of the Institution. Sharkgrid does not monetize, sell, or rent
                   Candidate personal data, does not use it for commercial advertising, and does not use it to train artificial intelligence models.
                 </p>
               </div>
@@ -183,7 +183,7 @@ export default function PrivacyPolicy() {
                 consents to the activation of the device camera and microphone and to the capture, transmission, and storage of video,
                 audio, photographs, and related telemetry during the examination, including a scan of the Candidate&apos;s immediate
                 testing surroundings where requested by an authorized invigilator, for the sole purpose of verifying academic integrity.
-                Testify records the timestamp, Candidate identifier, client IP address, and Terms version of each consent in its secure server database,
+                Sharkgrid records the timestamp, Candidate identifier, client IP address, and Terms version of each consent in its secure server database,
                 and retains this record for as long as needed to evidence consent.
                 Consent may be withdrawn at any time; however, withdrawing consent prevents the completion of the proctored assessment.
               </p>
@@ -205,7 +205,7 @@ export default function PrivacyPolicy() {
                 consent from the parent or lawful guardian of any Candidate under the age of 18 before permitting them to take proctored examinations.
               </li>
               <li>
-                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Testify does not engage in tracking, behavioral profiling,
+                <strong>No Behavioral Profiling or Targeted Advertising:</strong> Sharkgrid does not engage in tracking, behavioral profiling,
                 targeted advertising, or psychological evaluation of children. Proctoring operations are confined exclusively to verifying
                 academic integrity during scheduled exam windows.
               </li>
@@ -241,7 +241,7 @@ export default function PrivacyPolicy() {
                 phone detected, or multiple people in view).
               </li>
               <li>
-                <strong>No Model Training Commitment:</strong> Testify does <strong>not</strong> use candidate photographs, video frames,
+                <strong>No Model Training Commitment:</strong> Sharkgrid does <strong>not</strong> use candidate photographs, video frames,
                 audio samples, or examination responses to train, tune, or improve artificial intelligence or machine learning models.
               </li>
             </ul>
@@ -348,11 +348,11 @@ export default function PrivacyPolicy() {
               9. Security Safeguards &amp; Data Breach Notification Protocol
             </h2>
             <p>
-              Testify implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity
+              Sharkgrid implements and maintains industry-standard technical and organizational security safeguards appropriate to the sensitivity
               of processed data, including role-based access controls and industry-standard encryption in transit and at rest.
             </p>
             <p>
-              <strong>Breach Notification Protocol:</strong> In the event of a confirmed personal data breach impacting Candidate data, Testify shall:
+              <strong>Breach Notification Protocol:</strong> In the event of a confirmed personal data breach impacting Candidate data, Sharkgrid shall:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
               <li>Notify the affected Data Fiduciary (Institution) without undue delay and in any event within seventy-two (72) hours of confirming the breach;</li>
@@ -385,9 +385,9 @@ export default function PrivacyPolicy() {
                 rights in the event of death or incapacity, in accordance with applicable rules.
               </li>
               <li>
-                <strong>Exercise of Statutory Rights:</strong> Because Testify processes data strictly on behalf of the Institution as
+                <strong>Exercise of Statutory Rights:</strong> Because Sharkgrid processes data strictly on behalf of the Institution as
                 Data Fiduciary, Candidates must submit data requests directly to their <strong>Institutional Examination Authority</strong>.
-                Testify provides technical mechanisms to assist the Institution in executing verified requests within statutory timeframes.
+                Sharkgrid provides technical mechanisms to assist the Institution in executing verified requests within statutory timeframes.
               </li>
             </ul>
           </section>
@@ -401,9 +401,9 @@ export default function PrivacyPolicy() {
             <p>
               Testify uses essential browser session cookies and local storage (<code>localStorage</code>) strictly to manage authenticated
               sessions, maintain examination state across technical interruptions, and verify device continuity. Candidate consent is not
-              relied upon from browser storage alone: upon exam commencement, Testify records the acceptance timestamp, Candidate ID,
+              relied upon from browser storage alone: upon exam commencement, Sharkgrid records the acceptance timestamp, Candidate ID,
               client IP address, and Terms version in our secure server database, and retains this record for as long as needed to evidence consent,
-              as required under Terms Section 1. Testify does not deploy third-party advertising, behavioural tracking, or cross-site profiling cookies.
+              as required under Terms Section 1. Sharkgrid does not deploy third-party advertising, behavioural tracking, or cross-site profiling cookies.
             </p>
           </section>
 
@@ -414,7 +414,7 @@ export default function PrivacyPolicy() {
               12. Changes to this Policy
             </h2>
             <p>
-              Testify may update this Privacy Policy from time to time to reflect technological, operational, or legal developments.
+              Sharkgrid may update this Privacy Policy from time to time to reflect technological, operational, or legal developments.
               We will provide at least fifteen (15) days&apos; advance notice of material revisions via our website or institutional
               administrative dashboards. Continued participation in examinations or use of the Service following the effective date
               constitutes acceptance of the revised Policy.
@@ -451,19 +451,19 @@ export default function PrivacyPolicy() {
                 <div className="flex flex-wrap gap-4 text-xs">
                   <div>
                     <span className="text-slate-500">Legal &amp; Contracts: </span>
-                    <a href="mailto:legal@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@testify.software</a>
+                    <a href="mailto:legal@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">legal@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Privacy Inquiries: </span>
-                    <a href="mailto:privacy@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@testify.software</a>
+                    <a href="mailto:privacy@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">privacy@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Grievances: </span>
-                    <a href="mailto:grievance@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@testify.software</a>
+                    <a href="mailto:grievance@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">grievance@sharkgrid.com</a>
                   </div>
                   <div>
                     <span className="text-slate-500">Security Disclosures: </span>
-                    <a href="mailto:security@testify.software" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@testify.software</a>
+                    <a href="mailto:security@sharkgrid.com" className="font-semibold text-indigo-600 dark:text-cyan-400 underline">security@sharkgrid.com</a>
                   </div>
                 </div>
               </div>
@@ -476,7 +476,7 @@ export default function PrivacyPolicy() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Testify. All rights reserved. Testify is a registered trademark of Testify.</p>
+          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:underline">Terms of Service</Link>
             <Link href="/privacy" className="font-semibold text-indigo-600 dark:text-cyan-400">Privacy Policy</Link>

@@ -666,7 +666,7 @@ export default function Landing() {
               <span>Testify</span>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Enterprise digital examination &amp; proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions. Operated by <strong>Testify</strong>.
+              Enterprise digital examination &amp; proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions. Operated by <strong>Sharkgrid</strong>.
             </p>
           </div>
 
@@ -695,7 +695,7 @@ export default function Landing() {
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
               <Link href="/terms" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Terms &amp; Conditions</Link>
               <Link href="/privacy" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Privacy &amp; Biometrics</Link>
-              <span className="block text-slate-400 dark:text-slate-500">Operated by Testify</span>
+              <span className="block text-slate-400 dark:text-slate-500">Operated by Sharkgrid</span>
             </div>
           </div>
 
@@ -719,20 +719,11 @@ export default function Landing() {
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 dark:border-slate-800 md:flex-row">
-          <p>© 2026 Testify Ecosystem. Licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.txt" target="_blank" rel="noreferrer" className="underline hover:text-indigo-600 dark:hover:text-cyan-400">AGPLv3</a>.</p>
+          <p>© 2026 Testify Ecosystem. Sharkgrid. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms of Service</Link>
             <span>•</span>
             <Link href="/privacy" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Privacy Policy</Link>
-            <span>•</span>
-            <a
-              href={process.env.NEXT_PUBLIC_SOURCE_URL || 'https://www.gnu.org/licenses/agpl-3.0.txt'}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors"
-            >
-              Source Code (AGPLv3)
-            </a>
           </div>
           <div className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-cyan-400">
             <ShieldCheck className="h-4 w-4" />

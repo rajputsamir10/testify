@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Sharkgrid. All rights reserved.
 from django.conf import settings
 from django.utils import timezone
 from django.utils.decorators import method_decorator

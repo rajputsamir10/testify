@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Sharkgrid. All rights reserved.
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -15,7 +15,8 @@ urlpatterns = [
     path('api/health/', lambda r: JsonResponse({
         'status': 'healthy',
         'platform': 'testify',
-        'license': 'AGPL-3.0-or-later',
+        'owner': 'Sharkgrid',
+        'license': 'Proprietary',
     })),
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
