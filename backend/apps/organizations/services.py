@@ -239,7 +239,25 @@ def _validate_ed25519_public_key(public_key_hex: str) -> str:
     return cleaned
 
 
-def enroll_lab_station(user, label: str, public_key: str) -> StationDevice:
+def _sanitize_attestation(raw) -> dict:
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        "tpm_present": bool(raw.get("tpm_present", False)),
+        "secure_boot": bool(raw.get("secure_boot", False)),
+        "squashfs_ro": bool(raw.get("squashfs_ro", False)),
+        "lockdown": str(raw.get("lockdown", ""))[:40],
+        "modloop_verify": bool(raw.get("modloop_verify", False)),
+    }
+
+
+def enroll_lab_station(
+    user,
+    label: str,
+    public_key: str,
+    os_digest: str = "",
+    hardware_attestation: dict = None,
+) -> StationDevice:
     if getattr(user, "role", None) not in ("admin", "god"):
         raise PermissionDenied("Only admin or god can pre-enroll lab stations.")
     if not getattr(user, "organization_id", None):
@@ -252,6 +270,8 @@ def enroll_lab_station(user, label: str, public_key: str) -> StationDevice:
         organization=user.organization,
         label=station_label,
         public_key=cleaned_key,
+        os_digest=str(os_digest or "").strip().lower()[:128],
+        hardware_attestation=_sanitize_attestation(hardware_attestation),
         mode="enrolled",
         status="approved",
         approved_by=user,
@@ -259,7 +279,13 @@ def enroll_lab_station(user, label: str, public_key: str) -> StationDevice:
     )
 
 
-def register_ephemeral_station(station_key: str, public_key: str, label: str = "") -> StationDevice:
+def register_ephemeral_station(
+    station_key: str,
+    public_key: str,
+    label: str = "",
+    os_digest: str = "",
+    hardware_attestation: dict = None,
+) -> StationDevice:
     verification = verify_station_key(station_key)
     if not verification.get("valid"):
         raise ValidationError({"station_key": verification.get("message", "Invalid Station Key.")})
@@ -273,6 +299,8 @@ def register_ephemeral_station(station_key: str, public_key: str, label: str = "
         organization=org,
         label=station_label,
         public_key=cleaned_key,
+        os_digest=str(os_digest or "").strip().lower()[:128],
+        hardware_attestation=_sanitize_attestation(hardware_attestation),
         pairing_code=pairing_code,
         mode="ephemeral",
         status="pending",

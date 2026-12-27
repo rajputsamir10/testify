@@ -26,7 +26,7 @@ import { getErrorMessage } from '../../utils/errors'
 import { setAuthTokens } from '../../utils/authStorage'
 import {
   clearStationSession,
-  generateStationKeyPair,
+  fetchLocalHardwareAttestation,
   loadStationSession,
   saveStationSession,
 } from '../../utils/stationSigner'
@@ -127,15 +127,19 @@ function StudentLogin({ initialKiosk = false }) {
     setVerifyingStationKey(true)
     setStationKeyError('')
     try {
-      const { publicKeyHex, secretKeyHex } = generateStationKeyPair()
+      const att = await fetchLocalHardwareAttestation()
       const { data } = await adminAPI.registerEphemeralStation({
         station_key: cleanKey,
-        public_key: publicKeyHex,
-        label: 'Testify OS Kiosk',
+        public_key: att.publicKeyHex,
+        os_digest: att.osDigest,
+        hardware_attestation: att.hardwareAttestation,
+        label: att.usingRootAgent ? 'Testify OS Hardware Kiosk' : 'Testify Browser Kiosk',
       })
       const session = {
         stationId: data.id,
-        secretKeyHex,
+        secretKeyHex: att.secretKeyHex,
+        usingRootAgent: att.usingRootAgent,
+        osDigest: att.osDigest,
         pairingCode: data.pairing_code,
         status: data.status || 'pending',
         label: data.label,

@@ -62,6 +62,17 @@ class StationDevice(models.Model):
     )
     label = models.CharField(max_length=120, default="Testify OS Station")
     public_key = models.TextField(help_text="Hex-encoded 32-byte Ed25519 public key")
+    os_digest = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        help_text="SHA-256 integrity digest of the booted Testify OS image/cmdline",
+    )
+    hardware_attestation = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Boot attestation telemetry (tpm_present, secure_boot, squashfs_ro, lockdown)",
+    )
     pairing_code = models.CharField(max_length=12, blank=True, default="", db_index=True)
     mode = models.CharField(max_length=20, choices=MODE_CHOICES, default="ephemeral")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")

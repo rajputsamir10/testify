@@ -72,8 +72,10 @@ jobs:
               echo "==> [4/5] Injecting Testify Kiosk profile & lockdown apkovl..."
               cp deploy/testify-os/mkimg.testify.sh /tmp/aports/scripts/
               cp deploy/testify-os/genapkovl-testify.sh /tmp/aports/scripts/
+              cp deploy/testify-os/station-agent.py /tmp/aports/scripts/
               chmod +x /tmp/aports/scripts/genapkovl-testify.sh
               chmod +x /tmp/aports/scripts/mkimg.testify.sh
+              chmod 700 /tmp/aports/scripts/station-agent.py
 
               mkdir -p deploy/testify-os/out
               OUT_DIR="/workspace/deploy/testify-os/out"

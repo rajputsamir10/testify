@@ -53,7 +53,7 @@ const api = axios.create({
 })
 
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
     const fingerprint = getDeviceFingerprint()
     if (fingerprint) {
       config.headers['X-Device-Fingerprint'] = fingerprint
@@ -65,10 +65,24 @@ api.interceptors.request.use(
     }
 
     if (typeof window !== 'undefined') {
-      if (typeof window.__TESTIFY_STATION_SIGN__ !== 'function') {
+      if (typeof window.__TESTIFY_STATION_SIGN_ASYNC__ !== 'function' && typeof window.__TESTIFY_STATION_SIGN__ !== 'function') {
         loadStationSession()
       }
-      if (typeof window.__TESTIFY_STATION_SIGN__ === 'function') {
+      if (typeof window.__TESTIFY_STATION_SIGN_ASYNC__ === 'function') {
+        try {
+          const signed = await window.__TESTIFY_STATION_SIGN_ASYNC__()
+          if (signed?.station_id && signed?.timestamp && signed?.signature) {
+            config.headers['X-Station-Id'] = signed.station_id
+            config.headers['X-Station-Timestamp'] = String(signed.timestamp)
+            config.headers['X-Station-Signature'] = signed.signature
+            if (signed.os_digest) {
+              config.headers['X-OS-Digest'] = signed.os_digest
+            }
+          }
+        } catch {
+          // Ignore signer errors
+        }
+      } else if (typeof window.__TESTIFY_STATION_SIGN__ === 'function') {
         try {
           const signed = window.__TESTIFY_STATION_SIGN__()
           if (signed?.station_id && signed?.timestamp && signed?.signature) {

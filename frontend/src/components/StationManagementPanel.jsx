@@ -203,6 +203,37 @@ export default function StationManagementPanel({ allowEnroll = false }) {
                   ID: <span className="font-mono">{station.id.slice(0, 8)}</span>
                   {station.approved_by_name ? ` • Approved by ${station.approved_by_name}` : ''}
                 </p>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {station.is_verified_build ? (
+                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                      Verified OS Build
+                    </span>
+                  ) : (
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                      Unverified / Browser Mode
+                    </span>
+                  )}
+                  {station.hardware_attestation?.squashfs_ro && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-cyan-300">
+                      RO SquashFS
+                    </span>
+                  )}
+                  {station.hardware_attestation?.secure_boot && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-cyan-300">
+                      Secure Boot
+                    </span>
+                  )}
+                  {station.hardware_attestation?.tpm_present && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-cyan-300">
+                      TPM 2.0
+                    </span>
+                  )}
+                  {station.hardware_attestation?.lockdown && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-cyan-300">
+                      Lockdown: {station.hardware_attestation.lockdown}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-2">

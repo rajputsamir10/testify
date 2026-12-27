@@ -215,6 +215,20 @@ iptables -P OUTPUT DROP
 EOF
 chmod +x "$tmp"/etc/local.d/network.start
 
+# Root-only Station Attestation & Ed25519 Signing Agent
+mkdir -p "$tmp"/usr/local/bin
+if [ -f /tmp/aports/scripts/station-agent.py ]; then
+    cp /tmp/aports/scripts/station-agent.py "$tmp"/usr/local/bin/testify-station-agent
+    chmod 700 "$tmp"/usr/local/bin/testify-station-agent
+fi
+cat > "$tmp"/etc/local.d/station-agent.start << 'EOF'
+#!/bin/sh
+if [ -x /usr/local/bin/testify-station-agent ]; then
+    /usr/local/bin/testify-station-agent >/var/log/testify-agent.log 2>&1 &
+fi
+EOF
+chmod +x "$tmp"/etc/local.d/station-agent.start
+
 # 4.0 Kernel & Memory Hardening Parameters
 mkdir -p "$tmp"/etc/sysctl.d
 cat > "$tmp"/etc/sysctl.d/99-testify-security.conf << 'EOF'

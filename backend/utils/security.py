@@ -67,6 +67,19 @@ def verify_station_ed25519_signature(request) -> tuple[bool, str]:
     if device.expires_at and device.expires_at <= now:
         return False, "INVALID_OS_SIGNATURE"
 
+    os_digest = request.META.get("HTTP_X_OS_DIGEST", "").strip().lower()
+    approved_hashes = [
+        h.strip().lower()
+        for h in getattr(settings, "APPROVED_OS_IMAGE_HASHES", [])
+        if str(h).strip()
+    ]
+    if approved_hashes:
+        effective_digest = os_digest or (device.os_digest or "").lower()
+        if not effective_digest or effective_digest not in approved_hashes:
+            return False, "OS_TAMPERED"
+    elif device.os_digest and os_digest and os_digest != device.os_digest.lower():
+        return False, "OS_TAMPERED"
+
     user = getattr(request, "user", None)
     if user and getattr(user, "is_authenticated", False) and getattr(user, "role", None) != "god":
         if getattr(user, "organization_id", None) and device.organization_id != user.organization_id:
@@ -75,8 +88,8 @@ def verify_station_ed25519_signature(request) -> tuple[bool, str]:
     try:
         pub_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(device.public_key))
         sig_bytes = bytes.fromhex(signature_hex)
-        message = f"{station_id}:{ts}".encode("utf-8")
-        pub_key.verify(sig_bytes, message)
+        msg_str = f"{station_id}:{ts}:{os_digest}" if os_digest else f"{station_id}:{ts}"
+        pub_key.verify(sig_bytes, msg_str.encode("utf-8"))
     except (ValueError, InvalidSignature):
         return False, "INVALID_OS_SIGNATURE"
 

@@ -93,6 +93,8 @@ class RegisterEphemeralStationView(APIView):
             station_key=request.data.get("station_key"),
             public_key=request.data.get("public_key"),
             label=request.data.get("label", "BYOD Live ISO"),
+            os_digest=request.data.get("os_digest", ""),
+            hardware_attestation=request.data.get("hardware_attestation"),
         )
         return Response(StationDeviceSerializer(device).data, status=status.HTTP_201_CREATED)
 
@@ -126,6 +128,8 @@ class EnrollLabStationView(APIView):
             request.user,
             label=request.data.get("label", "Lab Station"),
             public_key=request.data.get("public_key"),
+            os_digest=request.data.get("os_digest", ""),
+            hardware_attestation=request.data.get("hardware_attestation"),
         )
         return Response(StationDeviceSerializer(device).data, status=status.HTTP_201_CREATED)
 

@@ -277,12 +277,14 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-station-id",
     "x-station-timestamp",
     "x-station-signature",
+    "x-os-digest",
 ]
 
 # Client verification gatekeeper (enforce Testify OS / Testify Android App for exams)
 EXAM_REQUIRE_SECURE_CLIENT = env.bool("EXAM_REQUIRE_SECURE_CLIENT", default=False)
 TESTIFY_OS_SHARED_SECRET = env("TESTIFY_OS_SHARED_SECRET", default="")
 TESTIFY_OS_DOWNLOAD_URL = env("TESTIFY_OS_DOWNLOAD_URL", default="")
+APPROVED_OS_IMAGE_HASHES = env.list("APPROVED_OS_IMAGE_HASHES", default=[])
 
 # Keep local web clients working in development even if .env origins are stale.
 if DEBUG:
