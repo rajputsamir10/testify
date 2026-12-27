@@ -666,7 +666,7 @@ export default function Landing() {
               <span>Testify</span>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Enterprise digital examination &amp; proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions. Operated by <strong>Sharkgrid</strong>.
+              Enterprise digital examination &amp; proctoring ecosystem. Delivering uncompromised academic integrity for modern institutions. Operated by <a href="https://sharkgrid.pages.dev/" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-600 hover:underline dark:text-cyan-400">Sharkgrid</a>.
             </p>
           </div>
 
@@ -695,7 +695,7 @@ export default function Landing() {
             <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
               <Link href="/terms" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Terms &amp; Conditions</Link>
               <Link href="/privacy" className="block transition hover:text-indigo-600 dark:hover:text-cyan-400">Privacy &amp; Biometrics</Link>
-              <span className="block text-slate-400 dark:text-slate-500">Operated by Sharkgrid</span>
+              <a href="https://sharkgrid.pages.dev/" target="_blank" rel="noopener noreferrer" className="block text-slate-400 transition hover:text-indigo-600 dark:text-slate-500 dark:hover:text-cyan-400">Operated by Sharkgrid</a>
             </div>
           </div>
 
@@ -719,7 +719,7 @@ export default function Landing() {
         </div>
 
         <div className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-xs text-slate-500 dark:border-slate-800 md:flex-row">
-          <p>© 2026 Testify Ecosystem. Sharkgrid. All rights reserved.</p>
+          <p>© 2026 Testify Ecosystem. <a href="https://sharkgrid.pages.dev/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-indigo-600 hover:underline dark:hover:text-cyan-400">Sharkgrid</a>. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">Terms of Service</Link>
             <span>•</span>

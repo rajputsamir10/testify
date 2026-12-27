@@ -71,7 +71,7 @@ export default function PrivacyPolicy() {
             <span>•</span>
             <span><strong>Administrative Seat:</strong> [City, State, Country]</span>
             <span>•</span>
-            <span><strong>Operated by:</strong> Sharkgrid</span>
+            <span><strong>Operated by:</strong> <a href="https://sharkgrid.pages.dev/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-cyan-400">Sharkgrid</a></span>
           </div>
         </div>
 
@@ -476,7 +476,7 @@ export default function PrivacyPolicy() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#070d18] dark:text-slate-400">
         <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Sharkgrid. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
+          <p>© {new Date().getFullYear()} <a href="https://sharkgrid.pages.dev/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-indigo-600 hover:underline dark:hover:text-cyan-400">Sharkgrid</a>. All rights reserved. Testify is a registered trademark of Sharkgrid.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:underline">Terms of Service</Link>
             <Link href="/privacy" className="font-semibold text-indigo-600 dark:text-cyan-400">Privacy Policy</Link>
