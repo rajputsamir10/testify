@@ -462,7 +462,7 @@ function OrganizationSettings() {
               </span>
             ) : (
               <Link
-                href="/admin/billing"
+                href="/admin"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-3.5 py-2 text-xs font-bold text-white shadow transition-all hover:brightness-105"
               >
                 <Sparkles className="h-3.5 w-3.5" /> Upgrade to Pro
@@ -481,7 +481,7 @@ function OrganizationSettings() {
             </p>
             <div className="mt-4">
               <Link
-                href="/admin/billing"
+                href="/admin"
                 className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
               >
                 View Institutional Plans
