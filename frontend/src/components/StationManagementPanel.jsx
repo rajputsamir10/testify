@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from 'react'
-import { CheckCircle2, Laptop, Plus, RefreshCw, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, Copy, Laptop, Plus, RefreshCw, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { adminAPI } from '../api/adminAPI'
 import { getErrorMessage } from '../utils/errors'
@@ -232,6 +232,20 @@ export default function StationManagementPanel({ allowEnroll = false }) {
                     <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-cyan-300">
                       Lockdown: {station.hardware_attestation.lockdown}
                     </span>
+                  )}
+                  {station.os_digest && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(station.os_digest)
+                        toast.success('OS Digest copied!')
+                      }}
+                      className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                      title={`Copy full os_digest: ${station.os_digest}`}
+                    >
+                      <Copy className="h-2.5 w-2.5" />
+                      Digest: {station.os_digest.slice(0, 12)}…
+                    </button>
                   )}
                 </div>
               </div>
