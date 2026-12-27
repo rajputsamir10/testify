@@ -2,6 +2,19 @@ import nacl from 'tweetnacl'
 
 const STORAGE_KEY = 'testify_station_session'
 const AGENT_URL = 'http://127.0.0.1:47821'
+let serverClockOffsetSeconds = 0
+
+export function updateServerClockOffset(dateHeader) {
+  if (!dateHeader) return
+  const serverMs = Date.parse(dateHeader)
+  if (!Number.isNaN(serverMs)) {
+    serverClockOffsetSeconds = Math.round((serverMs - Date.now()) / 1000)
+  }
+}
+
+function getSyncedUnixTimestamp() {
+  return Math.floor(Date.now() / 1000) + serverClockOffsetSeconds
+}
 
 function bytesToHex(bytes) {
   return Array.from(bytes)
@@ -58,7 +71,7 @@ export async function fetchLocalHardwareAttestation() {
 }
 
 export function signStationRequest(stationId, secretKeyHex) {
-  const timestamp = Math.floor(Date.now() / 1000)
+  const timestamp = getSyncedUnixTimestamp()
   const message = `${stationId}:${timestamp}`
   const msgBytes = new TextEncoder().encode(message)
   const sigBytes = nacl.sign.detached(msgBytes, hexToBytes(secretKeyHex))
@@ -70,7 +83,7 @@ export function signStationRequest(stationId, secretKeyHex) {
 }
 
 export async function signStationRequestAsync(stationId, session) {
-  const timestamp = Math.floor(Date.now() / 1000)
+  const timestamp = getSyncedUnixTimestamp()
   if (session?.usingRootAgent) {
     const res = await fetch(`${AGENT_URL}/sign`, {
       method: 'POST',

@@ -132,10 +132,14 @@ class UpdateAnswerView(APIView):
     def put(self, request, answer_id):
         is_valid, error_code = validate_client_integrity(request)
         if not is_valid:
-            return Response(
-                {"detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.", "code": error_code},
-                status=status.HTTP_403_FORBIDDEN,
+            msg = (
+                "Your Testify OS build did not pass integrity verification (OS_TAMPERED)."
+                if error_code == "OS_TAMPERED"
+                else "Secure Testify OS or Android client is required."
+                if error_code == "SECURE_CLIENT_REQUIRED"
+                else "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged."
             )
+            return Response({"detail": msg, "code": error_code}, status=status.HTTP_403_FORBIDDEN)
         answer = services.update_answer(request.user, answer_id, request.data)
         return Response(StudentAnswerSerializer(answer).data, status=status.HTTP_200_OK)
 
@@ -154,10 +158,14 @@ class SubmitAttemptView(APIView):
     def post(self, request, attempt_id):
         is_valid, error_code = validate_client_integrity(request)
         if not is_valid:
-            return Response(
-                {"detail": "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged.", "code": error_code},
-                status=status.HTTP_403_FORBIDDEN,
+            msg = (
+                "Your Testify OS build did not pass integrity verification (OS_TAMPERED)."
+                if error_code == "OS_TAMPERED"
+                else "Secure Testify OS or Android client is required."
+                if error_code == "SECURE_CLIENT_REQUIRED"
+                else "Cryptographic hardware attestation failed. The Testify OS security signature is invalid or forged."
             )
+            return Response({"detail": msg, "code": error_code}, status=status.HTTP_403_FORBIDDEN)
         attempt = services.submit_attempt(request.user, attempt_id, auto=False)
         return Response(StudentAttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 

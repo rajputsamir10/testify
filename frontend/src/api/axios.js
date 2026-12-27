@@ -3,7 +3,7 @@ import axios from 'axios'
 import { getDeviceFingerprint } from '../utils/security'
 import { Capacitor } from '@capacitor/core'
 import { getAccessToken, getRefreshToken, setAuthTokens, clearAuthTokens } from '../utils/authStorage'
-import { loadStationSession } from '../utils/stationSigner'
+import { loadStationSession, updateServerClockOffset } from '../utils/stationSigner'
 
 function alignLocalApiHost(baseUrl) {
   if (typeof window === 'undefined') {
@@ -118,8 +118,12 @@ api.interceptors.request.use(
 )
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    updateServerClockOffset(response?.headers?.date)
+    return response
+  },
   async (error) => {
+    updateServerClockOffset(error?.response?.headers?.date)
     const originalRequest = error.config
     const status = error?.response?.status
     const requestUrl = String(originalRequest?.url || '')
