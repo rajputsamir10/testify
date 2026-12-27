@@ -574,7 +574,7 @@ function OrganizationSettings() {
           </div>
         )}
 
-        {['pro', 'enterprise'].includes(organization?.plan) && organization?.is_active && (
+        {isPaidPlan && (
           <div className="mt-6">
             <StationManagementPanel allowEnroll />
           </div>
