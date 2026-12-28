@@ -24,6 +24,8 @@ jobs:
   build-iso:
     name: Build Free Alpine Live Testify OS
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -112,11 +114,13 @@ jobs:
           aws s3 cp deploy/testify-os/out/testify-os-x86_64.iso "s3://${R2_BUCKET}/testify-os-x86_64.iso" --endpoint-url "${R2_ENDPOINT}"
           aws s3 cp deploy/testify-os/out/SHA256SUMS.txt "s3://${R2_BUCKET}/SHA256SUMS.txt" --endpoint-url "${R2_ENDPOINT}"
 
-      - name: Upload Testify OS ISO Build Artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish Testify OS ISO to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: testify-os-x86_64
-          path: |
+          tag_name: testify-os-v1.0.${{ github.run_number }}
+          name: Testify OS v1.0.${{ github.run_number }}
+          make_latest: true
+          generate_release_notes: true
+          files: |
             deploy/testify-os/out/testify-os-x86_64.iso
             deploy/testify-os/out/SHA256SUMS.txt
-          retention-days: 14
