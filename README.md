@@ -359,4 +359,4 @@ This project, including the Testify core platform, Testify OS bare-metal ISO, an
 
 ## 20. Author / Credits
 
-Architected, engineered, and maintained by **Sharkgrid**.
+Architected, engineered, and maintained by **[Sharkgrid](https://sharkgrid.pages.dev/)**, owned and led by **Samir** ([@rajputsamir10](https://github.com/rajputsamir10)) and **Opinder** ([@opinder23](https://github.com/opinder23)).
