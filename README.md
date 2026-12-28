@@ -1,174 +1,205 @@
-# Testify - Advanced Online Examination & Proctoring Platform
+# Testify - Advanced Online Examination, AI Proctoring & Testify OS Platform
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-AGPLv3-blue)
-![Next.js](https://img.shields.io/badge/Next.js-App_Router-black)
-![Django](https://img.shields.io/badge/Django-5.0-darkgreen)
-
-## 2. Project Overview
-
-**Testify** is a sophisticated, multi-tenant online examination and proctoring platform designed to ensure academic integrity while providing a seamless testing experience. 
-
-It caters to distinct user roles: **Students** (taking exams), **Teachers** (creating exams and questions), **Admins** (managing organization departments and users), and **Superadmins** (managing the SaaS platform, subscriptions, and global telemetry).
-
-### Key Features
-- **Multi-Tenant Architecture:** Securely isolates data between different organizations, colleges, or companies.
-- **Role-Based Access Control (RBAC):** Distinct portals and capabilities for Students, Teachers, Admins, and Superadmins.
-- **Proctoring (Anti-Cheat):** Uses camera feed and browser event tracking to monitor behavior during exams.
-- **Code Execution Engine:** In-built IDE supporting Python, Java, C, C++, and JavaScript.
-- **AI-Powered Playground:** Integrates Google Gemini to dynamically generate customized MCQ, Subjective, and Coding questions on-demand.
-- **Device Fingerprinting:** Prevents simultaneous logins by binding active sessions to unique device signatures.
-- **SaaS Billing:** Fully integrated with Cashfree PG to handle automated subscription upgrades.
+![Next.js](https://img.shields.io/badge/Next.js-16_App_Router-black)
+![Django](https://img.shields.io/badge/Django-DRF-darkgreen)
+![Testify OS](https://img.shields.io/badge/Testify_OS-Alpine_Linux_3.20-0f172a)
 
 ---
 
-## 3. Tech Stack
+## 1. Project Overview
+
+**Testify** is a multi-tenant online examination, AI proctoring, and bare-metal kiosk testing platform engineered to protect academic and assessment integrity across web browsers, mobile devices, and dedicated exam-center workstations.
+
+It provides dedicated portals for four distinct roles:
+- **Students:** Take proctored exams (MCQ, Subjective, and Coding), practice in the AI Playground, and review results.
+- **Teachers:** Create exams and question banks, monitor candidates in real time via Live Exam Monitor (WebRTC + live snapshots), issue warnings or revoke/pardon strikes, and evaluate submissions.
+- **Admins:** Manage organization departments, courses, users, Testify OS station approvals/digests, and subscription plans.
+- **God / Superadmins:** Manage global organizations, users, platform telemetry, and SaaS billing.
+
+### Key Features
+- **Multi-Tenant Architecture:** Isolates data across organizations, departments, and courses with plan-based limits.
+- **Role-Based Access Control (RBAC):** Isolated routes and APIs for Students, Teachers, Admins, and Superadmins.
+- **On-Device AI Proctoring & Anti-Cheat:**
+  - Face presence and multi-face detection (`face-api.js` `TinyFaceDetector`).
+  - Mobile phone / secondary device detection (`@tensorflow/tfjs` + `@tensorflow-models/coco-ssd`) with automatic WebGL-to-CPU backend fallback and offscreen `<canvas>` frame extraction.
+  - Web Audio API speech/noise threshold monitoring.
+  - Tab-switch / window-blur detection, copy/cut/paste/context-menu/devtools shortcut blocking, dynamic candidate watermark, network-disconnect grace timer, and automated snapshot evidence capture.
+- **Live Exam Monitor (Teacher & Admin):** Real-time candidate grid with live WebRTC video streaming, periodic frame heartbeats, invigilator warnings, strike revocation/pardon, and forced submission.
+- **Testify OS (Bare-Metal Kiosk ISO):** Custom Alpine Linux 3.20 live ISO (`deploy/testify-os/`) running hardened Chromium in kiosk mode (`--kiosk` with SwiftShader WebGL), kernel/USB/display lockdown, `station-agent.py` root attestation daemon, Ed25519 cryptographic station signing (`tweetnacl` with server `Date` clock-skew sync), and `os_digest` verification.
+- **Code Execution Engine:** Integrated coding editor supporting Python, Java, C, C++, and JavaScript via OnlineCompiler API.
+- **AI-Powered Playground:** Generates custom MCQ, Subjective, and Coding practice questions on demand using Google Gemini / GitHub Models.
+- **Device Fingerprinting & 2FA:** Single-active-session enforcement bound to device signatures, plus TOTP two-factor authentication (`pyotp` + QR codes).
+- **SaaS Billing:** Cashfree Payment Gateway integration for subscription upgrades and webhook verification.
+
+---
+
+## 2. Tech Stack
 
 | Category | Technology / Library |
 | :--- | :--- |
-| **Frontend Framework** | Next.js (App Router), React 19 |
-| **Styling** | Tailwind CSS, Lucide React (Icons) |
-| **State Management** | React Context API, React Hooks |
-| **Form Handling** | React Hook Form, Zod (Validation) |
-| **Networking/HTTP** | Axios |
-| **Backend Framework** | Django 5.x, Django Rest Framework (DRF) |
-| **Database** | PostgreSQL |
-| **Authentication** | JWT (rest_framework_simplejwt) |
-| **AI / ML** | MediaPipe (Face Detection), Google Gemini API |
-| **Third-Party APIs** | Cashfree (Payments), OnlineCompiler (Code execution) |
+| **Frontend Framework** | Next.js 16 (App Router, Turbopack), React 19 |
+| **Mobile Wrapper** | Capacitor 8 (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, Privacy Screen) |
+| **Styling & UI** | Tailwind CSS, Lucide React, React Toastify, Recharts |
+| **Form & Validation** | React Hook Form, Zod |
+| **Networking & Crypto** | Axios, TweetNaCl (Ed25519 station signing), JWT Decode |
+| **Client-Side AI / ML** | `face-api.js` (TinyFaceDetector), `@tensorflow/tfjs`, `@tensorflow-models/coco-ssd`, WebRTC |
+| **Backend Framework** | Django, Django REST Framework (DRF) |
+| **Database** | PostgreSQL (`psycopg2-binary`) |
+| **Authentication & Security** | JWT (`djangorestframework-simplejwt`), `pyotp`, `cryptography`, `django-ratelimit`, `django-csp` |
+| **Storage, Email & Reports** | Cloudinary, Resend SMTP, ReportLab (PDF), OpenPyXL (Excel) |
+| **AI & External APIs** | Google Gemini API, GitHub Models, OnlineCompiler API, Cashfree PG |
+| **Bare-Metal Kiosk OS** | Alpine Linux 3.20 (`mkimage.sh`, SquashFS, GRUB/Syslinux, Chromium, Python `station-agent`) |
 
 ---
 
-## 4. System Architecture
+## 3. System Architecture
 
 ### High-Level Architecture Overview
-The system follows a decoupled client-server architecture. The Next.js frontend communicates with the Django backend over secure REST APIs. The backend implements a "Fat Service, Thin View" pattern, moving all core business logic out of HTTP controllers and into reusable service functions.
+Testify uses a decoupled client-server architecture. The Next.js frontend communicates with the Django REST backend over HTTPS. The backend follows a **Fat Service, Thin View** pattern where views/viewsets validate requests and delegate business logic to domain `services.py` modules.
 
 ```mermaid
 graph TD
-    Client[Next.js Client App] -->|HTTPS REST| Nginx[Nginx Reverse Proxy]
-    Nginx --> Django[Django WSGI/ASGI]
-    
+    Client["Next.js Web / Capacitor / Testify OS Kiosk"] -->|HTTPS REST + Station Headers| Proxy["Reverse Proxy / App Service"]
+    Proxy --> Django["Django + DRF (Gunicorn / WhiteNoise)"]
+
     subgraph Backend Ecosystem
-        Router[urls.py] --> Views[DRF ViewSets]
-        Views --> Serializers[DRF Serializers]
-        Views --> Services[Business Logic Services]
-        Services --> Models[Django ORM]
+        Router["urls.py"] --> Views["DRF APIViews / ViewSets"]
+        Views --> Serializers["DRF Serializers"]
+        Views --> Services["Domain Services"]
+        Services --> Models["Django ORM"]
     end
-    
-    Models --> DB[(PostgreSQL Database)]
-    Services --> Cashfree[Cashfree Gateway]
-    Services --> Gemini[Gemini API]
-    Services --> Compiler[OnlineCompiler API]
+
+    Models --> DB[("PostgreSQL Database")]
+    Services --> Cashfree["Cashfree PG"]
+    Services --> Gemini["Gemini / GitHub Models"]
+    Services --> Compiler["OnlineCompiler API"]
+    Services --> Cloudinary["Cloudinary Media"]
+    Services --> Resend["Resend SMTP"]
 ```
 
-### Request-Response Lifecycle
+### Exam Attempt & Violation Lifecycle
 ```mermaid
 sequenceDiagram
-    participant Client
-    participant DRF View
-    participant Serializer
-    participant Service
+    participant Student
+    participant Proctoring as AI Proctoring Hook
+    participant Backend as Django Service
     participant Database
 
-    Client->>DRF View: POST /api/student/attempts/{id}/submit/
-    DRF View->>Serializer: Validate payload
-    Serializer-->>DRF View: Data valid
-    DRF View->>Service: submit_attempt(user, attempt_id)
-    Service->>Database: Calculate marks & update Attempt
-    Database-->>Service: Return Result
-    Service-->>DRF View: Return success status
-    DRF View-->>Client: 200 OK JSON Response
+    Student->>Backend: POST /api/student/exams/{id}/start/
+    Backend->>Database: Verify window & create Attempt
+    loop Every 1.5s / 2.5s
+        Proctoring->>Proctoring: Draw frame to canvas -> TinyFaceDetector & COCO-SSD
+        Proctoring->>Backend: Heartbeat frame + WebRTC signaling
+        alt Violation detected (No face / Multi-face / Cell phone)
+            Proctoring->>Backend: POST violation + JPEG evidence snapshot
+            Backend->>Database: Increment violation_count (auto-submit at threshold)
+        end
+    end
+    Student->>Backend: POST /api/student/attempts/{id}/submit/
+    Backend->>Database: Score answers & generate Result
 ```
 
-### Authentication Flow
+### Authentication & Testify OS Station Attestation
 ```mermaid
 sequenceDiagram
-    participant User
-    participant Frontend
-    participant Backend
+    participant Station as Testify OS (station-agent.py + Browser)
+    participant Backend as Django Backend
     participant Database
 
-    User->>Frontend: Enters Credentials
-    Frontend->>Backend: POST /api/auth/login/
-    Backend->>Database: Verify credentials
-    Database-->>Backend: Valid User
-    Backend->>Backend: Generate JWTs
-    Backend-->>Frontend: Return Auth Tokens
-    Frontend->>User: Redirect to Dashboard
+    Station->>Backend: GET /api/health/ (sync server Date clock skew)
+    Station->>Station: Sign request with Ed25519 key + os_digest
+    Station->>Backend: POST /api/auth/login/ (credentials + station attestation headers)
+    Backend->>Database: Verify user, device fingerprint, station approval & os_digest
+    Backend-->>Station: Return JWT access & refresh cookies/tokens
 ```
 
 ---
 
-## 5. Folder Structure
+## 4. Folder Structure
 
 ```text
 testify/
-├── backend/                        # Django Application
-│   ├── apps/                       # Domain-driven backend modules
-│   │   ├── accounts/               # Auth, CustomUser, 2FA
-│   │   ├── attempts/               # Exam sessions, Code Execution
-│   │   ├── departments/            # Org academic hierarchy
-│   │   ├── exams/                  # Exam and scheduling logic
-│   │   ├── god/                    # Superadmin dashboard, Payments
-│   │   ├── notifications/          # Notification models
-│   │   ├── organizations/          # Multi-tenant limits and billing plans
-│   │   ├── questions/              # Question bank
-│   │   └── results/                # Evaluation reports
-│   ├── testify_backend/            # Global Settings, URLs, WSGI
-│   ├── utils/                      # Shared helpers
-│   ├── manage.py                   # Django CLI
-│   └── requirements.txt            # Python Dependencies
+├── .github/workflows/
+│   ├── build-testify-os.yml        # Automated Alpine Testify OS ISO build & GitHub Release publish
+│   └── main_testifyapp.yml         # Backend deployment workflow (Azure Web App)
 │
-└── frontend/                       # Next.js Application
-    ├── src/
-    │   ├── app/                    # Next.js App Router Pages
-    │   │   ├── admin/              # Admin dashboard pages
-    │   │   ├── student/            # Student portal & exam interface
-    │   │   ├── teacher/            # Exam creation interface
-    │   │   └── god/                # Superadmin SaaS dashboard
-    │   ├── components/             # Reusable UI components
-    │   ├── context/                # AuthContext, ThemeContext
-    │   ├── hooks/                  # Custom React Hooks
-    │   ├── utils/                  # API clients, formatters
-    │   └── index.css               # Tailwind global styles
-    ├── package.json                # NPM Scripts & Dependencies
-    ├── tailwind.config.js          # Tailwind Configuration
-    └── next.config.js              # Next.js Settings
+├── backend/                        # Django + DRF Backend
+│   ├── apps/
+│   │   ├── accounts/               # CustomUser, JWT auth, OTP/2FA, device binding
+│   │   ├── attempts/               # Exam attempts, answers, violations, heartbeat, WebRTC, code run
+│   │   ├── departments/            # Departments & courses
+│   │   ├── exams/                  # Exam creation, scheduling, monitor feeds
+│   │   ├── god/                    # Superadmin telemetry, orgs, users, Cashfree webhooks
+│   │   ├── notifications/          # In-app notifications & unread counts
+│   │   ├── organizations/          # Multi-tenant orgs, plans, stations & OS digest management
+│   │   ├── questions/              # Question bank (MCQ, Subjective, Coding) & test cases
+│   │   └── results/                # Scoring, evaluation & result reports
+│   ├── testify_backend/            # Settings, root URLs, health endpoint, WSGI/ASGI
+│   ├── utils/                      # Middleware (AGPL attribution header), security & helpers
+│   ├── manage.py
+│   └── requirements.txt
+│
+├── frontend/                       # Next.js 16 App Router Frontend
+│   ├── public/models/              # Local TinyFaceDetector & COCO-SSD model weights
+│   └── src/
+│       ├── api/                    # Axios client (with clock-skew sync) & domain API modules
+│       ├── app/                    # App Router pages (admin, teacher, student, god, legal, auth)
+│       ├── components/             # Shared UI components, watermarks, route loaders
+│       ├── context/                # AuthContext, ThemeContext
+│       ├── hooks/                  # useWebcamProctoring, useAntiCheat, useNetworkGuard, useExamTimer
+│       ├── utils/                  # stationSigner (Ed25519), formatters, kiosk helpers
+│       ├── views/                  # Page view implementations (incl. TCSKioskInterface, ExamInterface)
+│       └── index.css               # Tailwind & kiosk-mode styles
+│
+├── deploy/
+│   └── testify-os/                 # Bare-Metal Alpine Linux Kiosk ISO Builder
+│       ├── mkimg.testify.sh        # Alpine mkimage profile
+│       ├── genapkovl-testify.sh    # Overlay generator (kiosk, hardening, Chromium flags)
+│       ├── kiosk-session.sh        # Kiosk session launcher
+│       ├── station-agent.py        # Root attestation daemon (Ed25519 + os_digest)
+│       ├── testify-launcher.c      # Native kiosk launcher binary
+│       ├── build-iso.sh            # Local ISO build script
+│       └── README.md               # Testify OS build & flashing guide
+│
+├── LICENSE                         # GNU Affero General Public License v3.0 (AGPLv3)
+├── NOTICE                          # Required AGPLv3 attribution & network notice
+└── README.md
 ```
 
 ---
 
-## 6. Backend Architecture
+## 5. Backend Architecture
 
-- **Routing Layer**: Configured in `testify_backend/urls.py` and modularized inside each app's `urls.py`. Routes are split logically by user domain (`/api/student/`, `/api/teacher/`, `/api/admin/`, `/api/god/`).
-- **Views**: Utilize standard DRF APIViews and ViewSets to handle HTTP parameter extraction and response formatting.
-- **Service Layer**: Handles all business logic (e.g., executing code payloads, calculating scores).
-- **Authentication**: JWT-based session management.
-- **Exception Handling**: Standardized exception handling converts validation and permission errors to JSON payloads.
-
----
-
-## 7. Frontend Architecture
-
-- **Next.js App Router**: Utilizes the `/app` directory for server and client components, with strict layout separation.
-- **State Management**: React Context (`AuthContext`) combined with custom hooks for local component state.
-- **API Communication**: Centralized Axios instance configured with error interceptors.
-- **Styling**: Utility-first styling with Tailwind CSS.
+- **Routing Layer:** Configured in [backend/testify_backend/urls.py](backend/testify_backend/urls.py) and split by domain (`/api/auth/`, `/api/student/`, `/api/teacher/`, `/api/admin/`, `/api/god/`, `/api/notifications/`, `/api/health/`).
+- **Views & Serializers:** Thin DRF `APIView` / `ViewSet` classes validate input with DRF serializers and return structured JSON responses.
+- **Service Layer:** Core business rules (scoring, violation auto-submit, WebRTC signaling, station verification, Cashfree billing, AI question generation) live in `services.py`.
+- **Middleware:** Custom license attribution (`X-Testify-License: AGPL-3.0-or-later`), CORS, CSP (`django-csp`), and rate limiting (`django-ratelimit`).
 
 ---
 
-## 8. Database Design
+## 6. Frontend Architecture
 
-- **Database**: PostgreSQL handles all relational data with strong ACID guarantees.
+- **Next.js App Router:** Route groups under `frontend/src/app/` for `/student`, `/teacher`, `/admin`, `/god`, `/verify-otp`, `/terms`, `/privacy`, and `/health`.
+- **Proctoring Pipeline (`frontend/src/hooks/`):**
+  - `useWebcamProctoring`: Captures webcam stream, renders frames onto a 2D `<canvas>`, runs `TinyFaceDetector` and `coco-ssd` (`lite_mobilenet_v2`) with automatic WebGL → CPU fallback, monitors microphone volume, streams heartbeats + WebRTC to invigilators, and posts violation evidence snapshots.
+  - `useAntiCheat`: Enforces fullscreen/kiosk behavior, tab-switch and blur detection, clipboard/context-menu blocking, and restricted shortcut prevention.
+  - `useNetworkGuard`: Locks questions during offline drops and enforces reconnect grace periods.
+- **Kiosk & Hardware Attestation:** `stationSigner.js` synchronizes with the server `Date` header and attaches Ed25519 station signatures when running inside Testify OS.
 
-### ER Diagram
+---
+
+## 7. Database Design
+
+- **Engine:** PostgreSQL with UUID primary keys and ACID transactions.
 
 ```mermaid
 erDiagram
     ORGANIZATION ||--o{ CUSTOM_USER : contains
     ORGANIZATION ||--o{ DEPARTMENT : contains
+    ORGANIZATION ||--o{ EXAM_STATION : registers
     DEPARTMENT ||--o{ COURSE : offers
     CUSTOM_USER ||--o{ EXAM : "created by"
     EXAM ||--o{ QUESTION : contains
@@ -204,159 +235,146 @@ erDiagram
 
 ---
 
-## 9. API Documentation
+## 8. Key API Endpoints
 
-| Method | Endpoint | Auth Required | Request Body | Response | Status Codes | Purpose |
-| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **POST** | `/api/auth/login/` | No | `{email, password, role}` | `{user, tokens}` | 200, 401 | Authenticate user |
-| **POST** | `/api/auth/logout/` | Yes | `{}` | `{message}` | 200 | End session |
-| **GET** | `/api/student/exams/` | Student | N/A | `[ExamList]` | 200, 403 | List available exams |
-| **POST** | `/api/student/attempts/<id>/submit/` | Student | `{}` | `{status}` | 200, 400 | Submit exam attempt |
-| **POST** | `/api/teacher/exams/` | Teacher | `{title, start_time...}`| `{Exam}` | 201, 400 | Create a new exam |
-| **POST** | `/api/teacher/questions/` | Teacher | `{question_text, marks..}`| `{Question}` | 201, 400 | Add question to exam |
-| **POST** | `/api/god/webhooks/cashfree/`| API Key | `{order_id, status...}`| `{status}` | 200 | Process payments |
-
----
-
-## 10. Authentication & Security
-
-- **Mechanism**: JSON Web Tokens (JWT).
-- **Access Control**: Role-Based Access Control (RBAC) ensures users can only access their respective portals (Student, Teacher, Admin, Superadmin).
-- **Session Rules**: The system utilizes device fingerprinting to prevent users from being logged in simultaneously on multiple devices.
+| Method | Endpoint | Auth / Role | Purpose |
+| :--- | :--- | :---: | :--- |
+| **GET** | `/api/health/` | Public | Health check, platform, owner, and license metadata |
+| **POST** | `/api/auth/login/` | Public | Authenticate user and issue JWT + device session |
+| **POST** | `/api/auth/logout/` | Authenticated | End active session |
+| **GET** | `/api/student/exams/` | Student | List available exams for candidate |
+| **POST** | `/api/student/exams/<id>/start/` | Student | Start or resume an exam attempt |
+| **POST** | `/api/student/attempts/<id>/submit/` | Student | Submit exam attempt and compute results |
+| **POST** | `/api/teacher/exams/` | Teacher | Create/schedule a new exam |
+| **POST** | `/api/teacher/questions/` | Teacher | Add MCQ, Subjective, or Coding questions |
+| **GET** | `/api/admin/organization/` | Admin | View/update organization settings and stations |
+| **POST** | `/api/god/webhooks/cashfree/` | Webhook Secret | Process Cashfree subscription payment webhooks |
 
 ---
 
-## 11. Installation & Setup Guide
+## 9. Authentication, Security & Testify OS
+
+- **JWT & 2FA:** Short-lived JWT access/refresh tokens (`rest_framework_simplejwt`) with optional TOTP 2FA.
+- **Single-Device Session Lock:** Binds active sessions to client device fingerprints to prevent concurrent logins.
+- **Testify OS Station Trust:** Stations running the Testify OS ISO sign requests via `station-agent.py` using Ed25519 keys and report their `os_digest`, which organization admins can inspect, copy, and approve in the Admin portal.
+
+---
+
+## 10. Installation & Setup Guide
 
 ### Prerequisites
-- Node.js (v18+)
-- Python (v3.10+)
-- PostgreSQL (v14+)
+- Node.js (`v20+` recommended)
+- Python (`3.11+`)
+- PostgreSQL (`14+`)
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-org/testify.git
+git clone https://github.com/rajputsamir10/testify.git
 cd testify
 ```
 
 ### 2. Backend Setup
 ```bash
 cd backend
-
-# Create and activate virtual environment
 python -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\Activate.ps1
 
-# Install dependencies
 pip install -r requirements.txt
-
-# Setup Database Configs
-cp .env.example .env
-
-# Apply Migrations
+cp .env.example .env      # Configure your environment variables
 python manage.py migrate
-
-# Create initial Superuser
 python manage.py createsuperuser
-
-# Run server
 python manage.py runserver
 ```
 
 ### 3. Frontend Setup
 ```bash
 cd ../frontend
-
-# Install node modules
 npm install
-
-# Setup Environment variables
 cp .env.example .env.local
-
-# Run Development Server
 npm run dev
 ```
 
 ---
 
-## 12. Environment Variables
+## 11. Environment Variables
 
 ### Backend (`backend/.env`)
 | Variable | Purpose | Example Value | Required |
 | :--- | :--- | :--- | :---: |
-| `DEBUG` | Enables Django debug mode | `True` | Yes |
-| `SECRET_KEY` | Django crypto key | `your_super_secret_key_here` | Yes |
-| `DATABASE_URL` | Postgres connection string | `postgres://dbuser:dbpass@localhost:5432/dbname` | Yes |
-| `ONLINECOMPILER_API_KEY` | API Key for code execution | `api_key_xxx` | Yes |
-| `GEMINI_API_KEY` | Google Gemini key for AI playground | `api_key_xxx` | No |
-| `CASHFREE_APP_ID` | Cashfree Payments Client ID | `client_id_xxx` | No |
+| `DJANGO_ENV` | Runtime environment (`development` / `production`) | `development` | Yes |
+| `SECRET_KEY` | Django cryptographic secret key | `your_super_secret_key_here` | Yes |
+| `DATABASE_URL` | PostgreSQL connection string (or `DB_NAME`/`DB_USER`/`DB_PASSWORD`/`DB_HOST`/`DB_PORT`) | `postgres://user:pass@localhost:5432/testify` | Yes |
+| `ONLINECOMPILER_API_KEY` | API key for sandboxed code execution | `api_key_xxx` | Yes |
+| `GEMINI_API_KEY` | Google Gemini API key for AI Playground | `api_key_xxx` | No |
+| `GITHUB_TOKEN` | GitHub Models fallback token for AI Playground | `ghp_xxx` | No |
+| `RESEND_API_KEY` | Resend SMTP password for transactional/OTP emails | `re_xxx` | No |
+| `CLOUDINARY_CLOUD_NAME` / `API_KEY` / `API_SECRET` | Cloudinary media storage credentials | `cloud_xxx` | No |
+| `CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY` / `CASHFREE_WEBHOOK_SECRET` | Cashfree subscription billing credentials | `cf_xxx` | No |
+| `TESTIFY_OS_DOWNLOAD_URL` | Override URL for Testify OS ISO downloads | `https://github.com/.../releases/latest/download/testify-os-x86_64.iso` | No |
+| `GOD_ACCESS_KEY` | Superadmin access key | `god_key_xxx` | No |
+| `FRONTEND_URL` | Allowed frontend origin | `http://localhost:3000` | Yes |
 
 ### Frontend (`frontend/.env.local`)
 | Variable | Purpose | Example Value | Required |
 | :--- | :--- | :--- | :---: |
-| `NEXT_PUBLIC_API_URL` | Base URL for backend APIs | `http://localhost:8000/api` | Yes |
+| `NEXT_PUBLIC_API_URL` | Base URL for backend REST APIs | `http://localhost:8000/api` | Yes |
 
 ---
 
-## 13. Application Workflow
+## 12. Testify OS ISO Build & Releases
 
-### Complete End-to-End User Journey (Taking an Exam)
-1. **User Action**: Student navigates to `/student/exams` and clicks "Start Exam".
-2. **Frontend Processing**: Initializes testing interface.
-3. **API Request Sent**: POST request sent to `/api/student/exams/{id}/start/`.
-4. **Backend Processing**: Service verifies time window and ensures no existing submitted attempts.
-5. **Database Interaction**: Creates an `Attempt` record.
-6. **Student Answers**: Modifies inputs and hits "Save". Frontend updates `Answer` row.
-7. **Submission**: Timer runs out or student clicks Submit. Backend recalculates scores, flags pass/fail, and generates a `Result` row.
-8. **UI Update**: Frontend redirects to the Result Summary screen.
+The workflow [.github/workflows/build-testify-os.yml](.github/workflows/build-testify-os.yml) builds the hybrid UEFI+BIOS Alpine Linux 3.20 live ISO (`testify-os-x86_64.iso`) and `SHA256SUMS.txt`, and publishes them directly to **GitHub Releases** (`make_latest: true`).
+
+- Triggered automatically on changes to `deploy/testify-os/**` or `.github/workflows/build-testify-os.yml`, or manually via **workflow_dispatch** (`target_url`, optional `wifi_ssid` / `wifi_password`).
+- For local Docker/Alpine build instructions and USB flashing steps, see [deploy/testify-os/README.md](deploy/testify-os/README.md).
 
 ---
 
-## 14. Error Handling
+## 13. Application Workflow (Taking an Exam)
 
-- **Backend**: Custom exceptions map to appropriate HTTP status codes (e.g., 400 for validation errors, 403 for permission denied).
-- **Frontend**: API interceptors handle error responses globally, displaying toast notifications for bad requests or redirecting on unauthorized access.
-
----
-
-## 15. Scalability & Future Improvements
-
-- Implementation of caching mechanisms for heavy read operations.
-- Processing background tasks asynchronously for improved response times.
-- Horizontal scaling capabilities for periods of high exam traffic.
+1. Student signs in (via browser or Testify OS kiosk) and opens `/student/exams`.
+2. Student reviews the disclaimer and instructions, grants camera/microphone permissions, and starts the exam (`POST /api/student/exams/{id}/start/`).
+3. `ExamInterface` (or `TCSKioskInterface` in kiosk mode) activates `useWebcamProctoring`, `useAntiCheat`, `useNetworkGuard`, and `useExamTimer`.
+4. Candidate answers are auto-saved; AI proctoring checks face presence, multiple faces, mobile phones, and audio levels while streaming live heartbeats/WebRTC to the Teacher/Admin Live Exam Monitor.
+5. On manual submit, timer expiry, or violation threshold, the backend evaluates the attempt and generates the `Result`.
 
 ---
 
-## 16. Deployment
+## 14. Error Handling & Troubleshooting
 
-Deploy the frontend statically using your preferred modern hosting provider and the backend application on any standard Python-compatible cloud environment or containerized service, backed by a managed PostgreSQL database.
-
----
-
-## 17. Troubleshooting
+- **Backend:** Standardized JSON error responses with HTTP status codes (`400`, `401`, `403`, `429`) and rate-limit protection.
+- **Frontend:** Axios interceptors handle token refresh, clock-skew correction (`X-Testify-Time` / server `Date`), and user-facing toast notifications.
 
 | Problem | Cause | Fix |
 | :--- | :--- | :--- |
-| **CORS Error on Login** | Origin not whitelisted | Add frontend URL to `CORS_ALLOWED_ORIGINS` in backend configuration. |
-| **Database Connection Refused** | Invalid connection string | Verify `DATABASE_URL` and ensure Postgres is running. |
-| **Code Execution Fails** | Invalid OnlineCompiler Key | Check `ONLINECOMPILER_API_KEY` in environment. |
+| **CORS Error on Login** | Frontend origin not whitelisted | Add your frontend URL to `FRONTEND_URL` / `CORS_ALLOWED_ORIGINS` in backend config. |
+| **Database Connection Refused** | Invalid `DATABASE_URL` or SSL mode | Verify `DATABASE_URL` and `DB_SSLMODE` (`disable` for local Postgres, `require` for cloud). |
+| **Code Execution Fails** | Missing/invalid OnlineCompiler key | Set a valid `ONLINECOMPILER_API_KEY` in `backend/.env`. |
+| **AI Proctoring on Low-GPU / Kiosk OS** | WebGL unavailable on device/VM | `useWebcamProctoring` automatically falls back to TFJS/face-api CPU backend; Testify OS also enables SwiftShader WebGL. |
 
 ---
 
-## 18. Contributing Guidelines
+## 15. Deployment
 
-1. **Fork the Repository** and clone it locally.
-2. **Branch Naming**: Use `feature/your-feature` or `bugfix/issue-description`.
-3. **Pull Requests**: Submit PRs against the `main` branch ensuring code passes linting.
+- **Frontend:** Deploy the Next.js application (`npm run build` / `npm run start`) on Vercel, Azure Static Web Apps, Cloudflare, or any Node.js host.
+- **Backend:** Deploy Django with Gunicorn + WhiteNoise (`python manage.py migrate`) on Azure Web App (see [.github/workflows/main_testifyapp.yml](.github/workflows/main_testifyapp.yml)), Docker, or any Python host backed by PostgreSQL.
 
 ---
 
-## 19. License
+## 16. Contributing Guidelines
+
+1. Fork the repository and create a feature/fix branch (`feature/your-feature` or `bugfix/issue-description`).
+2. Ensure backend checks (`python manage.py check`) and frontend build/lint (`npm run build`, `npm run lint`) pass cleanly.
+3. Submit a Pull Request against `main`.
+
+---
+
+## 17. License
 
 This project, including the Testify core platform, Testify OS bare-metal ISO, and backend APIs, is free software licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. See the [LICENSE](LICENSE) and [NOTICE](NOTICE) files for complete details.
 
 ---
 
-## 20. Author / Credits
+## 18. Author / Credits
 
 Architected, engineered, and maintained by **[Sharkgrid](https://sharkgrid.pages.dev/)**, owned and led by **Samir Singh** and **Opinder Singh**.
