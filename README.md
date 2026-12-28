@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/badge/license-AGPLv3-blue)
 ![Next.js](https://img.shields.io/badge/Next.js-16_App_Router-black)
 ![Django](https://img.shields.io/badge/Django-DRF-darkgreen)
-![Testify OS](https://img.shields.io/badge/Testify_OS-Alpine_Linux_3.20-0f172a)
+![Testify OS](https://img.shields.io/badge/Testify_OS-v1.0.46-0f172a)
 
 ---
 
@@ -28,7 +28,7 @@ It provides dedicated portals for four distinct roles:
   - Web Audio API speech/noise threshold monitoring.
   - Tab-switch / window-blur detection, copy/cut/paste/context-menu/devtools shortcut blocking, dynamic candidate watermark, network-disconnect grace timer, and automated snapshot evidence capture.
 - **Live Exam Monitor (Teacher & Admin):** Real-time candidate grid with live WebRTC video streaming, periodic frame heartbeats, invigilator warnings, strike revocation/pardon, and forced submission.
-- **Testify OS (Bare-Metal Kiosk ISO):** Custom Alpine Linux 3.20 live ISO (`deploy/testify-os/`) running hardened Chromium in kiosk mode (`--kiosk` with SwiftShader WebGL), kernel/USB/display lockdown, `station-agent.py` root attestation daemon, Ed25519 cryptographic station signing (`tweetnacl` with server `Date` clock-skew sync), and `os_digest` verification.
+- **Testify OS (Bare-Metal Kiosk ISO):** Custom bare-metal live ISO (`deploy/testify-os/`, current release **Testify OS v1.0.46**) running hardened Chromium in kiosk mode (`--kiosk` with SwiftShader WebGL), kernel/USB/display lockdown, `station-agent.py` root attestation daemon, Ed25519 cryptographic station signing (`tweetnacl` with server `Date` clock-skew sync), and `os_digest` verification.
 - **Code Execution Engine:** Integrated coding editor supporting Python, Java, C, C++, and JavaScript via OnlineCompiler API.
 - **AI-Powered Playground:** Generates custom MCQ, Subjective, and Coding practice questions on demand using Google Gemini / GitHub Models.
 - **Device Fingerprinting & 2FA:** Single-active-session enforcement bound to device signatures, plus TOTP two-factor authentication (`pyotp` + QR codes).
@@ -51,7 +51,7 @@ It provides dedicated portals for four distinct roles:
 | **Authentication & Security** | JWT (`djangorestframework-simplejwt`), `pyotp`, `cryptography`, `django-ratelimit`, `django-csp` |
 | **Storage, Email & Reports** | Cloudinary, Resend SMTP, ReportLab (PDF), OpenPyXL (Excel) |
 | **AI & External APIs** | Google Gemini API, GitHub Models, OnlineCompiler API, Cashfree PG |
-| **Bare-Metal Kiosk OS** | Alpine Linux 3.20 (`mkimage.sh`, SquashFS, GRUB/Syslinux, Chromium, Python `station-agent`) |
+| **Bare-Metal Kiosk OS** | Testify OS v1.0.46 (SquashFS, GRUB/Syslinux, Chromium Kiosk, Python `station-agent`) |
 
 ---
 
@@ -123,7 +123,7 @@ sequenceDiagram
 ```text
 testify/
 ├── .github/workflows/
-│   ├── build-testify-os.yml        # Automated Alpine Testify OS ISO build & GitHub Release publish
+│   ├── build-testify-os.yml        # Automated Testify OS ISO build & GitHub Release publish
 │   └── main_testifyapp.yml         # Backend deployment workflow (Azure Web App)
 │
 ├── backend/                        # Django + DRF Backend
@@ -155,8 +155,8 @@ testify/
 │       └── index.css               # Tailwind & kiosk-mode styles
 │
 ├── deploy/
-│   └── testify-os/                 # Bare-Metal Alpine Linux Kiosk ISO Builder
-│       ├── mkimg.testify.sh        # Alpine mkimage profile
+│   └── testify-os/                 # Bare-Metal Testify OS Kiosk ISO Builder
+│       ├── mkimg.testify.sh        # ISO image profile
 │       ├── genapkovl-testify.sh    # Overlay generator (kiosk, hardening, Chromium flags)
 │       ├── kiosk-session.sh        # Kiosk session launcher
 │       ├── station-agent.py        # Root attestation daemon (Ed25519 + os_digest)
@@ -323,10 +323,10 @@ npm run dev
 
 ## 12. Testify OS ISO Build & Releases
 
-The workflow [.github/workflows/build-testify-os.yml](.github/workflows/build-testify-os.yml) builds the hybrid UEFI+BIOS Alpine Linux 3.20 live ISO (`testify-os-x86_64.iso`) and `SHA256SUMS.txt`, and publishes them directly to **GitHub Releases** (`make_latest: true`).
+The workflow [.github/workflows/build-testify-os.yml](.github/workflows/build-testify-os.yml) builds the hybrid UEFI+BIOS **Testify OS** live ISO (`testify-os-x86_64.iso`) and `SHA256SUMS.txt`, and publishes them directly to **GitHub Releases** (`make_latest: true`), with current release **Testify OS v1.0.46** (`testify-os-v1.0.46`).
 
 - Triggered automatically on changes to `deploy/testify-os/**` or `.github/workflows/build-testify-os.yml`, or manually via **workflow_dispatch** (`target_url`, optional `wifi_ssid` / `wifi_password`).
-- For local Docker/Alpine build instructions and USB flashing steps, see [deploy/testify-os/README.md](deploy/testify-os/README.md).
+- For local Docker build instructions and USB flashing steps, see [deploy/testify-os/README.md](deploy/testify-os/README.md).
 
 ---
 
