@@ -10,9 +10,95 @@ let faceModelLoaded = false
 let faceModelLoading = false
 let faceModelCallbacks = []
 
+let tfModule = null
 let objectDetector = null
 let objectDetectorLoading = false
 let objectDetectorCallbacks = []
+
+async function ensureFaceBackend() {
+  try {
+    const faceTf = faceapi.tf
+    if (!faceTf) return
+    if (typeof faceTf.ready === 'function') {
+      try {
+        await faceTf.ready()
+      } catch {
+        // Ignore initial ready failure and fall back to cpu below
+      }
+    }
+    const current = typeof faceTf.getBackend === 'function' ? faceTf.getBackend() : null
+    if (!current) {
+      try {
+        await faceTf.setBackend('webgl')
+        await faceTf.ready()
+      } catch {
+        await faceTf.setBackend('cpu')
+        await faceTf.ready()
+      }
+    }
+  } catch (err) {
+    console.warn('[Proctoring] Face TF backend fallback to cpu:', err)
+    try {
+      await faceapi.tf.setBackend('cpu')
+      await faceapi.tf.ready()
+    } catch {}
+  }
+}
+
+async function switchFaceBackendToCpu() {
+  try {
+    if (faceapi.tf && typeof faceapi.tf.setBackend === 'function') {
+      if (faceapi.tf.getBackend?.() !== 'cpu') {
+        await faceapi.tf.setBackend('cpu')
+        await faceapi.tf.ready()
+        console.warn('[Proctoring] Switched face detector backend to CPU fallback')
+        return true
+      }
+    }
+  } catch (err) {
+    console.warn('[Proctoring] Failed switching face backend to CPU:', err)
+  }
+  return false
+}
+
+async function ensureObjectBackend(tf) {
+  try {
+    try {
+      await tf.ready()
+    } catch {
+      // Fall back to cpu if default webgl initialization fails
+    }
+    if (!tf.getBackend()) {
+      try {
+        await tf.setBackend('webgl')
+        await tf.ready()
+      } catch {
+        await tf.setBackend('cpu')
+        await tf.ready()
+      }
+    }
+  } catch (err) {
+    console.warn('[Proctoring] TFJS backend fallback to cpu:', err)
+    try {
+      await tf.setBackend('cpu')
+      await tf.ready()
+    } catch {}
+  }
+}
+
+async function switchObjectBackendToCpu() {
+  try {
+    if (tfModule && tfModule.getBackend() !== 'cpu') {
+      await tfModule.setBackend('cpu')
+      await tfModule.ready()
+      console.warn('[Proctoring] Switched object detector backend to CPU fallback')
+      return true
+    }
+  } catch (err) {
+    console.warn('[Proctoring] Failed switching TFJS backend to CPU:', err)
+  }
+  return false
+}
 
 async function ensureFaceModelLoaded() {
   if (faceModelLoaded) return true
@@ -21,6 +107,7 @@ async function ensureFaceModelLoaded() {
   }
   faceModelLoading = true
   try {
+    await ensureFaceBackend()
     await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
     faceModelLoaded = true
     faceModelCallbacks.forEach((cb) => cb(true))
@@ -43,7 +130,8 @@ async function ensureObjectDetectorLoaded() {
   }
   objectDetectorLoading = true
   try {
-    await import('@tensorflow/tfjs')
+    tfModule = await import('@tensorflow/tfjs')
+    await ensureObjectBackend(tfModule)
     const cocoSsd = await import('@tensorflow-models/coco-ssd')
     try {
       // First attempt loading local cached weights
@@ -77,6 +165,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   const [previewStream, setPreviewStream] = useState(null)
 
   const videoRef = useRef(null)
+  const detectionCanvasRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
   const heartbeatIntervalRef = useRef(null)
@@ -104,7 +193,7 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
   // Helper to extract clean JPEG data URL from video element
   const captureFrame = (quality = 0.45, width = 320, height = 240) => {
     const video = videoRef.current
-    if (!video || video.readyState < 2) return null
+    if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return null
     try {
       const canvas = document.createElement('canvas')
       canvas.width = width
@@ -313,20 +402,41 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           return
         }
       }
-      if (video.readyState < 2) return
+      if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return
+
+      // Draw current frame to a dedicated 2D canvas so TFJS/face-api never reads
+      // directly from an occluded/negative-z-index <video> texture (critical on Alpine/Testify OS).
+      if (!detectionCanvasRef.current) {
+        detectionCanvasRef.current = document.createElement('canvas')
+      }
+      const canvas = detectionCanvasRef.current
+      const targetW = 320
+      const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW) || 240
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW
+        canvas.height = targetH
+      }
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+      ctx.drawImage(video, 0, 0, targetW, targetH)
 
       isDetectingRef.current = true
       try {
         const detectionTasks = []
+        const faceOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.30 })
 
-        // 1. Face Detection Task
+        // 1. Face Detection Task (with automatic WebGL -> CPU runtime fallback)
         if (faceReadyRef.current) {
           detectionTasks.push(
-            faceapi.detectAllFaces(
-              video,
-              new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.30 })
-            ).catch((err) => {
+            faceapi.detectAllFaces(canvas, faceOpts).catch(async (err) => {
               console.warn('[Proctoring] Face detection inference error:', err)
+              if (await switchFaceBackendToCpu()) {
+                try {
+                  return await faceapi.detectAllFaces(canvas, faceOpts)
+                } catch (retryErr) {
+                  console.warn('[Proctoring] Face detection CPU retry error:', retryErr)
+                }
+              }
               return null
             })
           )
@@ -334,11 +444,18 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
           detectionTasks.push(Promise.resolve(null))
         }
 
-        // 2. Object & Mobile Phone Detection Task
+        // 2. Object & Mobile Phone Detection Task (with automatic WebGL -> CPU runtime fallback)
         if (objectReadyRef.current && objectDetector) {
           detectionTasks.push(
-            objectDetector.detect(video, 10, 0.25).catch((err) => {
+            objectDetector.detect(canvas, 10, 0.25).catch(async (err) => {
               console.warn('[Proctoring] Object detection inference error:', err)
+              if (await switchObjectBackendToCpu()) {
+                try {
+                  return await objectDetector.detect(canvas, 10, 0.25)
+                } catch (retryErr) {
+                  console.warn('[Proctoring] Object detection CPU retry error:', retryErr)
+                }
+              }
               return null
             })
           )
@@ -481,6 +598,9 @@ function useWebcamProctoring(attemptId, onAutoSubmit, active = true, currentQues
             const AudioContextClass = window.AudioContext || window.webkitAudioContext
             if (AudioContextClass) {
               const audioCtx = new AudioContextClass()
+              if (audioCtx.state === 'suspended') {
+                void audioCtx.resume().catch(() => {})
+              }
               audioCtxRef.current = audioCtx
               const analyser = audioCtx.createAnalyser()
               analyser.fftSize = 256

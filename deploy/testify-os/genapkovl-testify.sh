@@ -529,6 +529,10 @@ while true; do
         --autoplay-policy=no-user-gesture-required \
         --allow-file-access-from-files \
         --use-fake-ui-for-media-stream \
+        --use-gl=angle \
+        --use-angle=swiftshader \
+        --enable-webgl \
+        --ignore-gpu-blocklist \
         --enable-offline-auto-reload \
         --enable-offline-auto-reload-visible-only \
         "file:///home/student/splash.html"

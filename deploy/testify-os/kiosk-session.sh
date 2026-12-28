@@ -77,5 +77,11 @@ exec chromium-browser \
     --disable-notifications \
     --overscroll-history-navigation=0 \
     --check-for-update-interval=31536000 \
+    --autoplay-policy=no-user-gesture-required \
+    --use-fake-ui-for-media-stream \
+    --use-gl=angle \
+    --use-angle=swiftshader \
+    --enable-webgl \
+    --ignore-gpu-blocklist \
     --user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 TestifyOS/1.0 TestifySig/${OS_SIG}" \
     --app="https://testify.software/student-login?kiosk=1"
