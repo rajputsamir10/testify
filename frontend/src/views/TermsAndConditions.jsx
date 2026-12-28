@@ -270,12 +270,12 @@ export default function TermsAndConditions() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/50">
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-white">B. Proprietary Components</p>
+                  <p className="font-bold text-slate-900 dark:text-white">B. Open-Source Software License (GNU AGPLv3)</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    The Testify rolling station key architecture, kiosk launcher, on-device neural detection models, Live Exam Monitor,
-                    cloud services, user interfaces, and branding (the &quot;Proprietary Components&quot;) are proprietary, closed-source
-                    software owned exclusively by Testify. No source code rights, ownership, or other intellectual property rights in the
-                    Proprietary Components are transferred to any Institution, Candidate, or third party.
+                    The Testify platform source code, backend APIs, web interfaces, and Testify OS kiosk scripts are licensed under the
+                    GNU Affero General Public License v3.0 (AGPL-3.0-or-later). Anyone who modifies and operates a networked instance
+                    must preserve all attribution notices and make the complete Corresponding Source of the modified version available
+                    to all network users at no charge under AGPLv3 Sections 7 and 13.
                   </p>
                 </div>
 
@@ -294,15 +294,15 @@ export default function TermsAndConditions() {
               </div>
 
               <div>
-                <p className="font-bold text-slate-900 dark:text-white">D. License Restrictions</p>
+                <p className="font-bold text-slate-900 dark:text-white">D. Examination Integrity &amp; Usage Restrictions</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Except as expressly permitted by this Agreement, or by applicable law or an open-source license for the open-source
-                  components, neither the Institution nor any Candidate may:
+                  While the underlying software is open-source under GNU AGPLv3, during an active examination session neither the
+                  Institution nor any Candidate may:
                 </p>
                 <ul className="mt-1 list-disc pl-5 space-y-1 text-xs">
-                  <li>decompile, disassemble, reverse engineer, or decrypt the Proprietary Components, including the station key generation algorithm, detection models, and kiosk launcher;</li>
+                  <li>tamper with or forge station attestation signatures, detection models, or live proctoring telemetry during an exam;</li>
                   <li>bypass or disable hardware port locks, USB storage filters, virtual machine detection, or screen-capture blocking, other than good-faith security research under Section 13;</li>
-                  <li>redistribute, sublicense, rent, or lease Testify OS images or Proprietary Components to any third party, including unauthorized commercial testing centers, without Sharkgrid&apos;s prior written authorization.</li>
+                  <li>remove copyright notices, attribution headers, or AGPLv3 source-access offers when redistributing or hosting modified versions.</li>
                 </ul>
               </div>
 
@@ -368,9 +368,9 @@ export default function TermsAndConditions() {
             </h2>
             <div className="space-y-3">
               <p>
-                <strong>Testify Intellectual Property:</strong> Sharkgrid owns all right, title, and interest in and to the Proprietary
-                Components and all related intellectual property, subject to Section 5C (Third-Party Open-Source Components). No license
-                under this Agreement transfers title, copyright, patent, trade secret, or other ownership rights to any User.
+                <strong>Testify Intellectual Property:</strong> Sharkgrid retains copyright and trademark rights in the Testify and
+                Sharkgrid marks, branding, and original codebase, which is licensed to the public under the GNU Affero General Public
+                License v3.0 (AGPL-3.0-or-later), subject to Section 5C (Third-Party Open-Source Components).
               </p>
               <p>
                 <strong>Institution Intellectual Property:</strong> All questions, answer options, syllabi, rubrics, exam configurations,

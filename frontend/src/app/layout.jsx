@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Sharkgrid. All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import Script from 'next/script'
 import '../index.css'
 import 'react-toastify/dist/ReactToastify.css'
@@ -11,14 +11,14 @@ export const metadata = {
   applicationName: 'Testify',
   description: 'Role-based online examination platform',
   other: {
-    license: 'Proprietary',
+    license: 'AGPL-3.0-or-later',
     owner: 'Sharkgrid',
   },
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-platform="testify" data-owner="Sharkgrid" data-license="Proprietary" suppressHydrationWarning>
+    <html lang="en" data-platform="testify" data-owner="Sharkgrid" data-license="AGPL-3.0-or-later" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
